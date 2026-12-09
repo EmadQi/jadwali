@@ -58,26 +58,60 @@ function apptCard(a, { status, onOpen }) {
   );
 }
 
-export function cardFor(item, { status, catOf, onOpen }) {
-  const open = () => onOpen(item);
-  if (item.kind === 'dose') return doseCard(item.ref, { status, onOpen: open });
-  if (item.kind === 'appt') return apptCard(item.ref, { status, onOpen: open });
-  return taskCard(item.ref, { cat: catOf(item.ref), status, onOpen: open });
+// زر «تم» بجانب البطاقة: للمهام والجرعات فقط
+export function checkButton(item, { isDone, onCheck }) {
+  if (item.kind === 'appt') return null;
+  const done = isDone(item);
+  const name = item.kind === 'dose' ? item.ref.med.name : item.ref.title;
+  return h('button', {
+    type: 'button', class: `check-btn${done ? ' on' : ''}`, style: `--c:${item.color}`,
+    'aria-pressed': String(done), 'aria-label': done ? `إلغاء إنجاز ${name}` : `تم: ${name}`,
+    onclick: (e) => { e.stopPropagation(); onCheck(item); },
+  }, icon('check'));
 }
 
-export function renderTimeline({ items, catOf, isToday, now, onOpen }) {
-  const status = statusMap(items, isToday, now);
+export function cardFor(item, ctx) {
+  const { status, catOf, onOpen } = ctx;
+  const open = () => onOpen(item);
+  const done = ctx.isDone?.(item);
+  let card;
+  if (item.kind === 'dose') card = doseCard(item.ref, { status, onOpen: open });
+  else if (item.kind === 'appt') card = apptCard(item.ref, { status, onOpen: open });
+  else card = taskCard(item.ref, { cat: catOf(item.ref), status: done ? '' : status, onOpen: open, cls: done ? 'is-done' : '' });
+  if (!ctx.onCheck) return card;
+  return h('div', { class: `card-wrap${done ? ' done' : ''}` }, card, checkButton(item, ctx));
+}
+
+// صف فاصل لوقت الصلاة
+export const prayerItems = (prayers) => (prayers || []).map((p) => ({ kind: 'prayer', key: `p:${p.id}`, start: p.time, end: null, ref: p }));
+
+// يدمج العناصر مع الصلوات ويرتبها بالوقت (الصلاة قبل العنصر اللي بنفس الوقت)
+export function withPrayers(items, prayers) {
+  return sortTasks([...prayerItems(prayers), ...items]);
+}
+
+export function renderTimeline(ctx) {
+  const { items, isToday, now, prayers } = ctx;
+  const status = statusMap(items.filter((i) => !ctx.isDone(i)), isToday, now);
   const list = h('ol', { class: 'tl' });
 
-  for (const it of sortTasks(items)) {
-    const st = status.get(it.key);
+  for (const it of withPrayers(items, prayers)) {
     const p = parts(it.start);
+    if (it.kind === 'prayer') {
+      const past = isToday && now >= toMin(it.start);
+      list.append(h('li', { class: `tl-row tl-prayer${past ? ' past' : ''}` },
+        h('div', { class: 'tl-time' }, h('span', { class: 'tl-clock' }, p.time), h('span', { class: 'tl-period' }, p.period)),
+        h('div', { class: 'tl-rail' }, h('span', { class: 'tl-mark' })),
+        h('div', { class: 'tl-cell' }, h('div', { class: 'prayer-line' }, icon('mosque'), it.ref.name))));
+      continue;
+    }
+    const st = status.get(it.key);
     list.append(h('li', { class: `tl-row ${st || ''} kind-${it.kind}` },
       h('div', { class: 'tl-time' }, p
         ? [h('span', { class: 'tl-clock' }, p.time), h('span', { class: 'tl-period' }, p.period)]
         : h('span', { class: 'tl-anytime' }, 'خلال اليوم')),
       h('div', { class: 'tl-rail' }, h('span', { class: 'tl-dot', style: `--c:${it.color}` })),
-      h('div', { class: 'tl-cell' }, cardFor(it, { status: st, catOf, onOpen })),
+      h('div', { class: 'tl-cell' }, cardFor(it, { ...ctx, status: st })),
     ));
   }
   return list;

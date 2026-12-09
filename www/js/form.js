@@ -179,7 +179,7 @@ export async function confirmDelete(task, day) {
 
 /* ---------- قائمة الإجراءات عند الضغط على مهمة ---------- */
 
-export function openTaskActions(task, day) {
+export function openTaskActions(task, day, { done = false, onToggle = null } = {}) {
   const cat = store.categoryById(task.categoryId);
   const act = (ic, label, fn, kind = '') => h('button', {
     type: 'button', class: `action ${kind}`, onclick: () => { sheet.close(); setTimeout(fn, 180); },
@@ -195,6 +195,7 @@ export function openTaskActions(task, day) {
         task.note ? h('div', { class: 'action-note' }, icon('note'), task.note) : null,
       ),
       h('div', { class: 'actions' },
+        onToggle ? act(done ? 'undo' : 'check', done ? 'إلغاء «تم»' : 'تم ✓', onToggle, done ? '' : 'primary') : null,
         act('edit', 'تعديل', () => openTaskForm({ task, day })),
         act('copy', 'نسخ لأيام أخرى', () => openCopy(task)),
         act('trash', 'حذف', () => confirmDelete(task, day), 'danger'),

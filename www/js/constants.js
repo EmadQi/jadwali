@@ -41,4 +41,36 @@ export const DEFAULT_SETTINGS = {
   view: 'timeline',     // timeline | cards | grid | list | today
   tab: 'schedule',      // schedule | health
   healthTab: 'meds',    // meds | measures | appts
+  // أوقات الصلاة: city = مدينة من القائمة، gps = موقع الجهاز
+  prayer: { on: true, mode: 'city', city: 'riyadh', lat: null, lng: null, tz: null, label: '' },
 };
+
+// المدن: خط العرض والطول وفرق التوقيت عن قرينتش
+export const CITIES = [
+  { id: 'riyadh', name: 'الرياض', lat: 24.7136, lng: 46.6753, tz: 3 },
+  { id: 'makkah', name: 'مكة المكرمة', lat: 21.4225, lng: 39.8262, tz: 3 },
+  { id: 'madinah', name: 'المدينة المنورة', lat: 24.4672, lng: 39.6111, tz: 3 },
+  { id: 'jeddah', name: 'جدة', lat: 21.4858, lng: 39.1925, tz: 3 },
+  { id: 'dammam', name: 'الدمام', lat: 26.4207, lng: 50.0888, tz: 3 },
+  { id: 'khobar', name: 'الخبر', lat: 26.2172, lng: 50.1971, tz: 3 },
+  { id: 'taif', name: 'الطائف', lat: 21.2703, lng: 40.4158, tz: 3 },
+  { id: 'buraidah', name: 'بريدة', lat: 26.3592, lng: 43.9818, tz: 3 },
+  { id: 'abha', name: 'أبها', lat: 18.2164, lng: 42.5053, tz: 3 },
+  { id: 'khamis', name: 'خميس مشيط', lat: 18.3, lng: 42.7333, tz: 3 },
+  { id: 'tabuk', name: 'تبوك', lat: 28.3835, lng: 36.5662, tz: 3 },
+  { id: 'hail', name: 'حائل', lat: 27.5114, lng: 41.7208, tz: 3 },
+  { id: 'jazan', name: 'جازان', lat: 16.8892, lng: 42.5511, tz: 3 },
+  { id: 'najran', name: 'نجران', lat: 17.4924, lng: 44.1277, tz: 3 },
+  { id: 'jubail', name: 'الجبيل', lat: 27.0046, lng: 49.646, tz: 3 },
+  { id: 'hofuf', name: 'الأحساء', lat: 25.3833, lng: 49.5833, tz: 3 },
+  { id: 'yanbu', name: 'ينبع', lat: 24.0895, lng: 38.0618, tz: 3 },
+  { id: 'arar', name: 'عرعر', lat: 30.9753, lng: 41.0381, tz: 3 },
+  { id: 'sakaka', name: 'سكاكا', lat: 29.9697, lng: 40.2064, tz: 3 },
+  { id: 'baha', name: 'الباحة', lat: 20.0129, lng: 41.4677, tz: 3 },
+  { id: 'kuwait', name: 'الكويت', lat: 29.3759, lng: 47.9774, tz: 3 },
+  { id: 'manama', name: 'المنامة', lat: 26.2285, lng: 50.586, tz: 3 },
+  { id: 'doha', name: 'الدوحة', lat: 25.2854, lng: 51.531, tz: 3 },
+  { id: 'abudhabi', name: 'أبوظبي', lat: 24.4539, lng: 54.3773, tz: 4 },
+  { id: 'dubai', name: 'دبي', lat: 25.2048, lng: 55.2708, tz: 4 },
+  { id: 'muscat', name: 'مسقط', lat: 23.588, lng: 58.3829, tz: 4 },
+];

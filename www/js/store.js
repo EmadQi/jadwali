@@ -64,7 +64,7 @@ export function normalize(d) {
     appointments: arr(d.appointments),
     measures: arr(d.measures),
     measureReminders: obj(d.measureReminders),
-    settings: { ...base.settings, ...obj(d.settings) },
+    settings: { ...base.settings, ...obj(d.settings), prayer: { ...base.settings.prayer, ...obj(obj(d.settings).prayer) } },
   };
 }
 
@@ -153,6 +153,53 @@ export function copyTask(id, days) {
     const t = s.tasks.find((x) => x.id === id);
     if (!t) return;
     for (const d of days) s.tasks.push({ ...structuredClone(t), id: uid(), days: [d] });
+  });
+}
+
+/* ---------- الإنجاز ---------- */
+
+export const isDone = (date, taskId) => (state.done[date] || []).includes(taskId);
+
+export function toggleDone(date, taskId) {
+  update((s) => {
+    const list = s.done[date] || [];
+    s.done[date] = list.includes(taskId) ? list.filter((x) => x !== taskId) : [...list, taskId];
+    if (!s.done[date].length) delete s.done[date];
+  });
+}
+
+/* ---------- الجداول ---------- */
+
+export const activeSchedule = () => state.schedules.find((x) => x.id === state.activeSchedule) || state.schedules[0];
+
+export function setActiveSchedule(id) {
+  update((s) => { s.activeSchedule = id; });
+}
+
+// copyFrom: نسخ مهام جدول موجود للجدول الجديد
+export function addSchedule(name, copyFrom = null) {
+  const id = uid();
+  update((s) => {
+    s.schedules.push({ id, name });
+    if (copyFrom) {
+      s.tasks.filter((t) => t.scheduleId === copyFrom)
+        .forEach((t) => s.tasks.push({ ...structuredClone(t), id: uid(), scheduleId: id }));
+    }
+    s.activeSchedule = id;
+  });
+  return id;
+}
+
+export function renameSchedule(id, name) {
+  update((s) => { const x = s.schedules.find((y) => y.id === id); if (x) x.name = name; });
+}
+
+export function deleteSchedule(id) {
+  update((s) => {
+    if (s.schedules.length < 2) return;
+    s.schedules = s.schedules.filter((x) => x.id !== id);
+    s.tasks = s.tasks.filter((t) => t.scheduleId !== id);
+    if (s.activeSchedule === id) s.activeSchedule = s.schedules[0].id;
   });
 }
 

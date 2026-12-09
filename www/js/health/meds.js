@@ -156,7 +156,7 @@ const canLog = (dose) => dose.date <= todayIso();
 
 export function quickLog(dose, status) {
   store.logDose(dose.med, dose.date, dose.time, status, dose.log?.note || '');
-  toast(status === 'taken' ? `تم تسجيل ${dose.med.name}` : 'تم تسجيل التخطي');
+  toast(status === 'taken' ? `تم تسجيل ${dose.med.name}` : status ? 'تم تسجيل التخطي' : 'تم إلغاء التسجيل');
 }
 
 export function openDoseSheet(dose) {
@@ -257,7 +257,7 @@ export function openMedLog() {
 
 /* ---------- صفحة الأدوية داخل «الصحة» ---------- */
 
-async function medActions(m) {
+export async function medActions(m) {
   const r = await choose({
     title: m.name,
     message: `${medSubtitle(m) || formLabel(m.form)} — ${m.times.map(fmt).join('، ')} — ${daysText(m.days)}`,
