@@ -706,3 +706,14 @@ select.input { appearance: none; background: var(--surface) url("data:image/svg+
 .export-host .tl-row.now .tl-dot { animation: none; }
 .x-days.two { display: grid; grid-template-columns: 1fr 1fr; gap: 0 28px; align-items: start; }
 .x-days.two .x-day { break-inside: avoid; }
+.archive > summary { cursor: pointer; list-style: none; }
+.archive > summary::-webkit-details-marker { display: none; }
+.archive > summary h3 { display: flex; align-items: center; gap: .4rem; }
+.archive[open] > summary { margin-bottom: 10px; }
+.archive .med-list { margin-bottom: 10px; }
+.med-body b .log-tag { margin-inline-start: .4rem; }
+.sched-tag { display: inline-flex; align-items: center; gap: .2rem; font-size: .75rem; font-weight: 700; color: var(--muted); }
+.sched-tag .ic { width: .95rem; height: .95rem; }
+.sched-toggle { cursor: pointer; }
+.sched-toggle .grow { display: flex; flex-direction: column; }
+.sched-toggle small { font-size: .78rem; }

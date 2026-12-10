@@ -20,7 +20,7 @@ export function searchAll(q) {
     ...tasks.filter((t) => hit(t.title, t.note, cName(t.categoryId))).map((t) => ({
       kind: 'task', ref: t, color: t.color, title: t.title,
       sub: [fmtRange(t), t.days.length === 7 ? 'كل الأيام' : t.days.map((d) => DAY_NAMES[d]).join('، '),
-        t.scheduleId !== activeSchedule ? `جدول «${sName(t.scheduleId)}»` : null].filter(Boolean).join(' · '),
+        !store.visibleIds().includes(t.scheduleId) ? `جدول «${sName(t.scheduleId)}» (مخفي)` : schedules.length > 1 ? sName(t.scheduleId) : null].filter(Boolean).join(' · '),
     })),
     ...meds.filter((m) => hit(m.name, m.dose, m.note)).map((m) => ({
       kind: 'med', ref: m, color: m.color, title: m.name, sub: [medSubtitle(m), m.times.map(fmt).join('، ')].filter(Boolean).join(' · '),

@@ -12,7 +12,7 @@ import { renderHealth, healthTab } from './health/index.js';
 import { openDoseSheet, quickLog, medActions } from './health/meds.js';
 import { openAppointmentActions } from './health/appointments.js';
 import { openSearch } from './search.js';
-import { openSchedules } from './schedules.js';
+import { openSchedules, scheduleLabeler, schedulesTitle } from './schedules.js';
 import { openExport } from './export/sheet.js';
 import { fmtHijri } from './prayer.js';
 import { itemsForDay, isDoneOn, toggleItem, progress, prayersFor } from './schedule.js';
@@ -114,7 +114,7 @@ function renderSchedule(viewId) {
 
   const ctx = {
     day, items, isToday, now: nowMin(), prayers: prayersFor(day), today: today(),
-    catOf: (t) => catMap.get(t.categoryId) || null,
+    catOf: (t) => catMap.get(t.categoryId) || null, schedOf: scheduleLabeler(),
     onOpen: (it) => openItem(it, day), isDone: (it) => isDoneOn(day, it), onCheck: (it) => toggleItem(day, it),
     itemsFor: itemsForDay, isDoneOn, onOpenDay: (it, d) => openItem(it, d),
   };
@@ -146,7 +146,7 @@ function goTo(r) {
   const s = store.getState();
   if (r.kind === 'task') {
     const t = r.ref;
-    if (t.scheduleId !== s.activeSchedule) store.setActiveSchedule(t.scheduleId);
+    if (!store.visibleIds().includes(t.scheduleId)) store.showSchedule(t.scheduleId);
     ui.day = t.days.includes(today()) ? today() : t.days[0];
     if (s.settings.tab !== 'schedule') store.setSetting('tab', 'schedule');
     if (VIEWS.find((v) => v.id === s.settings.view)?.wide) store.setSetting('view', 'timeline');
@@ -185,10 +185,8 @@ function render() {
   $days.hidden = !!wide;
   $days.nextElementSibling.hidden = !!wide;
   if (tab === 'schedule') { renderDays(); renderViewbar(settings.view); }
-  const sched = store.activeSchedule();
-  const many = store.getState().schedules.length > 1;
   document.getElementById('btn-schedule').replaceChildren(
-    h('span', { class: 'brand-mark' }), h('span', { class: 'brand-name' }, many ? sched.name : 'جدولي'), icon('down', 'brand-down'));
+    h('span', { class: 'brand-mark' }), h('span', { class: 'brand-name' }, schedulesTitle()), icon('down', 'brand-down'));
   $fab.setAttribute('aria-label', tab === 'schedule' ? 'إضافة مهمة' : healthTab(settings.healthTab).addLabel);
   renderMain();
 }

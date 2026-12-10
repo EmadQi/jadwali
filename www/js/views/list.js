@@ -4,10 +4,10 @@ import { parts, toMin } from '../time.js';
 import { checkButton, statusMap, withPrayers } from './timeline.js';
 import { medSubtitle } from '../health/meds.js';
 
-function info(it, catOf) {
+function info(it, catOf, schedOf) {
   if (it.kind === 'dose') return { title: it.ref.med.name, sub: medSubtitle(it.ref.med), ic: 'pill' };
   if (it.kind === 'appt') return { title: it.ref.title, sub: it.ref.place || 'موعد', ic: 'calendar' };
-  return { title: it.ref.title, sub: catOf(it.ref)?.name || '', ic: null };
+  return { title: it.ref.title, sub: [catOf(it.ref)?.name, schedOf?.(it.ref)].filter(Boolean).join(' · '), ic: null };
 }
 
 export function renderList(ctx) {
@@ -23,7 +23,7 @@ export function renderList(ctx) {
     }
     const done = ctx.isDone(it);
     const st = done ? '' : status.get(it.key) || '';
-    const { title, sub, ic } = info(it, catOf);
+    const { title, sub, ic } = info(it, catOf, ctx.schedOf);
     return h('li', { class: `clist-row ${st}${done ? ' done' : ''}`, style: `--c:${it.color}` },
       h('button', { type: 'button', class: 'clist-main', onclick: () => onOpen(it) },
         time, h('span', { class: 'clist-bar' }),

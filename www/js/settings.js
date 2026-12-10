@@ -4,6 +4,7 @@ import { h, icon, openSheet, choose, toast, segmented, swatches, field } from '.
 import { ACCENTS, FONTS, SCALES, TASK_COLORS, CITIES } from './constants.js';
 import { prayerTimes, locationOf, detectLocation } from './prayer.js';
 import { fmt } from './time.js';
+import { exportBackup, importBackup } from './export/backup.js';
 
 // قسم أوقات الصلاة: تشغيل/إيقاف، والموقع (مدينة أو موقع الجهاز)، ومعاينة أوقات اليوم
 function prayerSection(cfg) {
@@ -136,6 +137,12 @@ export function openSettings() {
         h('button', { type: 'button', class: 'icon-btn danger', 'aria-label': `حذف ${c.name}`, onclick: () => removeCategory(c) }, icon('trash')),
       ))),
       h('button', { type: 'button', class: 'btn btn-ghost btn-block', onclick: () => categoryEditor(null) }, icon('plus'), 'إضافة تصنيف'),
+
+      h('h3', { class: 'section-title' }, 'النسخ الاحتياطي'),
+      h('p', { class: 'field-hint' }, 'بياناتك محفوظة في جهازك فقط. احفظ نسخة قبل ما تغيّر جوالك أو تحذف التطبيق.'),
+      h('div', { class: 'foot-row' },
+        h('button', { type: 'button', class: 'btn btn-ghost', onclick: exportBackup }, icon('download'), 'حفظ نسخة'),
+        h('button', { type: 'button', class: 'btn btn-ghost', onclick: importBackup }, icon('undo'), 'استرجاع')),
     ));
     sheet.body.scrollTop = top;
   }

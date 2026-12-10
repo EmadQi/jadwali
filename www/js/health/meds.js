@@ -5,7 +5,7 @@ import { dayPicker } from '../form.js';
 import { openScan } from '../scan/review.js';
 import { TASK_COLORS } from '../constants.js';
 import {
-  DAY_NAMES, WEEK, fmt, parts, iso, fromIso, todayIso, addDays, nowMin, toMin, fmtDateLong, hhmm, relDays, daysUntil,
+  DAY_NAMES, WEEK, fmt, parts, iso, fromIso, todayIso, addDays, nowMin, toMin, fmtDate, fmtDateLong, hhmm, relDays, daysUntil,
 } from '../time.js';
 
 export const FORMS = [
@@ -52,11 +52,12 @@ function expiryNote(isoDate) {
 
 /* ---------- نموذج الدواء ---------- */
 
-export function openMedForm(med = null) {
+// template: تعبئة مبدئية لدواء جديد (مثل تكرار كورس من الأرشيف)
+export function openMedForm(med = null, { template = null } = {}) {
   const d = med ? structuredClone(med) : {
     name: '', dose: '', form: 'tablet', times: ['08:00'], days: [...WEEK], food: 'after',
     startDate: todayIso(), endDate: '', color: '#DB2777', note: '', remind: true,
-    expiryDate: '', batch: '', gtin: '',
+    expiryDate: '', batch: '', gtin: '', ...template,
   };
   d.expiryDate ||= ''; d.batch ||= ''; d.gtin ||= '';
   let error = '';
@@ -144,7 +145,7 @@ export function openMedForm(med = null) {
     else if (!d.days.length) error = 'اختر يوماً واحداً على الأقل.';
     else if (d.endDate && d.startDate && d.endDate < d.startDate) error = 'تاريخ النهاية قبل تاريخ البداية.';
     if (error) { render(); sheet.body.scrollTo({ top: sheet.body.scrollHeight, behavior: 'smooth' }); return; }
-    store.saveMed({ ...d, id: med?.id, name: d.name.trim(), dose: d.dose.trim(), note: d.note.trim(), batch: d.batch.trim(), days: [...d.days].sort() });
+    store.saveMed({ ...d, id: med?.id, stopped: med?.stopped && d.endDate === med.endDate ? true : undefined, name: d.name.trim(), dose: d.dose.trim(), note: d.note.trim(), batch: d.batch.trim(), days: [...d.days].sort() });
     sheet.close();
     toast(med ? 'تم حفظ الدواء' : 'تمت إضافة الدواء');
   }
@@ -258,13 +259,108 @@ export function openMedLog() {
 
 /* ---------- صفحة الأدوية داخل «الصحة» ---------- */
 
+/* ---------- الكورسات والأرشيف ---------- */
+
+const archived = (m, today = todayIso()) => m.past || m.stopped || (m.endDate && m.endDate < today);
+const daysBetween = (a, b) => Math.round((fromIso(b) - fromIso(a)) / 86_400_000) + 1;
+const durText = (n) => (n === 1 ? 'يوم واحد' : n === 2 ? 'يومان' : n <= 10 ? `${n} أيام` : `${n} يوماً`);
+
+// نسبة الالتزام خلال الكورس (من السجل). null إذا ما فيه جرعات متوقعة
+function courseAdherence(m) {
+  if (m.past || !m.startDate || !m.times.length) return null;
+  const end = m.stopped ? addDays(m.endDate, -1) : m.endDate;
+  let expected = 0;
+  for (let d = m.startDate; d <= end; d = addDays(d, 1)) if (m.days.includes(fromIso(d).getDay())) expected += m.times.length;
+  if (!expected) return null;
+  const taken = store.getState().medLog.filter((l) => l.medId === m.id && l.status === 'taken').length;
+  return Math.min(100, Math.round((taken / expected) * 100));
+}
+
+export function courseRange(m) {
+  if (!m.startDate) return m.endDate ? `انتهى ${fmtDate(fromIso(m.endDate))}` : '';
+  const end = m.endDate || todayIso();
+  return `من ${fmtDate(fromIso(m.startDate))} إلى ${fmtDate(fromIso(end))} · ${durText(daysBetween(m.startDate, end))}`;
+}
+
+// كورس قديم: يروح للأرشيف مباشرة، بدون أوقات ولا تنبيهات
+export function openPastCourse(existing = null) {
+  const d = existing ? structuredClone(existing) : { name: '', dose: '', form: 'tablet', startDate: '', endDate: '', note: '', color: '#64748B' };
+  let error = '';
+  const save = h('button', { class: 'btn btn-primary btn-block', type: 'button', onclick: submit }, icon('check'), existing ? 'حفظ' : 'إضافة للأرشيف');
+  const sheet = openSheet({ title: existing ? 'تعديل كورس سابق' : 'كورس سابق', body: h('div'), footer: save });
+  const input = (key, attrs) => {
+    const el = h('input', { class: 'input', value: d[key] || '', ...attrs });
+    el.addEventListener(attrs.type === 'date' ? 'change' : 'input', () => { d[key] = el.value; });
+    return el;
+  };
+  function render() {
+    const note = h('textarea', { class: 'input', rows: '2', maxlength: '300', placeholder: 'مثال: التهاب حلق، وصفه د. خالد' }, d.note);
+    note.addEventListener('input', () => { d.note = note.value; });
+    sheet.setBody(h('div', { class: 'form' },
+      h('p', { class: 'field-hint' }, 'لتسجيل دواء أخذته قبل. ما يظهر في الجدول ولا له تنبيهات.'),
+      field('اسم الدواء', input('name', { type: 'text', maxlength: '60', dir: 'auto', placeholder: 'مثال: أوجمنتين' })),
+      field('الجرعة (اختياري)', input('dose', { type: 'text', maxlength: '40', dir: 'auto', placeholder: 'مثال: 1 جرام مرتين يومياً' })),
+      field('الشكل', h('div', { class: 'cat-chips' }, FORMS.map(([id, label]) => h('button', {
+        type: 'button', class: 'chip', 'aria-pressed': String(d.form === id), onclick: () => { d.form = id; render(); },
+      }, label)))),
+      h('div', { class: 'time-row' },
+        h('label', { class: 'time-field' }, h('span', null, 'من'), input('startDate', { type: 'date', max: todayIso() })),
+        h('label', { class: 'time-field' }, h('span', null, 'إلى'), input('endDate', { type: 'date', max: todayIso() }))),
+      field('ملاحظة', note),
+      error ? h('div', { class: 'form-error', role: 'alert' }, error) : null));
+  }
+  function submit() {
+    error = !d.name.trim() ? 'اكتب اسم الدواء.' : !d.startDate || !d.endDate ? 'حدد تاريخ البداية والنهاية.'
+      : d.endDate < d.startDate ? 'تاريخ النهاية قبل البداية.' : d.endDate > todayIso() ? 'الكورس السابق لازم يكون منتهي.' : '';
+    if (error) { render(); return; }
+    store.saveMed({ ...d, id: existing?.id, past: true, name: d.name.trim(), dose: d.dose.trim(), note: d.note.trim(), times: [], days: [...WEEK], food: 'any', remind: false });
+    sheet.close();
+    toast(existing ? 'تم الحفظ' : 'تمت الإضافة للأرشيف');
+  }
+  render();
+}
+
+// تكرار كورس من الأرشيف: نفس البيانات، يبدأ اليوم، وبنفس المدة لو كانت محددة
+function repeatCourse(m) {
+  const { id, stopped, past, log, ...rest } = structuredClone(m);
+  const len = !past && m.startDate && m.endDate ? daysBetween(m.startDate, m.endDate) : 0;
+  openMedForm(null, { template: {
+    ...rest, startDate: todayIso(), endDate: len ? addDays(todayIso(), len - 1) : '',
+    times: m.times?.length ? m.times : ['08:00'], days: m.days?.length ? m.days : [...WEEK], remind: true,
+    food: m.food || 'after', expiryDate: '', batch: '', gtin: '',
+  } });
+}
+
+async function archiveActions(m) {
+  const adh = courseAdherence(m);
+  const r = await choose({
+    title: m.name,
+    message: [medSubtitle(m) || formLabel(m.form), courseRange(m), adh !== null ? `الالتزام ${adh}%` : null, m.note].filter(Boolean).join('\n'),
+    options: [{ label: 'تكرار الكورس', value: 'repeat', kind: 'primary' }, { label: 'تعديل', value: 'edit' }, { label: 'حذف', value: 'delete', kind: 'danger-soft' }, { label: 'إلغاء', value: null }],
+  });
+  if (r === 'repeat') repeatCourse(m);
+  if (r === 'edit') (m.past ? openPastCourse(m) : openMedForm(m));
+  if (r === 'delete') {
+    const ok = await choose({ title: 'حذف من الأرشيف', message: `متأكد تبغى تحذف «${m.name}» من الأرشيف؟`, options: [{ label: 'حذف', value: true, kind: 'danger' }, { label: 'إلغاء', value: false }] });
+    if (ok) { store.deleteMed(m.id); toast('تم الحذف'); }
+  }
+}
+
 export async function medActions(m) {
+  if (archived(m)) return archiveActions(m);
   const r = await choose({
     title: m.name,
     message: `${medSubtitle(m) || formLabel(m.form)} — ${m.times.map(fmt).join('، ')} — ${daysText(m.days)}`,
-    options: [{ label: 'تعديل', value: 'edit', kind: 'primary' }, { label: 'حذف', value: 'delete', kind: 'danger-soft' }, { label: 'إلغاء', value: null }],
+    options: [{ label: 'تعديل', value: 'edit', kind: 'primary' }, { label: 'إيقاف الدواء', value: 'stop' }, { label: 'حذف', value: 'delete', kind: 'danger-soft' }, { label: 'إلغاء', value: null }],
   });
   if (r === 'edit') openMedForm(m);
+  if (r === 'stop') {
+    const ok = await choose({
+      title: 'إيقاف الدواء', message: `«${m.name}» يوقف من اليوم وينتقل للأرشيف، وسجل جرعاته يبقى. تقدر تكرره من الأرشيف بعدين.`,
+      options: [{ label: 'إيقاف', value: true, kind: 'danger' }, { label: 'إلغاء', value: false }],
+    });
+    if (ok) { store.saveMed({ ...m, endDate: todayIso(), stopped: true }); toast(`تم إيقاف ${m.name}`); }
+  }
   if (r === 'delete') {
     const ok = await choose({
       title: 'حذف الدواء', message: `متأكد تبغى تحذف «${m.name}»؟ سجل الجرعات السابقة يبقى محفوظاً.`,
@@ -274,16 +370,35 @@ export async function medActions(m) {
   }
 }
 
+// الأرشيف يبقى مفتوح/مسكّر بين التحديثات
+let archiveOpen = false;
+
 export function renderMeds() {
-  const { meds } = store.getState();
+  const all = store.getState().meds;
+  const meds = all.filter((m) => !archived(m));
+  const archive = all.filter((m) => archived(m)).sort((a, b) => (b.endDate || '').localeCompare(a.endDate || ''));
   const doses = store.dosesForDate(new Date());
   const takenCount = doses.filter((d) => d.log?.status === 'taken').length;
-  const today = todayIso();
+
+  const archivePanel = h('details', { class: 'panel archive', open: archiveOpen || (!meds.length && archive.length) ? true : null, ontoggle: (e) => { archiveOpen = e.target.open; } },
+    h('summary', { class: 'panel-head' }, h('h3', null, icon('history'), 'الأرشيف'), h('span', { class: 'pill' }, archive.length)),
+    archive.length ? h('div', { class: 'med-list' }, archive.map((m) => {
+      const adh = courseAdherence(m);
+      return h('button', { type: 'button', class: 'med-card ended', style: `--c:${m.color}`, onclick: () => archiveActions(m) },
+        h('span', { class: 'med-ic' }, icon('pill')),
+        h('span', { class: 'med-body' },
+          h('b', null, m.name, m.stopped ? h('small', { class: 'log-tag' }, 'موقوف') : null),
+          h('small', null, courseRange(m)),
+          h('small', { class: 'muted' }, [medSubtitle(m) || formLabel(m.form), adh !== null ? `الالتزام ${adh}%` : null].filter(Boolean).join(' · '))));
+    })) : h('p', { class: 'muted' }, 'الكورسات المنتهية تنتقل هنا تلقائياً.'),
+    h('button', { type: 'button', class: 'btn btn-ghost btn-block', onclick: () => openPastCourse() }, icon('plus'), 'إضافة كورس سابق'));
 
   if (!meds.length) {
-    return h('div', { class: 'empty' }, icon('pill', 'empty-ic'),
-      h('p', null, 'أضف أدويتك وأوقاتها، وتظهر لك في الجدول مع تذكير بكل جرعة.'),
-      h('button', { type: 'button', class: 'btn btn-primary', onclick: () => openMedForm() }, icon('plus'), 'أضف دواء'));
+    return h('div', { class: 'health-stack' },
+      h('div', { class: 'empty' }, icon('pill', 'empty-ic'),
+        h('p', null, 'أضف أدويتك وأوقاتها، وتظهر لك في الجدول مع تذكير بكل جرعة.'),
+        h('button', { type: 'button', class: 'btn btn-primary', onclick: () => openMedForm() }, icon('plus'), 'أضف دواء')),
+      archivePanel);
   }
 
   return h('div', { class: 'health-stack' },
@@ -297,15 +412,15 @@ export function renderMeds() {
     h('section', { class: 'panel' },
       h('div', { class: 'panel-head' }, h('h3', null, 'أدويتي'), h('span', { class: 'pill' }, meds.length)),
       h('div', { class: 'med-list' }, meds.map((m) => {
-        const ended = m.endDate && m.endDate < today;
-        return h('button', { type: 'button', class: `med-card${ended ? ' ended' : ''}`, style: `--c:${m.color}`, onclick: () => medActions(m) },
+        return h('button', { type: 'button', class: 'med-card', style: `--c:${m.color}`, onclick: () => medActions(m) },
           h('span', { class: 'med-ic' }, icon('pill')),
           h('span', { class: 'med-body' },
             h('b', null, m.name),
             h('small', null, [medSubtitle(m) || formLabel(m.form), daysText(m.days)].join(' · ')),
             h('span', { class: 'med-times' }, m.times.map((t) => h('span', { class: 'nb time-chip' }, fmt(t)))),
-            ended ? h('small', { class: 'log-tag' }, 'انتهى العلاج') : m.endDate ? h('small', { class: 'muted' }, `ينتهي العلاج ${relDays(daysUntil(m.endDate))}`) : null,
+            m.endDate ? h('small', { class: 'muted' }, `كورس · ينتهي ${relDays(daysUntil(m.endDate))}`) : null,
             expiryNote(m.expiryDate)));
       }))),
+    archivePanel,
   );
 }

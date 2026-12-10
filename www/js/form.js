@@ -28,6 +28,7 @@ export function openTaskForm({ task = null, day }) {
   const d = task ? structuredClone(task) : {
     title: '', days: [day], start: '', end: '', note: '',
     categoryId: firstCat?.id ?? null, color: firstCat?.color ?? TASK_COLORS[0],
+    scheduleId: store.visibleIds().includes(store.getState().activeSchedule) ? store.getState().activeSchedule : store.visibleIds()[0],
   };
   d.start ||= ''; d.end ||= ''; d.note ||= '';
   let noTime = !!task && !task.start;
@@ -102,6 +103,9 @@ export function openTaskForm({ task = null, day }) {
               d.end ? h('button', { type: 'button', class: 'icon-btn icon-btn-sm', 'aria-label': 'مسح وقت النهاية', onclick: () => { d.end = ''; render(); } }, icon('x')) : null))),
         !noTime && crossesMidnight(d) ? h('div', { class: 'field-hint' }, 'تنتهي في اليوم التالي.') : null,
       )),
+      store.getState().schedules.length > 1 ? field('الجدول', h('div', { class: 'cat-chips' }, store.getState().schedules.map((x) => h('button', {
+        type: 'button', class: 'chip', 'aria-pressed': String(d.scheduleId === x.id), onclick: () => { d.scheduleId = x.id; render(); },
+      }, x.name)))) : null,
       field('التصنيف', h('div', null, catChips, catCreator)),
       field('اللون', swatches(TASK_COLORS, d.color, (c) => { d.color = c; colorTouched = true; render(); })),
       field('ملاحظة', note),
@@ -120,10 +124,11 @@ export function openTaskForm({ task = null, day }) {
     store.saveTask({
       id: task?.id, title: d.title.trim(), days: d.days,
       start: noTime ? null : d.start, end: noTime ? null : (d.end || null),
-      categoryId: d.categoryId, color: d.color, note: d.note.trim(),
+      categoryId: d.categoryId, color: d.color, note: d.note.trim(), scheduleId: d.scheduleId,
     });
     sheet.close();
-    toast(task ? 'تم حفظ التعديل' : 'تمت إضافة المهمة');
+    const hidden = !store.visibleIds().includes(d.scheduleId);
+    toast(`${task ? 'تم حفظ التعديل' : 'تمت إضافة المهمة'}${hidden ? '، لكن جدولها مخفي حالياً' : ''}`);
   }
 
   render();

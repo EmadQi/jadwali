@@ -10,6 +10,7 @@ import { renderList } from '../views/list.js';
 import { renderGrid } from '../views/grid.js';
 import { renderToday } from '../views/today.js';
 import { makeHost, capture, toBlob } from './capture.js';
+import { scheduleLabeler, schedulesTitle } from '../schedules.js';
 import { canvasToPdf } from './pdf.js';
 import { shareFile, download } from './share.js';
 
@@ -22,17 +23,16 @@ function ctxFor(day, { prayers = true } = {}) {
   const items = itemsForDay(day);
   return {
     day, items, isToday: day === today(), now: day === today() ? nowMin() : -1, prayers: prayers ? prayersFor(day) : [], today: today(),
-    catOf: (t) => catMap.get(t.categoryId) || null,
+    catOf: (t) => catMap.get(t.categoryId) || null, schedOf: scheduleLabeler(),
     onOpen: () => {}, isDone: (it) => isDoneOn(day, it), onCheck: () => {},
     itemsFor: itemsForDay, isDoneOn, onOpenDay: () => {},
   };
 }
 
 const brand = (title, sub) => {
-  const sched = store.activeSchedule();
-  const many = store.getState().schedules.length > 1;
+  const t = schedulesTitle();
   return h('header', { class: 'x-head' },
-    h('div', { class: 'x-brand' }, h('span', { class: 'brand-mark' }), 'جدولي', many ? h('span', { class: 'x-sched' }, sched.name) : null),
+    h('div', { class: 'x-brand' }, h('span', { class: 'brand-mark' }), 'جدولي', t !== 'جدولي' ? h('span', { class: 'x-sched' }, t) : null),
     h('h1', { class: 'x-title' }, title),
     h('div', { class: 'x-sub' }, sub));
 };

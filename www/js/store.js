@@ -15,7 +15,10 @@ const listeners = new Set();
   categories     [{ id, name, color }]
   done           { 'YYYY-MM-DD': [taskId, ...] }  علامة «تم» لكل تاريخ
   meds           [{ id, name, dose, form, times:['HH:MM'], days:[..], food, startDate,
-                    endDate, color, note, remind }]
+                    endDate, color, note, remind, expiryDate, batch, gtin,
+                    past?   كورس قديم مسجّل للأرشيف فقط (بدون أوقات ولا تنبيهات)
+                    stopped? أوقفه المستخدم قبل موعده (endDate = يوم الإيقاف) }]
+                 الدواء ينتقل للأرشيف إذا انتهى تاريخه أو انوقف
   medLog         [{ id, medId, medName, dose, date:'YYYY-MM-DD', time:'HH:MM',
                     status:'taken'|'skipped', at: ISO, note }]
   appointments   [{ id, title, date:'YYYY-MM-DD', time:'HH:MM'|null, place, note, color,
@@ -125,15 +128,28 @@ const removeFrom = (list, id) => update((s) => { s[list] = s[list].filter((x) =>
 
 /* ---------- المهام ---------- */
 
-export const tasksForDay = (day) =>
-  state.tasks.filter((t) => t.scheduleId === state.activeSchedule && t.days.includes(day));
+// الجداول الظاهرة (طبقات): كل جدول مفعّل يظهر مع غيره، إلا لو فيه جدول «يحل محل الباقي»
+// مفعّل (مثل رمضان)، وقتها تظهر الجداول البديلة بس
+export function visibleIds() {
+  const on = state.schedules.filter((x) => x.visible !== false);
+  const replacing = on.filter((x) => x.replace);
+  const list = (replacing.length ? replacing : on).map((x) => x.id);
+  return list.length ? list : [state.activeSchedule];
+}
+
+export const tasksForDay = (day) => {
+  const ids = visibleIds();
+  return state.tasks.filter((t) => ids.includes(t.scheduleId) && t.days.includes(day));
+};
 
 export function saveTask(task) {
   update((s) => {
     const clean = { ...task, days: [...new Set(task.days)].sort((a, b) => a - b) };
     const i = s.tasks.findIndex((t) => t.id === task.id);
     if (i >= 0) s.tasks[i] = { ...s.tasks[i], ...clean };
-    else s.tasks.push({ ...clean, id: uid(), scheduleId: s.activeSchedule });
+    else s.tasks.push({ ...clean, id: uid(), scheduleId: clean.scheduleId || s.activeSchedule });
+    // آخر جدول أضفت له يصير الافتراضي للمهمة الجاية
+    if (clean.scheduleId) s.activeSchedule = clean.scheduleId;
   });
 }
 
@@ -176,11 +192,26 @@ export function setActiveSchedule(id) {
   update((s) => { s.activeSchedule = id; });
 }
 
+export function setScheduleProps(id, props) {
+  update((s) => { const x = s.schedules.find((y) => y.id === id); if (x) Object.assign(x, props); });
+}
+
+// يتأكد إن الجدول ظاهر (للبحث مثلاً)
+export function showSchedule(id) {
+  update((s) => {
+    const x = s.schedules.find((y) => y.id === id);
+    if (!x) return;
+    x.visible = true;
+    // لو فيه جدول بديل مفعّل وهذا مو بديل، نطفي البديل عشان يبان
+    if (!x.replace) s.schedules.forEach((y) => { if (y.replace) y.visible = false; });
+  });
+}
+
 // copyFrom: نسخ مهام جدول موجود للجدول الجديد
 export function addSchedule(name, copyFrom = null) {
   const id = uid();
   update((s) => {
-    s.schedules.push({ id, name });
+    s.schedules.push({ id, name, visible: true, replace: false });
     if (copyFrom) {
       s.tasks.filter((t) => t.scheduleId === copyFrom)
         .forEach((t) => s.tasks.push({ ...structuredClone(t), id: uid(), scheduleId: id }));
@@ -190,9 +221,6 @@ export function addSchedule(name, copyFrom = null) {
   return id;
 }
 
-export function renameSchedule(id, name) {
-  update((s) => { const x = s.schedules.find((y) => y.id === id); if (x) x.name = name; });
-}
 
 export function deleteSchedule(id) {
   update((s) => {
@@ -239,8 +267,10 @@ export const deleteMed = (id) => removeFrom('meds', id);
 export function medsForDate(date) {
   const day = date.getDay();
   const d = iso(date);
-  return state.meds.filter((m) => m.days.includes(day)
-    && (!m.startDate || m.startDate <= d) && (!m.endDate || m.endDate >= d));
+  // الكورس الموقوف: جرعاته تختفي من يوم الإيقاف، والسجل السابق يبقى
+  return state.meds.filter((m) => !m.past && m.days.includes(day)
+    && (!m.startDate || m.startDate <= d) && (!m.endDate || m.endDate >= d)
+    && !(m.stopped && d >= m.endDate));
 }
 
 export const findLog = (medId, date, time) =>
@@ -283,6 +313,15 @@ export const measuresOf = (type) =>
 
 export function setMeasureReminder(type, cfg) {
   update((s) => { s.measureReminders[type] = cfg; });
+}
+
+/* ---------- النسخ الاحتياطي ---------- */
+
+// يستبدل كل البيانات بنسخة مستوردة (بعد تحويلها للشكل الحالي)
+export function replaceAll(data) {
+  state = normalize(data);
+  writeNow();
+  listeners.forEach((fn) => fn(state));
 }
 
 /* ---------- الإعدادات ---------- */

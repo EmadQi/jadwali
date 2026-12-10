@@ -29,10 +29,11 @@ export function timeRange(t, extra) {
 const statusPill = (status) => (status === 'now' ? h('span', { class: 'pill pill-now' }, 'الآن')
   : status === 'next' ? h('span', { class: 'pill' }, 'التالي') : null);
 
-export function taskCard(t, { cat, status, onOpen, cls = '' }) {
+export function taskCard(t, { cat, sched, status, onOpen, cls = '' }) {
   return h('button', { type: 'button', class: `task-card ${cls} ${status || ''}`, style: `--c:${t.color}`, onclick: onOpen },
     h('div', { class: 'task-top' }, h('h3', { class: 'task-title' }, t.title), statusPill(status)),
-    h('div', { class: 'task-meta' }, timeRange(t), cat ? h('span', { class: 'cat-tag', style: `--c:${cat.color}` }, cat.name) : null),
+    h('div', { class: 'task-meta' }, timeRange(t), cat ? h('span', { class: 'cat-tag', style: `--c:${cat.color}` }, cat.name) : null,
+      sched ? h('span', { class: 'sched-tag' }, icon('layers'), sched) : null),
     t.note ? h('p', { class: 'task-note' }, t.note) : null,
   );
 }
@@ -77,7 +78,7 @@ export function cardFor(item, ctx) {
   let card;
   if (item.kind === 'dose') card = doseCard(item.ref, { status, onOpen: open });
   else if (item.kind === 'appt') card = apptCard(item.ref, { status, onOpen: open });
-  else card = taskCard(item.ref, { cat: catOf(item.ref), status: done ? '' : status, onOpen: open, cls: done ? 'is-done' : '' });
+  else card = taskCard(item.ref, { cat: catOf(item.ref), sched: ctx.schedOf?.(item.ref), status: done ? '' : status, onOpen: open, cls: done ? 'is-done' : '' });
   if (!ctx.onCheck) return card;
   return h('div', { class: `card-wrap${done ? ' done' : ''}` }, card, checkButton(item, ctx));
 }
