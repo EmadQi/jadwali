@@ -1,7 +1,45 @@
 // الإعدادات: المظهر، اللون، الخط، المقاسات، التصنيفات
 import * as store from './store.js';
 import { h, icon, openSheet, choose, toast, segmented, swatches, field } from './ui.js';
-import { ACCENTS, FONTS, SCALES, TASK_COLORS } from './constants.js';
+import { ACCENTS, FONTS, SCALES, TASK_COLORS, CITIES } from './constants.js';
+import { prayerTimes, locationOf, detectLocation } from './prayer.js';
+import { fmt } from './time.js';
+
+// قسم أوقات الصلاة: تشغيل/إيقاف، والموقع (مدينة أو موقع الجهاز)، ومعاينة أوقات اليوم
+function prayerSection(cfg) {
+  const setP = (patch) => store.setSetting('prayer', { ...cfg, ...patch });
+  const loc = locationOf(cfg);
+  const times = prayerTimes(new Date(), loc);
+  const select = h('select', { class: 'input', 'aria-label': 'المدينة', onchange: (e) => setP({ mode: 'city', city: e.target.value }) },
+    CITIES.map((c) => h('option', { value: c.id, selected: cfg.mode !== 'gps' && cfg.city === c.id }, c.name)));
+
+  async function useGps(btn) {
+    btn.disabled = true;
+    btn.lastChild.textContent = 'جاري تحديد موقعك…';
+    try {
+      const p = await detectLocation();
+      setP({ mode: 'gps', ...p, label: 'موقعي الحالي' });
+      toast('تم تحديث أوقات الصلاة حسب موقعك');
+    } catch {
+      btn.disabled = false;
+      btn.lastChild.textContent = 'استخدم موقعي';
+      toast('ما قدرت أحدد موقعك. اسمح بالوصول للموقع، أو اختر مدينتك.');
+    }
+  }
+
+  return [
+    h('h3', { class: 'section-title' }, 'أوقات الصلاة'),
+    h('label', { class: 'switch-row' },
+      h('span', null, 'إظهار الصلاة في الجدول', h('small', null, 'فواصل بين المهام بطريقة أم القرى')),
+      h('input', { type: 'checkbox', class: 'switch', checked: cfg.on, onchange: (e) => setP({ on: e.target.checked }) })),
+    cfg.on ? [
+      field('المدينة', select, cfg.mode === 'gps' ? `الأوقات الحين حسب موقعك (${cfg.lat}, ${cfg.lng}). اختيار مدينة يلغي الموقع.` : null),
+      h('button', { type: 'button', class: 'btn btn-ghost btn-block', onclick: (e) => useGps(e.currentTarget) }, icon('pin'), h('span', null, cfg.mode === 'gps' ? 'تحديث موقعي' : 'استخدم موقعي')),
+      h('div', { class: 'prayer-preview', 'aria-label': `أوقات اليوم في ${loc.name}` },
+        times.map((t) => h('div', { class: 'pp-cell' }, h('small', null, t.name), h('b', null, fmt(t.time))))),
+    ] : null,
+  ];
+}
 
 // تطبيق الإعدادات على الصفحة كلها
 export function applySettings(s) {
@@ -88,6 +126,8 @@ export function openSettings() {
         { value: 'comfy', label: 'مريح' },
         { value: 'compact', label: 'مضغوط' },
       ], s.density, set('density'))),
+
+      prayerSection(s.prayer),
 
       h('h3', { class: 'section-title' }, 'التصنيفات'),
       h('ul', { class: 'cat-list' }, categories.map((c) => h('li', { class: 'cat-row', style: `--c:${c.color}` },

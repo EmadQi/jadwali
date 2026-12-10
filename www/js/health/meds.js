@@ -24,7 +24,8 @@ const formLabel = (id) => FORMS.find((f) => f[0] === id)?.[1] || '';
 export const foodLabel = (id) => (id && id !== 'any' ? FOOD.find((f) => f[0] === id)?.[1] : '');
 
 export function medSubtitle(m) {
-  return [m.dose, foodLabel(m.food)].filter(Boolean).join(' · ');
+  // نعزل الجرعة (FSI…PDI) عشان «20 mg» ما ينقلب وسط النص العربي
+  return [m.dose ? `\u2068${m.dose}\u2069` : '', foodLabel(m.food)].filter(Boolean).join(' · ');
 }
 
 function daysText(days) {

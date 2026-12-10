@@ -160,7 +160,18 @@ function renderSchedule(viewId) {
   } else {
     body = view.render(ctx);
   }
+  const oldScroll = $view.querySelector('.wgrid-scroll')?.scrollLeft;
   $view.replaceChildren(head, body);
+  // الشبكة: أول مرة نمرر لعمود اليوم، وبعدها نحافظ على مكان التمرير
+  if (view.id === 'grid') {
+    const scroller = $view.querySelector('.wgrid-scroll');
+    if (oldScroll !== undefined) scroller.scrollLeft = oldScroll;
+    else setTimeout(() => {
+      const col = $view.querySelector('.wcol.is-today');
+      if (col) scroller.scrollLeft += col.getBoundingClientRect().right - scroller.getBoundingClientRect().right + 16;
+    }, 0);
+  }
+  ui.lastView = view.id;
 }
 
 // الانتقال لنتيجة بحث

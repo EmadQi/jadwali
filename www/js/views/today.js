@@ -23,7 +23,10 @@ export function renderToday(ctx) {
   const nowItems = sorted.filter((i) => status.get(i.key) === 'now');
   const next = sorted.find((i) => status.get(i.key) === 'next');
   const rest = sorted.filter((i) => !ctx.isDone(i) && !nowItems.includes(i) && i !== next && !(i.start && now >= endMin(i)));
-  const finished = sorted.filter((i) => ctx.isDone(i) || (i.start && now >= endMin(i) && !nowItems.includes(i)));
+  const past = (i) => i.start && now >= endMin(i) && !nowItems.includes(i);
+  // جرعة فات وقتها وما انسجلت: تظهر بوضوح بدل ما تختفي في «خلصت»
+  const missed = sorted.filter((i) => i.kind === 'dose' && !i.ref.log && past(i));
+  const finished = sorted.filter((i) => !missed.includes(i) && (ctx.isDone(i) || past(i)));
   const nextPrayer = (prayers || []).find((p) => p.id !== 'sunrise' && toMin(p.time) > now);
 
   const R = 34, C = 2 * Math.PI * R;
@@ -41,6 +44,7 @@ export function renderToday(ctx) {
         h('b', null, checkable.length ? `أنجزت ${done} من ${checkable.length}` : 'يومك فاضي'),
         h('span', null, !checkable.length ? 'أضف مهمة من زر +' : done === checkable.length ? 'خلصت كل شي، بالعافية 🎉' : next ? `التالي ${inText(toMin(next.start) - now)}` : 'ما بقي شي بوقت محدد'),
         nextPrayer ? h('span', { class: 'hero-prayer' }, icon('mosque'), `${nextPrayer.name} ${inText(toMin(nextPrayer.time) - now)}`) : null)),
+    block('فاتتك', missed, 'is-missed'),
     block('الآن', nowItems, 'is-now'),
     block('التالي', next ? [next] : []),
     block('الباقي', rest),
