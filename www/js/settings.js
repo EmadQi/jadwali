@@ -5,6 +5,7 @@ import { ACCENTS, FONTS, SCALES, TASK_COLORS, CITIES } from './constants.js';
 import { prayerTimes, locationOf, detectLocation } from './prayer.js';
 import { fmt } from './time.js';
 import { exportBackup, importBackup } from './export/backup.js';
+import { isDemo, loadDemo, clearDemo } from './demo.js';
 
 // قسم أوقات الصلاة: تشغيل/إيقاف، والموقع (مدينة أو موقع الجهاز)، ومعاينة أوقات اليوم
 function prayerSection(cfg) {
@@ -137,6 +138,12 @@ export function openSettings() {
         h('button', { type: 'button', class: 'icon-btn danger', 'aria-label': `حذف ${c.name}`, onclick: () => removeCategory(c) }, icon('trash')),
       ))),
       h('button', { type: 'button', class: 'btn btn-ghost btn-block', onclick: () => categoryEditor(null) }, icon('plus'), 'إضافة تصنيف'),
+
+      h('h3', { class: 'section-title' }, 'بيانات تجريبية'),
+      h('p', { class: 'field-hint' }, isDemo() ? 'تشوف الحين بيانات تجريبية. امسحها ترجع بياناتك.' : 'جدول وأدوية وقياسات لسنتين، تجرّب عليها كل الخصائص وتمسحها بعدين.'),
+      isDemo()
+        ? h('button', { type: 'button', class: 'btn btn-ghost btn-block danger', onclick: clearDemo }, icon('trash'), 'مسح البيانات التجريبية')
+        : h('button', { type: 'button', class: 'btn btn-ghost btn-block', onclick: loadDemo }, icon('layers'), 'تحميل بيانات تجريبية'),
 
       h('h3', { class: 'section-title' }, 'النسخ الاحتياطي'),
       h('p', { class: 'field-hint' }, 'بياناتك محفوظة في جهازك فقط. احفظ نسخة قبل ما تغيّر جوالك أو تحذف التطبيق.'),

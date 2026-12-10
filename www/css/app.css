@@ -717,3 +717,5 @@ select.input { appearance: none; background: var(--surface) url("data:image/svg+
 .sched-toggle { cursor: pointer; }
 .sched-toggle .grow { display: flex; flex-direction: column; }
 .sched-toggle small { font-size: .78rem; }
+.demo-bar { display: flex; align-items: center; justify-content: space-between; gap: .5rem; margin: 0 0 10px; padding: 6px 12px; border-radius: 12px; background: color-mix(in srgb, #CA8A04 14%, transparent); color: var(--text); font-size: .85rem; font-weight: 700; }
+.demo-bar .link-btn { font-size: .85rem; }

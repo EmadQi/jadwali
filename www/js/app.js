@@ -12,6 +12,7 @@ import { renderHealth, healthTab } from './health/index.js';
 import { openDoseSheet, quickLog, medActions } from './health/meds.js';
 import { openAppointmentActions } from './health/appointments.js';
 import { openSearch } from './search.js';
+import { isDemo, loadDemo, clearDemo } from './demo.js';
 import { openSchedules, scheduleLabeler, schedulesTitle } from './schedules.js';
 import { openExport } from './export/sheet.js';
 import { fmtHijri } from './prayer.js';
@@ -123,6 +124,7 @@ function renderSchedule(viewId) {
   if (!items.length && view.id !== 'grid') {
     body = h('div', { class: 'empty' }, icon('calendar', 'empty-ic'),
       h('p', null, `ما فيه شي ${isToday ? 'اليوم' : `يوم ${DAY_NAMES[day]}`}.`),
+      !store.getState().tasks.length && !isDemo() ? h('button', { type: 'button', class: 'link-btn', onclick: loadDemo }, 'جرّب ببيانات تجريبية') : null,
       h('button', { type: 'button', class: 'btn btn-primary', onclick: () => openTaskForm({ day }) }, icon('plus'), 'أضف مهمة'));
   } else {
     body = view.render(ctx);
@@ -167,6 +169,9 @@ function renderMain() {
   } else {
     renderSchedule(settings.view);
   }
+  // شريط يذكّر إن البيانات تجريبية، مع زر المسح
+  if (isDemo()) $view.prepend(h('div', { class: 'demo-bar' }, h('span', null, 'بيانات تجريبية'),
+    h('button', { type: 'button', class: 'link-btn', onclick: clearDemo }, 'مسحها')));
 }
 
 function render() {
