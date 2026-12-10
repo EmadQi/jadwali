@@ -46,7 +46,15 @@
   <script>
     // العمل بدون إنترنت (في النسخة المنشورة فقط، عشان ما يعلّق ملفات قديمة وقت التطوير)
     if ('serviceWorker' in navigator && !/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) {
-      navigator.serviceWorker.register('sw.js');
+      // يدوّر على نسخة جديدة كل ما انفتح التطبيق أو رجعت له، وإذا لقى يعيد التحميل مرة وحدة
+      navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then((reg) => {
+        document.addEventListener('visibilitychange', () => { if (!document.hidden) reg.update(); });
+      });
+      const hadController = !!navigator.serviceWorker.controller;
+      let reloaded = false;
+      navigator.serviceWorker.addEventListener('controllerchange', () => {
+        if (hadController && !reloaded) { reloaded = true; location.reload(); }
+      });
     }
   </script>
 </body>
