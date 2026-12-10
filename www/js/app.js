@@ -13,7 +13,9 @@ import { openDoseSheet, quickLog, medActions } from './health/meds.js';
 import { openAppointmentActions } from './health/appointments.js';
 import { openSearch } from './search.js';
 import { openSchedules } from './schedules.js';
-import { prayerTimes, locationOf, fmtHijri } from './prayer.js';
+import { openExport } from './export/sheet.js';
+import { fmtHijri } from './prayer.js';
+import { itemsForDay, isDoneOn, toggleItem, progress, prayersFor } from './schedule.js';
 import { DAY_NAMES, DAY_SHORT, WEEK, today, nowMin, dateOf, fmtDate, endMin, iso, fromIso } from './time.js';
 
 // wide: العرض يغطي الأسبوع كامل (ما نحتاج أزرار الأيام)
@@ -29,46 +31,6 @@ const TABS = [
   { id: 'schedule', label: 'الجدول', icon: 'calendar' },
   { id: 'health', label: 'صحتي', icon: 'heart' },
 ];
-
-// كل اللي يظهر في يوم معيّن: المهام + جرعات الأدوية + المواعيد في تاريخه هذا الأسبوع
-function itemsForDay(day) {
-  const date = dateOf(day);
-  return [
-    ...store.tasksForDay(day).map((t) => ({ kind: 'task', key: `t:${t.id}`, start: t.start, end: t.end, color: t.color, ref: t })),
-    ...store.dosesForDate(date).map((d) => ({ kind: 'dose', key: `d:${d.med.id}@${d.time}`, start: d.time, end: null, color: d.med.color, ref: d })),
-    ...store.appointmentsOn(iso(date)).map((a) => ({ kind: 'appt', key: `a:${a.id}`, start: a.time, end: null, color: a.color, ref: a })),
-  ];
-}
-
-// «تم»: المهمة لها علامة في تاريخها، والجرعة تُعتبر منجزة إذا انسجلت «أخذتها»
-function isDoneOn(day, item) {
-  if (item.kind === 'task') return store.isDone(iso(dateOf(day)), item.ref.id);
-  if (item.kind === 'dose') return item.ref.log?.status === 'taken';
-  return false;
-}
-
-function toggleItem(day, item) {
-  if (item.kind === 'task') store.toggleDone(iso(dateOf(day)), item.ref.id);
-  else if (item.kind === 'dose') quickLog(item.ref, item.ref.log?.status === 'taken' ? null : 'taken');
-}
-
-// نسبة الإنجاز: المهام والجرعات (المواعيد ما لها علامة)
-function progress(days) {
-  let total = 0, done = 0;
-  for (const d of days) {
-    for (const it of itemsForDay(d)) {
-      if (it.kind === 'appt') continue;
-      total++;
-      if (isDoneOn(d, it)) done++;
-    }
-  }
-  return { total, done, pct: total ? Math.round((done / total) * 100) : 0 };
-}
-
-function prayersFor(day) {
-  const cfg = store.getState().settings.prayer;
-  return cfg?.on ? prayerTimes(dateOf(day), locationOf(cfg)) : [];
-}
 
 // يفتح على اليوم الحالي، وإذا خلص كل شي فيه يفتح على اليوم التالي
 function initialDay() {
@@ -144,6 +106,11 @@ function renderSchedule(viewId) {
       h('div', { class: 'day-sub' }, view.id === 'today' ? `${DAY_NAMES[day]} ` : '', fmtDate(dateOf(day)), ' · ', fmtHijri(dateOf(day))),
       h('div', { class: 'meters' }, view.id === 'today' ? null : meter(isToday ? 'إنجاز اليوم' : `إنجاز ${DAY_NAMES[day]}`, progress([day])), meter('إنجاز الأسبوع', week)));
   }
+
+  head.prepend(h('button', {
+    type: 'button', class: 'icon-btn head-share', 'aria-label': 'تصدير ومشاركة',
+    onclick: () => openExport({ day, view: view.id }),
+  }, icon('share')));
 
   const ctx = {
     day, items, isToday, now: nowMin(), prayers: prayersFor(day), today: today(),
