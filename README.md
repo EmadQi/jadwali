@@ -5,7 +5,7 @@
 ## نسخة التجربة
 
 الرابط: https://emadqi.github.io/jadwali/
-لنشر آخر التعديلات: `./scripts/deploy.sh`
+يتحدّث تلقائياً مع كل رفع للفرع الرئيسي (GitHub Actions).
 
 ## التشغيل للتجربة
 
