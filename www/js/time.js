@@ -62,7 +62,10 @@ export function dateOf(day) {
 const dateFmt = new Intl.DateTimeFormat('ar-u-ca-gregory-nu-latn', { day: 'numeric', month: 'long' });
 const longFmt = new Intl.DateTimeFormat('ar-u-ca-gregory-nu-latn', { weekday: 'long', day: 'numeric', month: 'long' });
 const monthFmt = new Intl.DateTimeFormat('ar-u-ca-gregory-nu-latn', { month: 'short' });
+const yearFmt = new Intl.DateTimeFormat('ar-u-ca-gregory-nu-latn', { day: 'numeric', month: 'long', year: 'numeric' });
 export const fmtDate = (d) => dateFmt.format(d);
+// مع السنة (للسجلات الطويلة)
+export const fmtDateY = (d) => yearFmt.format(d);
 export const fmtDateLong = (d) => longFmt.format(d);
 export const fmtMonth = (d) => monthFmt.format(d);
 

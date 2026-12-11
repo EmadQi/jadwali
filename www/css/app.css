@@ -719,3 +719,15 @@ select.input { appearance: none; background: var(--surface) url("data:image/svg+
 .sched-toggle small { font-size: .78rem; }
 .demo-bar { display: flex; align-items: center; justify-content: space-between; gap: .5rem; margin: 0 0 10px; padding: 6px 12px; border-radius: 12px; background: color-mix(in srgb, #CA8A04 14%, transparent); color: var(--text); font-size: .85rem; font-weight: 700; }
 .demo-bar .link-btn { font-size: .85rem; }
+/* سجل الأدوية: سطر لكل دواء أو كورس */
+.hist-row { cursor: pointer; }
+.hist-row .med-body > b { display: flex; flex-wrap: wrap; align-items: baseline; gap: .1rem .45rem; }
+.hist-dose { font-weight: 400; }
+.med-body b .hist-tag { margin-inline-start: auto; font-size: .72rem; padding: .05rem .5rem; border-radius: 99px; background: var(--surface); color: var(--muted); }
+.med-body b .hist-tag.on { color: var(--ok); }
+.hist-doses-wrap { display: flex; flex-direction: column; gap: .3rem; margin-top: .25rem; }
+.med-body .hist-doses, .action-summary .hist-doses { color: var(--text); font-size: .86rem; }
+.hist-gap { color: var(--warn); font-weight: 700; }
+.hist-full { color: var(--ok); font-weight: 700; }
+.progress.hist-bar { height: 5px; margin: 0; background: color-mix(in srgb, var(--warn) 22%, var(--surface)); }
+.log-item.missed .log-ic { color: var(--warn); }
