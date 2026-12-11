@@ -2,7 +2,7 @@
 import * as store from './store.js';
 import { h, icon, openSheet } from './ui.js';
 import { DAY_NAMES, fmtRange, fmt, fromIso, fmtDate } from './time.js';
-import { medSubtitle } from './health/meds.js';
+import { medSubtitle, courseRange, isArchived } from './health/meds.js';
 
 // نتجاهل التشكيل والفروق بين أشكال الألف والتاء المربوطة والياء
 export const norm = (s) => String(s || '').toLowerCase()
@@ -23,7 +23,8 @@ export function searchAll(q) {
         !store.visibleIds().includes(t.scheduleId) ? `جدول «${sName(t.scheduleId)}» (مخفي)` : schedules.length > 1 ? sName(t.scheduleId) : null].filter(Boolean).join(' · '),
     })),
     ...meds.filter((m) => hit(m.name, m.dose, m.note)).map((m) => ({
-      kind: 'med', ref: m, color: m.color, title: m.name, sub: [medSubtitle(m), m.times.map(fmt).join('، ')].filter(Boolean).join(' · '),
+      kind: 'med', ref: m, color: m.color, title: m.name,
+      sub: [medSubtitle(m), isArchived(m) ? courseRange(m) : m.times.map(fmt).join('، ')].filter(Boolean).join(' · '),
     })),
     ...appointments.filter((a) => hit(a.title, a.place, a.note)).map((a) => ({
       kind: 'appt', ref: a, color: a.color, title: a.title, sub: [fmtDate(fromIso(a.date)), a.time ? fmt(a.time) : null, a.place].filter(Boolean).join(' · '),

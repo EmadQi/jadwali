@@ -731,3 +731,5 @@ select.input { appearance: none; background: var(--surface) url("data:image/svg+
 .hist-full { color: var(--ok); font-weight: 700; }
 .progress.hist-bar { height: 5px; margin: 0; background: color-mix(in srgb, var(--warn) 22%, var(--surface)); }
 .log-item.missed .log-ic { color: var(--warn); }
+.hist-course { font-weight: 700; color: var(--c) !important; }
+.hist-total .stat-num { color: var(--accent); }

@@ -3,6 +3,7 @@ import * as store from '../store.js';
 import { h, icon, openSheet, choose, toast, swatches, field, segmented } from '../ui.js';
 import { dayPicker } from '../form.js';
 import { openScan } from '../scan/review.js';
+import { norm } from '../search.js';
 import { TASK_COLORS } from '../constants.js';
 import {
   DAY_NAMES, WEEK, fmt, parts, iso, fromIso, todayIso, addDays, nowMin, toMin, fmtDate, fmtDateY, fmtDateLong, hhmm, relDays, daysUntil,
@@ -246,20 +247,61 @@ export function openMedLog() {
 }
 
 // كل دواء أو كورس بسطر: من، إلى، عدد الأيام، والجرعات المأخوذة من المفروضة
+// البحث بالاسم يبقى محفوظ بين التحديثات
+let histQuery = '';
+
+// الدواء الواحد ممكن يكون له أكثر من كورس على فترات مختلفة: كل كورس بسطره،
+// والبحث بالاسم يجيب كل كورساته مع مجموعها
 function historyBody() {
   const rows = historyRows();
   if (!rows.length) {
     return h('div', { class: 'empty' }, icon('history', 'empty-ic'), h('p', null, 'ما فيه أدوية بعد. أضف أدويتك أو كورساتك السابقة وتطلع هنا.'));
   }
-  const now = rows.filter((r) => r.stats?.ongoing || r.stats?.upcoming);
-  const ended = rows.filter((r) => !(r.stats?.ongoing || r.stats?.upcoming));
-  const group = (title, list) => (list.length ? h('section', { class: 'log-day' },
-    h('h3', { class: 'log-date' }, title, h('small', null, list.length)),
-    list.map(historyRow)) : null);
+  const input = h('input', { class: 'input', type: 'search', value: histQuery, placeholder: 'ابحث باسم الدواء', 'aria-label': 'ابحث باسم الدواء', enterkeyhint: 'search' });
+  const list = h('div', { class: 'form', 'aria-live': 'polite' });
+  const group = (title, items) => (items.length ? h('section', { class: 'log-day' },
+    h('h3', { class: 'log-date' }, title, h('small', null, items.length)),
+    items.map(historyRow)) : null);
+
+  function fill() {
+    const q = norm(histQuery.trim());
+    if (!q) {
+      list.replaceChildren(...[
+        group('المستمرة', rows.filter((r) => r.stats?.ongoing || r.stats?.upcoming)),
+        group('المنتهية', rows.filter((r) => !(r.stats?.ongoing || r.stats?.upcoming))),
+      ].filter(Boolean));
+      return;
+    }
+    // نتائج البحث: كل الكورسات من الأحدث للأقدم
+    const hits = rows.filter((r) => norm(r.name).includes(q)).sort((a, b) => (b.stats?.from || '').localeCompare(a.stats?.from || ''));
+    if (!hits.length) { list.replaceChildren(h('p', { class: 'muted search-hint' }, `ما لقيت دواء اسمه «${histQuery.trim()}».`)); return; }
+    list.replaceChildren(searchTotal(hits), ...hits.map(historyRow));
+  }
+  input.addEventListener('input', () => { histQuery = input.value; fill(); });
+  fill();
   return h('div', { class: 'form' },
-    h('p', { class: 'field-hint' }, 'مرجع لتاريخ جرعاتك. اضغط على أي دواء تشوف الجرعات الناقصة بتواريخها.'),
-    group('المستمرة', now),
-    group('المنتهية', ended));
+    h('p', { class: 'field-hint' }, 'مرجع لتاريخ جرعاتك. كل كورس أو فترة بسطره، واضغط عليه تشوف الجرعات الناقصة بتواريخها.'),
+    h('div', { class: 'search-box' }, icon('search'), input),
+    list);
+}
+
+// مجموع نتائج البحث: عدد الكورسات، وأول وآخر تاريخ، والجرعات كلها
+function searchTotal(hits) {
+  const names = [...new Set(hits.map((r) => r.name.trim()))];
+  const withDoses = hits.filter((r) => r.stats?.expected);
+  const taken = withDoses.reduce((n, r) => n + r.stats.taken, 0);
+  const expected = withDoses.reduce((n, r) => n + r.stats.expected, 0);
+  const dated = hits.filter((r) => r.stats?.from && !r.stats.upcoming);
+  const first = dated.map((r) => r.stats.from).sort()[0];
+  const ongoing = dated.some((r) => r.stats.ongoing);
+  const last = dated.map((r) => r.stats.to).sort().pop();
+  const n = hits.length;
+  return h('div', { class: 'stat-tile hist-total' },
+    h('div', { class: 'stat-num' }, n),
+    h('div', null,
+      h('b', null, `${names.length === 1 ? names[0] : 'النتائج'}: ${n === 1 ? 'كورس واحد' : n === 2 ? 'كورسين' : n <= 10 ? `${n} كورسات` : `${n} كورس`}`),
+      first ? h('small', null, `من ${fmtDateY(fromIso(first))} إلى ${ongoing ? 'اليوم' : fmtDateY(fromIso(last))}`) : null,
+      expected ? h('small', null, `الجرعات ${taken} من ${expected}${expected - taken ? ` · ناقص ${expected - taken}` : ''}`) : null));
 }
 
 function historyRow(r) {
@@ -269,6 +311,7 @@ function historyRow(r) {
     h('span', { class: 'med-ic' }, icon('pill')),
     h('span', { class: 'med-body' },
       h('b', null, r.name, r.dose ? h('small', { class: 'hist-dose' }, `⁨${r.dose}⁩`) : null, h('small', { class: `log-tag hist-tag${st?.ongoing ? ' on' : ''}` }, tag)),
+      r.courseNo ? h('small', { class: 'hist-course' }, `الكورس ${r.courseNo} من ${r.courseOf}`) : null,
       h('small', null, rangeText(st)),
       doseLine(st)));
 }
@@ -365,6 +408,7 @@ function dayLogBody() {
 /* ---------- الكورسات والأرشيف ---------- */
 
 const archived = (m, today = todayIso()) => m.past || m.stopped || (m.endDate && m.endDate < today);
+export const isArchived = (m) => !!archived(m);
 const daysBetween = (a, b) => Math.round((fromIso(b) - fromIso(a)) / 86_400_000) + 1;
 const durText = (n) => (n === 1 ? 'يوم واحد' : n === 2 ? 'يومان' : n <= 10 ? `${n} أيام` : `${n} يوماً`);
 
@@ -438,6 +482,14 @@ function historyRows() {
       taken: o.logs.filter((l) => l.status === 'taken').length, skipped: o.logs.filter((l) => l.status === 'skipped').length, missing: 0, gaps: [],
     };
     rows.push(o);
+  }
+  // نفس الدواء على فترات: نرقّم كورساته حسب التاريخ (الأقدم = 1)
+  const byName = new Map();
+  for (const r of rows) { const k = norm(r.name.trim()); if (!byName.has(k)) byName.set(k, []); byName.get(k).push(r); }
+  for (const list of byName.values()) {
+    if (list.length < 2) continue;
+    list.sort((a, b) => (a.stats?.from || '').localeCompare(b.stats?.from || ''))
+      .forEach((r, i) => { r.courseNo = i + 1; r.courseOf = list.length; });
   }
   // المستمرة: الأحدث بداية أول. المنتهية: الأحدث نهاية أول
   return rows.sort((a, b) => (b.stats?.ongoing ? b.stats.from : b.stats?.to || '').localeCompare(a.stats?.ongoing ? a.stats.from : a.stats?.to || ''));

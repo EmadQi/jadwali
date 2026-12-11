@@ -60,6 +60,10 @@ export function buildDemo() {
     { id: id('m', 4), name: 'أوجمنتين', dose: '1 جرام', form: 'tablet', times: ['08:00', '20:00'], days: [...WEEK], food: 'after', startDate: addDays(T, -95), endDate: addDays(T, -89), color: '#EA580C', note: 'التهاب جيوب', remind: true, expiryDate: '', batch: '', gtin: '' },
     { id: id('m', 5), name: 'بروفين', dose: '400 ملغ', form: 'tablet', times: ['09:00', '21:00'], days: [...WEEK], food: 'after', startDate: addDays(T, -40), endDate: addDays(T, -36), stopped: true, color: '#16A34A', note: 'أوقفته بعد ما خف الألم', remind: true, expiryDate: '', batch: '', gtin: '' },
     { id: id('m', 6), name: 'زيثرومكس', dose: '500 ملغ', form: 'tablet', times: [], days: [...WEEK], food: 'any', startDate: addDays(T, -420), endDate: addDays(T, -416), past: true, color: '#64748B', note: 'التهاب حلق', remind: false },
+    // نفس الدواء على ثلاث فترات (كورس سابق + كورس انتهى + مستمر)
+    { id: id('m', 8), name: 'أوميغا 3', dose: '1000 ملغ', form: 'capsule', times: [], days: [...WEEK], food: 'any', startDate: addDays(T, -560), endDate: addDays(T, -471), past: true, perDay: 1, missed: 6, color: '#0891B2', note: 'الكورس الأول', remind: false },
+    { id: id('m', 9), name: 'أوميغا 3', dose: '1000 ملغ', form: 'capsule', times: ['14:00'], days: [...WEEK], food: 'with', startDate: addDays(T, -300), endDate: addDays(T, -211), color: '#0891B2', note: 'الكورس الثاني', remind: true, expiryDate: '', batch: '', gtin: '' },
+    { id: id('m', 10), name: 'أوميغا 3', dose: '1000 ملغ', form: 'capsule', times: ['14:00'], days: [...WEEK], food: 'with', startDate: addDays(T, -45), endDate: addDays(T, 44), color: '#0891B2', note: 'الكورس الثالث', remind: true, expiryDate: '', batch: '', gtin: '' },
     { id: id('m', 7), name: 'كلاريتين', dose: '10 ملغ', form: 'tablet', times: [], days: [...WEEK], food: 'any', startDate: addDays(T, -600), endDate: addDays(T, -570), past: true, color: '#64748B', note: 'حساسية الربيع', remind: false },
   ];
 
