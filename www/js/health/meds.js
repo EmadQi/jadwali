@@ -261,26 +261,28 @@ function historyBody() {
   const list = h('div', { class: 'form', 'aria-live': 'polite' });
   const group = (title, items) => (items.length ? h('section', { class: 'log-day' },
     h('h3', { class: 'log-date' }, title, h('small', null, items.length)),
-    items.map(historyRow)) : null);
+    items.map(itemView)) : null);
 
   function fill() {
     const q = norm(histQuery.trim());
     if (!q) {
+      const items = groupItems(rows);
       list.replaceChildren(...[
-        group('المستمرة', rows.filter((r) => r.stats?.ongoing || r.stats?.upcoming)),
-        group('المنتهية', rows.filter((r) => !(r.stats?.ongoing || r.stats?.upcoming))),
+        group('المستمرة', items.filter((it) => it.active)),
+        group('المنتهية', items.filter((it) => !it.active)),
       ].filter(Boolean));
       return;
     }
-    // نتائج البحث: كل الكورسات من الأحدث للأقدم
-    const hits = rows.filter((r) => norm(r.name).includes(q)).sort((a, b) => (b.stats?.from || '').localeCompare(a.stats?.from || ''));
+    // نتائج البحث: الدواء المتكرر بكرت واحد فيه كل كورساته
+    const hits = rows.filter((r) => norm(r.name).includes(q));
     if (!hits.length) { list.replaceChildren(h('p', { class: 'muted search-hint' }, `ما لقيت دواء اسمه «${histQuery.trim()}».`)); return; }
-    list.replaceChildren(searchTotal(hits), ...hits.map(historyRow));
+    const items = groupItems(hits);
+    list.replaceChildren(...(items.length > 1 ? [searchTotal(hits)] : []), ...items.map(itemView));
   }
   input.addEventListener('input', () => { histQuery = input.value; fill(); });
   fill();
   return h('div', { class: 'form' },
-    h('p', { class: 'field-hint' }, 'مرجع لتاريخ جرعاتك. كل كورس أو فترة بسطره، واضغط عليه تشوف الجرعات الناقصة بتواريخها.'),
+    h('p', { class: 'field-hint' }, 'مرجع لتاريخ جرعاتك. الدواء اللي تكرر يطلع مرة وحدة بعدد كورساته، وكل كورس بتاريخه وأيامه. اضغط على أي كورس تشوف الجرعات الناقصة بتواريخها.'),
     h('div', { class: 'search-box' }, icon('search'), input),
     list);
 }
@@ -296,12 +298,73 @@ function searchTotal(hits) {
   const ongoing = dated.some((r) => r.stats.ongoing);
   const last = dated.map((r) => r.stats.to).sort().pop();
   const n = hits.length;
+  const days = totalDays(hits);
   return h('div', { class: 'stat-tile hist-total' },
     h('div', { class: 'stat-num' }, n),
     h('div', null,
       h('b', null, `${names.length === 1 ? names[0] : 'النتائج'}: ${n === 1 ? 'كورس واحد' : n === 2 ? 'كورسين' : n <= 10 ? `${n} كورسات` : `${n} كورس`}`),
       first ? h('small', null, `من ${fmtDateY(fromIso(first))} إلى ${ongoing ? 'اليوم' : fmtDateY(fromIso(last))}`) : null,
+      days ? h('small', null, `مجموع الأيام ${durText(days)}`) : null,
       expected ? h('small', null, `الجرعات ${taken} من ${expected}${expected - taken ? ` · ناقص ${expected - taken}` : ''}`) : null));
+}
+
+// مجموع أيام الكورسات (كل كورس بأيامه، واللي ما بدأ ما ينحسب)
+const totalDays = (rs) => rs.reduce((n, r) => n + (r.stats && !r.stats.upcoming ? r.stats.days || 0 : 0), 0);
+const courseCount = (n) => (n === 1 ? 'كورس واحد' : n === 2 ? 'كورسين' : n <= 10 ? `${n} كورسات` : `${n} كورس`);
+const isActive = (r) => !!(r.stats?.ongoing || r.stats?.upcoming);
+
+// الدواء الواحد بأكثر من كورس يصير عنصر واحد، والباقي كل واحد بسطره.
+// الترتيب: الأحدث أول (حسب آخر كورس)
+function groupItems(rows) {
+  const byName = new Map();
+  for (const r of rows) { const k = norm(r.name.trim()); if (!byName.has(k)) byName.set(k, []); byName.get(k).push(r); }
+  const key = (r) => (r.stats?.ongoing || r.stats?.upcoming ? r.stats.from : r.stats?.to || '');
+  const items = [...byName.values()].map((list) => {
+    if (list.length === 1) return { row: list[0], active: isActive(list[0]), key: key(list[0]) };
+    const courses = [...list].sort((a, b) => (a.stats?.from || '').localeCompare(b.stats?.from || ''));
+    return { courses, active: courses.some(isActive), key: courses.map(key).sort().pop() };
+  });
+  return items.sort((a, b) => b.key.localeCompare(a.key));
+}
+
+const itemView = (it) => (it.courses ? groupCard(it.courses) : historyRow(it.row));
+
+// كرت الدواء المتكرر: الاسم، تكرر كم كورس، من أي سنة لأي سنة، ومجموع الأيام،
+// وتحته كل كورس بتاريخه وعدد أيامه
+function groupCard(courses) {
+  const latest = courses[courses.length - 1];
+  const dated = courses.filter((r) => r.stats?.from && !r.stats.upcoming);
+  const days = totalDays(courses);
+  const firstY = dated.length ? fromIso(dated[0].stats.from).getFullYear() : null;
+  const lastY = dated.length ? fromIso(dated[dated.length - 1].stats.to).getFullYear() : null;
+  const years = firstY === null ? '' : firstY === lastY ? `في ${firstY}` : `من ${firstY} إلى ${lastY}`;
+  const withDoses = courses.filter((r) => r.stats?.expected);
+  const taken = withDoses.reduce((n, r) => n + r.stats.taken, 0);
+  const expected = withDoses.reduce((n, r) => n + r.stats.expected, 0);
+  const sameDose = new Set(courses.map((r) => r.dose || '')).size === 1;
+  const active = courses.some(isActive);
+  return h('div', { class: 'med-card hist-group', style: `--c:${latest.color}` },
+    h('span', { class: 'med-ic' }, icon('pill')),
+    h('span', { class: 'med-body' },
+      h('b', null, latest.name, sameDose && latest.dose ? h('small', { class: 'hist-dose' }, `⁨${latest.dose}⁩`) : null,
+        h('small', { class: `log-tag hist-tag${active ? ' on' : ''}` }, `تكرر ${courseCount(courses.length)}`)),
+      h('small', { class: 'hist-sum' }, h('b', null, `مجموع الأيام ${durText(days)}`), years ? ` · ${years}` : ''),
+      expected ? h('small', null, `الجرعات ${taken} من ${expected}${expected - taken ? ` · ناقص ${expected - taken}` : ' · كاملة'}`) : null,
+      h('span', { class: 'hist-courses' }, courses.map((r) => courseLine(r, !sameDose)))));
+}
+
+// سطر الكورس داخل الكرت: رقمه وتاريخه، وجنبه عدد أيامه
+function courseLine(r, showDose) {
+  const st = r.stats;
+  const when = !st?.from ? '' : st.upcoming ? `يبدأ ${fmtDateY(fromIso(st.from))}`
+    : `${fmtDateY(fromIso(st.from))} ← ${st.ongoing ? 'مستمر لين اليوم' : fmtDateY(fromIso(st.to))}`;
+  const days = st && !st.upcoming ? durText(st.days) : '—';
+  return h('button', { type: 'button', class: `hist-cline${st?.missing ? ' has-gap' : ''}${isActive(r) ? ' on' : ''}`, onclick: () => openHistoryDetail(r),
+    'aria-label': `الكورس ${r.courseNo} من ${r.courseOf}: ${when}، ${days}` },
+    h('span', { class: 'hist-cline-main' },
+      h('b', null, `الكورس ${r.courseNo}`, r.deleted ? h('small', null, ' · محذوف') : null, showDose && r.dose ? h('small', null, ` · ⁨${r.dose}⁩`) : null),
+      h('small', null, when)),
+    h('span', { class: 'hist-cline-days' }, days));
 }
 
 function historyRow(r) {
@@ -361,6 +424,7 @@ function openHistoryDetail(r) {
       h('div', { class: 'action-summary', style: `--c:${r.color}` },
         r.med ? h('div', null, icon('pill'), [formLabel(r.med.form), medSubtitle(r.med)].filter(Boolean).join(' · ') || '—') : r.dose ? h('div', null, icon('pill'), r.dose) : null,
         r.med && !r.med.past && r.med.times?.length ? h('div', null, icon('clock'), `${r.med.times.map(fmt).join('، ')} · ${daysText(r.med.days)}`) : null,
+        r.courseNo ? h('div', { class: 'hist-course' }, icon('history'), `الكورس ${r.courseNo} من ${r.courseOf}`) : null,
         st?.from ? h('div', null, icon('history'), rangeText(st)) : null,
         doseLine(st, { full: true }),
         r.med?.note ? h('div', { class: 'action-note' }, icon('note'), r.med.note) : null),

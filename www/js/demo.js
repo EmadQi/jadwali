@@ -10,6 +10,20 @@ export const isDemo = () => localStorage.getItem(FLAG) === '1';
 // عشوائي ثابت عشان البيانات تطلع نفسها كل مرة
 function rng(seed) { return () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 2 ** 32); }
 
+// كلاريتين كل ربيع لأربع سنوات متتالية، آخرها ربيع انتهى قبل اليوم.
+// الثلاثة الأولى كورسات سابقة (بدون تسجيل جرعات)، والأخير متابع بجرعاته
+function springCourses(T, id) {
+  const thisYear = +T.slice(0, 4);
+  const last = T > `${thisYear}-04-20` ? thisYear : thisYear - 1;
+  const base = { name: 'كلاريتين', dose: '10 ملغ', form: 'tablet', days: [...WEEK], food: 'any', color: '#7C3AED', expiryDate: '', batch: '', gtin: '' };
+  return [
+    { ...base, id: id('m', 7), times: [], startDate: `${last - 3}-03-15`, endDate: `${last - 3}-04-13`, past: true, perDay: 1, missed: 2, note: 'حساسية الربيع', remind: false },
+    { ...base, id: id('m', 11), times: [], startDate: `${last - 2}-03-05`, endDate: `${last - 2}-03-25`, past: true, perDay: 1, missed: 0, note: 'حساسية الربيع', remind: false },
+    { ...base, id: id('m', 12), times: [], startDate: `${last - 1}-03-01`, endDate: `${last - 1}-04-14`, past: true, perDay: 1, missed: 3, note: 'حساسية الربيع (موسم طويل)', remind: false },
+    { ...base, id: id('m', 13), times: ['21:00'], startDate: `${last}-03-10`, endDate: `${last}-04-06`, food: 'after', note: 'حساسية الربيع', remind: true },
+  ];
+}
+
 export function buildDemo() {
   const r = rng(7);
   const T = todayIso();
@@ -64,7 +78,8 @@ export function buildDemo() {
     { id: id('m', 8), name: 'أوميغا 3', dose: '1000 ملغ', form: 'capsule', times: [], days: [...WEEK], food: 'any', startDate: addDays(T, -560), endDate: addDays(T, -471), past: true, perDay: 1, missed: 6, color: '#0891B2', note: 'الكورس الأول', remind: false },
     { id: id('m', 9), name: 'أوميغا 3', dose: '1000 ملغ', form: 'capsule', times: ['14:00'], days: [...WEEK], food: 'with', startDate: addDays(T, -300), endDate: addDays(T, -211), color: '#0891B2', note: 'الكورس الثاني', remind: true, expiryDate: '', batch: '', gtin: '' },
     { id: id('m', 10), name: 'أوميغا 3', dose: '1000 ملغ', form: 'capsule', times: ['14:00'], days: [...WEEK], food: 'with', startDate: addDays(T, -45), endDate: addDays(T, 44), color: '#0891B2', note: 'الكورس الثالث', remind: true, expiryDate: '', batch: '', gtin: '' },
-    { id: id('m', 7), name: 'كلاريتين', dose: '10 ملغ', form: 'tablet', times: [], days: [...WEEK], food: 'any', startDate: addDays(T, -600), endDate: addDays(T, -570), past: true, color: '#64748B', note: 'حساسية الربيع', remind: false },
+    // دواء تكرر على أربع سنوات (حساسية الربيع كل سنة): يطلع في السجل مرة وحدة بأربع كورسات
+    ...springCourses(T, id),
   ];
 
   // سجل الجرعات: التزام تقريباً 90٪، وفيه تخطي بين فترة وفترة

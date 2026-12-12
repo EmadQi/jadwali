@@ -733,3 +733,18 @@ select.input { appearance: none; background: var(--surface) url("data:image/svg+
 .log-item.missed .log-ic { color: var(--warn); }
 .hist-course { font-weight: 700; color: var(--c) !important; }
 .hist-total .stat-num { color: var(--accent); }
+/* سجل الأدوية: الدواء المتكرر بكرت واحد وتحته كورساته */
+.hist-group .med-body > b { display: flex; flex-wrap: wrap; align-items: baseline; gap: .1rem .45rem; }
+.med-body .hist-sum { color: var(--text); font-size: .86rem; }
+.hist-courses { display: grid; gap: 4px; margin-top: .45rem; }
+.hist-cline {
+  display: flex; align-items: center; gap: .6rem; width: 100%; padding: .45rem .65rem; text-align: start; cursor: pointer;
+  border: 0; border-inline-start: 3px solid var(--c); border-radius: 10px; background: var(--surface); color: var(--text); font: inherit;
+}
+.hist-cline.has-gap { border-inline-start-color: var(--warn); }
+.hist-cline-main { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.4; }
+.hist-cline-main b { font-size: .86rem; }
+.hist-cline-main b small { font-weight: 400; }
+.hist-cline-main small { color: var(--muted); font-size: .78rem; }
+.hist-cline-days { flex: none; font-size: .8rem; font-weight: 700; padding: .1rem .55rem; border-radius: 99px; background: color-mix(in srgb, var(--c) 16%, transparent); color: var(--c); }
+.hist-cline.on .hist-cline-days { color: var(--ok); background: color-mix(in srgb, var(--ok) 14%, transparent); }
