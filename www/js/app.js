@@ -1,6 +1,7 @@
 // نقطة البداية: الحالة، التبويبات، أزرار الأيام، تبديل العروض، والرسم
 import * as store from './store.js';
-import { h, icon } from './ui.js';
+import { h, icon, toast } from './ui.js';
+import { exportBackup } from './export/backup.js';
 import { applySettings, isDark, openSettings } from './settings.js';
 import { openTaskForm, openTaskActions } from './form.js';
 import { renderTimeline } from './views/timeline.js';
@@ -210,6 +211,26 @@ document.getElementById('btn-settings').addEventListener('click', openSettings);
 document.getElementById('btn-theme').addEventListener('click', () => store.setSetting('theme', isDark() ? 'light' : 'dark'));
 
 store.subscribe(render);
+
+// تنبيه فشل الحفظ: شريط أحمر ثابت فوق يبقى لين يرجع الحفظ يشتغل
+function showSaveError(e) {
+  if (document.getElementById('save-alert')) return;
+  const quota = e.detail?.quota;
+  const bar = h('div', { class: 'save-alert', id: 'save-alert', role: 'alert' },
+    icon('warn'),
+    h('div', { class: 'save-alert-text' },
+      h('b', null, 'ما انحفظ آخر تعديل'),
+      h('span', null, quota
+        ? 'مساحة التخزين في جهازك ممتلية. احفظ نسخة احتياطية الحين عشان ما تضيع بياناتك.'
+        : 'المتصفح رفض الحفظ (ممكن التصفح الخاص). لا تقفل التطبيق قبل ما تحفظ نسخة.')),
+    h('div', { class: 'save-alert-actions' },
+      h('button', { type: 'button', class: 'btn btn-ghost', onclick: () => { if (store.flush()) toast('تم الحفظ'); else toast('لسا ما قدرت أحفظ', { error: true }); } }, 'حاول مرة ثانية'),
+      h('button', { type: 'button', class: 'btn btn-ghost', onclick: exportBackup }, icon('download'), 'حفظ نسخة')));
+  document.body.append(bar);
+}
+addEventListener('jadwali:save-error', showSaveError);
+addEventListener('jadwali:save-ok', () => document.getElementById('save-alert')?.remove());
+
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', render);
 // تحديث «الآن» و«التالي» والجرعات المتأخرة كل دقيقة
 setInterval(renderMain, 60_000);

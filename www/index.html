@@ -13,12 +13,16 @@
   <link rel="preload" href="fonts/ibm-plex-sans-arabic-arabic-400-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="css/fonts.css">
   <link rel="stylesheet" href="css/app.css">
+  <link rel="stylesheet" href="css/designs.css">
   <script>
     // نطبّق الوضع الليلي قبل الرسم عشان ما تومض الشاشة
     try {
       var s = (JSON.parse(localStorage.getItem('jadwali:data')) || {}).settings || {};
       var dark = s.theme === 'dark' || ((!s.theme || s.theme === 'auto') && matchMedia('(prefers-color-scheme: dark)').matches);
       document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+      // التصميم (رمل الافتراضي، زجاج، الأصلي) قبل الرسم بعد
+      var d = s.design === 'zujaj' || s.design === 'original' ? s.design : 'raml';
+      if (d !== 'original') document.documentElement.dataset.design = d;
       // حجم الجدول قبل الرسم بعد (نفس القيم اللي في TABLE_SIZES)
       document.documentElement.dataset.tab = s.tab === 'health' ? 'health' : 'schedule';
       document.documentElement.style.setProperty('--tzoom', ({ sm: 0.8, md: 0.9, lg: 1 })[s.tableSize] || 0.9);

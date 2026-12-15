@@ -138,13 +138,14 @@ export function choose({ title, message, options }) {
 
 /* ---------- إشعار قصير ---------- */
 
-export function toast(msg) {
+// error: إشعار خطأ (لون أحمر ويبقى أطول)
+export function toast(msg, { error = false } = {}) {
   document.querySelectorAll('.toast').forEach((t) => t.remove());
-  const t = h('div', { class: 'toast', role: 'status' }, icon('check'), msg);
+  const t = h('div', { class: `toast${error ? ' toast-error' : ''}`, role: error ? 'alert' : 'status' }, icon(error ? 'warn' : 'check'), msg);
   document.body.append(t);
   t.getBoundingClientRect();
   t.classList.add('show');
-  setTimeout(() => { t.classList.remove('show'); setTimeout(() => t.remove(), 300); }, 2200);
+  setTimeout(() => { t.classList.remove('show'); setTimeout(() => t.remove(), 300); }, error ? 5000 : 2200);
 }
 
 /* ---------- عناصر مشتركة ---------- */

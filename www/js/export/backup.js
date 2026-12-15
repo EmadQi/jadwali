@@ -37,7 +37,8 @@ export async function importBackup() {
   });
   if (!ok) return;
   // نحتفظ بالبيانات الحالية احتياطاً قبل الاستبدال
-  localStorage.setItem('jadwali:before-import', JSON.stringify(store.getState()));
+  try { localStorage.setItem('jadwali:before-import', JSON.stringify(store.getState())); }
+  catch { toast('ما قدرت أحفظ نسخة من بياناتك الحالية قبل الاسترجاع، فوقفت. ما تغيّر شي.', { error: true }); return; }
   store.replaceAll(data);
   toast('تم استرجاع النسخة');
 }

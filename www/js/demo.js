@@ -143,8 +143,13 @@ export async function loadDemo() {
     options: [{ label: 'تحميل', value: true, kind: 'primary' }, { label: 'إلغاء', value: false }],
   });
   if (!ok) return;
-  if (!isDemo()) localStorage.setItem(SAVED, JSON.stringify(store.getState()));
-  localStorage.setItem(FLAG, '1');
+  try {
+    if (!isDemo()) localStorage.setItem(SAVED, JSON.stringify(store.getState()));
+    localStorage.setItem(FLAG, '1');
+  } catch {
+    toast('ما قدرت أحفظ بياناتك قبل التجربة، فما حمّلت التجريبية. ما تغيّر شي.', { error: true });
+    return;
+  }
   store.replaceAll(buildDemo());
   toast('تم تحميل البيانات التجريبية');
 }

@@ -1,5 +1,5 @@
 // البيانات والحفظ التلقائي في الجهاز
-import { DEFAULT_CATEGORIES, DEFAULT_SETTINGS, TABLE_SIZES } from './constants.js';
+import { DEFAULT_CATEGORIES, DEFAULT_SETTINGS, TABLE_SIZES, DESIGNS, FONTS } from './constants.js';
 import { iso } from './time.js';
 
 const KEY = 'jadwali:data';
@@ -71,9 +71,11 @@ export function normalize(d) {
   };
 }
 
-// قيمة حجم الجدول لازم تكون من الخيارات الثلاثة
+// القيم لازم تكون من الخيارات المتاحة (حجم الجدول، التصميم، خط التصميم)
 function cleanSettings(s) {
   if (!TABLE_SIZES.some((x) => x.v === s.tableSize)) s.tableSize = DEFAULT_SETTINGS.tableSize;
+  if (!DESIGNS.some((x) => x.id === s.design)) s.design = DEFAULT_SETTINGS.design;
+  if (s.designFont !== 'auto' && !FONTS.some((f) => f.id === s.designFont)) s.designFont = 'auto';
   return s;
 }
 
@@ -90,15 +92,33 @@ function load() {
 let state = load();
 let timer = null;
 
+// نتيجة آخر حفظ: لو فشل نطلق حدث jadwali:save-error (الواجهة تعرض تنبيه واضح)،
+// ولو رجع اشتغل بعد فشل نطلق jadwali:save-ok
+let lastSaveOk = true;
+export const saveOk = () => lastSaveOk;
+
 function writeNow() {
   clearTimeout(timer);
   timer = null;
+  let error = null;
   try {
-    localStorage.setItem(KEY, JSON.stringify(state));
+    const json = JSON.stringify(state);
+    localStorage.setItem(KEY, json);
+    // نتأكد إن اللي انكتب هو نفسه اللي في الذاكرة
+    if (localStorage.getItem(KEY) !== json) throw new Error('readback mismatch');
   } catch (e) {
     console.error('تعذّر الحفظ', e);
+    error = e;
   }
+  const ok = !error;
+  if (!ok) dispatchEvent(new CustomEvent('jadwali:save-error', { detail: { error, quota: error?.name === 'QuotaExceededError' } }));
+  else if (!lastSaveOk) dispatchEvent(new CustomEvent('jadwali:save-ok'));
+  lastSaveOk = ok;
+  return ok;
 }
+
+// يحفظ الحين (بدون انتظار) ويرجع true لو وصل للتخزين
+export const flush = () => writeNow();
 
 function persist() {
   clearTimeout(timer);

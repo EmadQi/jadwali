@@ -1,7 +1,7 @@
 // الإعدادات: المظهر، اللون، الخط، المقاسات، التصنيفات
 import * as store from './store.js';
 import { h, icon, openSheet, choose, toast, segmented, swatches, field } from './ui.js';
-import { ACCENTS, FONTS, SCALES, TABLE_SIZES, TASK_COLORS, CITIES } from './constants.js';
+import { ACCENTS, FONTS, SCALES, TABLE_SIZES, TASK_COLORS, CITIES, DESIGNS } from './constants.js';
 import { prayerTimes, locationOf, detectLocation } from './prayer.js';
 import { fmt } from './time.js';
 import { exportBackup, importBackup } from './export/backup.js';
@@ -43,19 +43,30 @@ function prayerSection(cfg) {
   ];
 }
 
+const designOf = (s) => DESIGNS.find((d) => d.id === s.design) || DESIGNS[0];
+
 // تطبيق الإعدادات على الصفحة كلها
 export function applySettings(s) {
   const root = document.documentElement;
   const dark = s.theme === 'dark' || (s.theme === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches);
+  const design = designOf(s);
+  const original = design.id === 'original';
   root.dataset.theme = dark ? 'dark' : 'light';
   root.dataset.density = s.density;
-  root.style.setProperty('--accent', s.accent);
+  if (original) delete root.dataset.design;
+  else root.dataset.design = design.id;
+  // رمل وزجاج لهم لونهم وخطهم من designs.css، فما نحط قيم على الصفحة تغطي عليها
+  if (original) root.style.setProperty('--accent', s.accent);
+  else root.style.removeProperty('--accent');
+  const fontId = original ? s.font : s.designFont;
+  const font = FONTS.find((f) => f.id === fontId) || (original ? FONTS[0] : null);
+  if (font) root.style.setProperty('--font', font.family);
+  else root.style.removeProperty('--font');
   root.style.setProperty('--scale', s.scale);
   root.dataset.tab = s.tab === 'health' ? 'health' : 'schedule';
   root.style.setProperty('--tzoom', (TABLE_SIZES.find((x) => x.v === s.tableSize) || TABLE_SIZES[1]).zoom);
-  root.style.setProperty('--font', (FONTS.find((f) => f.id === s.font) || FONTS[0]).family);
   const meta = document.querySelector('meta[name="theme-color"]');
-  if (meta) meta.content = dark ? '#121418' : '#F6F5F1';
+  if (meta) meta.content = design.bar[dark ? 1 : 0];
 }
 
 export const isDark = () => document.documentElement.dataset.theme === 'dark';
@@ -102,30 +113,37 @@ export function openSettings() {
     const { settings: s, categories } = store.getState();
     const set = (k) => (v) => store.setSetting(k, v);
     const top = sheet.body.scrollTop;
+    const original = s.design === 'original';
+    // مع رمل وزجاج المعاينة تاخذ لون التصميم نفسه
+    const accent = original ? s.accent : 'var(--accent)';
+    const fontKey = original ? 'font' : 'designFont';
+    const fontChoices = original ? FONTS : [{ id: 'auto', name: 'خط التصميم', family: 'inherit' }, ...FONTS];
 
     sheet.setBody(h('div', { class: 'form settings' },
       h('div', { class: 'preview' },
         h('div', { class: 'preview-label' }, 'معاينة'),
-        h('div', { class: 'task-card', style: `--c:${s.accent}` },
+        h('div', { class: 'task-card', style: `--c:${accent}` },
           h('div', { class: 'task-top' }, h('h3', { class: 'task-title' }, 'اجتماع الفريق'), h('span', { class: 'pill pill-now' }, 'الآن')),
           h('div', { class: 'task-meta' }, h('span', { class: 'meta-time' }, icon('clock'), '9:30 صباحاً – 10:30 صباحاً'),
-            h('span', { class: 'cat-tag', style: `--c:${s.accent}` }, 'عمل')),
+            h('span', { class: 'cat-tag', style: `--c:${accent}` }, 'عمل')),
           h('p', { class: 'task-note' }, 'مراجعة خطة الأسبوع'))),
 
       h('h3', { class: 'section-title' }, 'المظهر'),
+      field('التصميم', segmented(DESIGNS.map((d) => ({ value: d.id, label: d.name })), s.design, set('design')),
+        original ? null : 'كل تصميم له نهاري وليلي. «اللون الأساسي» يظهر مع «الأصلي».'),
       field('الوضع', segmented([
         { value: 'auto', label: 'تلقائي' },
         { value: 'light', label: 'نهاري', icon: 'sun' },
         { value: 'dark', label: 'ليلي', icon: 'moon' },
       ], s.theme, set('theme'))),
-      field('اللون الأساسي', swatches(ACCENTS, s.accent, set('accent'))),
+      original ? field('اللون الأساسي', swatches(ACCENTS, s.accent, set('accent'))) : null,
 
       h('h3', { class: 'section-title' }, 'الخط والمقاسات'),
       field('حجم الجدول', segmented(TABLE_SIZES.map((x) => ({ value: x.v, label: x.label })), s.tableSize, set('tableSize')),
         'يصغّر أو يكبّر الأيام والمهام في تبويب «الجدول». «كبير» هو الحجم السابق.'),
-      field('نوع الخط', h('div', { class: 'font-options', role: 'radiogroup' }, FONTS.map((f) => h('button', {
-        type: 'button', role: 'radio', class: 'font-option', 'aria-checked': String(s.font === f.id),
-        style: `font-family:${f.family}`, onclick: () => set('font')(f.id),
+      field('نوع الخط', h('div', { class: 'font-options', role: 'radiogroup' }, fontChoices.map((f) => h('button', {
+        type: 'button', role: 'radio', class: 'font-option', 'aria-checked': String(s[fontKey] === f.id),
+        style: `font-family:${f.family}`, onclick: () => set(fontKey)(f.id),
       }, h('span', { class: 'font-sample' }, 'جدولي'), h('span', { class: 'font-name' }, f.name))))),
       field('حجم الخط', segmented(SCALES.map((x) => ({ value: x.v, label: x.label })), s.scale, set('scale'))),
       field('حجم البطاقات', segmented([

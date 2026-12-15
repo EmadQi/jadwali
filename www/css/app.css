@@ -379,6 +379,21 @@ input[type="time"].input { direction: ltr; text-align: center; font-variant-nume
   box-shadow: 0 8px 24px rgb(0 0 0 / .2);
 }
 .toast.show { transform: translate(-50%, 0); opacity: 1; }
+.toast-error { background: #B42318; color: #fff; white-space: normal; width: max-content; max-width: calc(100vw - 32px); }
+
+/* تنبيه فشل الحفظ */
+.save-alert {
+  position: fixed; z-index: 95; top: calc(8px + env(safe-area-inset-top)); left: 12px; right: 12px;
+  max-width: 736px; margin: 0 auto;
+  display: grid; grid-template-columns: auto 1fr; gap: .4rem .7rem; align-items: start;
+  padding: .85rem 1rem; border-radius: 16px;
+  background: #B42318; color: #fff; box-shadow: 0 10px 30px rgb(0 0 0 / .25);
+}
+.save-alert > .ic { width: 1.6em; height: 1.6em; margin-top: .1rem; }
+.save-alert-text { display: grid; gap: .15rem; font-size: .92rem; line-height: 1.5; }
+.save-alert-text b { font-size: 1.02rem; }
+.save-alert-actions { grid-column: 1 / -1; display: flex; gap: .5rem; flex-wrap: wrap; }
+.save-alert-actions .btn { background: rgb(255 255 255 / .18); color: #fff; border-color: rgb(255 255 255 / .35); min-height: 44px; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }

@@ -17,6 +17,13 @@ export const FONTS = [
   { id: 'kufi', name: 'نوتو كوفي', family: "'Noto Kufi Arabic'" },
 ];
 
+// تصاميم الواجهة: id يروح لـ data-design (الأصلي بدون)، bar = لون شريط المتصفح نهاري/ليلي
+export const DESIGNS = [
+  { id: 'raml', name: 'رمل', bar: ['#B9532C', '#3A2418'] },
+  { id: 'zujaj', name: 'زجاج', bar: ['#EEF2FA', '#0B1020'] },
+  { id: 'original', name: 'الأصلي', bar: ['#F6F5F1', '#121418'] },
+];
+
 export const SCALES = [
   { v: 0.9, label: 'صغير' },
   { v: 1, label: 'متوسط' },
@@ -42,8 +49,10 @@ export const DEFAULT_CATEGORIES = [
 
 export const DEFAULT_SETTINGS = {
   theme: 'auto',        // auto | light | dark
-  accent: '#0F9D8A',
-  font: 'ibm',
+  design: 'raml',       // raml | zujaj | original (انظر DESIGNS)
+  accent: '#0F9D8A',    // يطبّق مع «الأصلي» فقط
+  font: 'ibm',          // خط «الأصلي»
+  designFont: 'auto',   // خط رمل وزجاج: auto = خط التصميم، أو id من FONTS
   scale: 1,
   density: 'comfy',     // comfy | compact
   tableSize: 'md',      // sm | md | lg (انظر TABLE_SIZES)
