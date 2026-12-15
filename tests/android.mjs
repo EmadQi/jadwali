@@ -234,6 +234,23 @@ await step('تحديد الموقع لأوقات الصلاة', async () => {
   } finally { clearInterval(t); }
 });
 
+await step('«راسل المبرمج» يفتح النموذج في متصفح الجوال والتطبيق يبقى مكانه', async () => {
+  await click('#btn-settings');
+  await click('.settings .btn', 'راسل المبرمج');
+  await until('الأنواع', () => js(`document.querySelectorAll('.sheet .action').length === 3`));
+  await shot('feedback');
+  await click('.sheet .action', 'اقتراح');
+  const out = await until('فتح المتصفح', () => {
+    const a = adb('shell', 'dumpsys', 'activity', 'activities');
+    return !/topResumedActivity=.*jadwali/.test(a) && a;
+  });
+  assert.match(out, /docs\.google\.com/);
+  launch();
+  await until('الرجوع', () => js(`!document.hidden`));
+  assert.ok((await js(`location.href`)).startsWith('https://localhost'));
+  while (await js(`!!document.querySelector('.sheet-wrap.open')`)) { back(); await sleep(500); }
+});
+
 await step('بدون أخطاء JavaScript', async () => assert.deepEqual(errors, []));
 
 ws.close();

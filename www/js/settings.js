@@ -5,6 +5,7 @@ import { ACCENTS, FONTS, SCALES, TABLE_SIZES, TASK_COLORS, CITIES, DESIGNS } fro
 import { prayerTimes, locationOf, detectLocation } from './prayer.js';
 import { fmt } from './time.js';
 import { setBars } from './native.js';
+import { openFeedback } from './feedback.js';
 import { exportBackup, importBackup } from './export/backup.js';
 import { isDemo, loadDemo, clearDemo } from './demo.js';
 
@@ -174,6 +175,10 @@ export function openSettings() {
       h('div', { class: 'foot-row' },
         h('button', { type: 'button', class: 'btn btn-ghost', onclick: exportBackup }, icon('download'), 'حفظ نسخة'),
         h('button', { type: 'button', class: 'btn btn-ghost', onclick: importBackup }, icon('undo'), 'استرجاع')),
+
+      h('h3', { class: 'section-title' }, 'رأيك في جدولي'),
+      h('p', { class: 'field-hint' }, 'اقتراح، شكوى، أو شي عجبك؟ رسالتك توصل للمبرمج مباشرة.'),
+      h('button', { type: 'button', class: 'btn btn-ghost btn-block', onclick: openFeedback }, icon('note'), 'راسل المبرمج'),
     ));
     sheet.body.scrollTop = top;
   }

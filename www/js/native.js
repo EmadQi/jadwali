@@ -4,6 +4,9 @@ const cap = window.Capacitor;
 export const isNative = !!cap?.isNativePlatform?.();
 const plugins = isNative ? cap.Plugins : {};
 
+// رقم النسخة (مثل 1.0.18)، أو «ويب» في المتصفح
+export const appVersion = async () => (isNative ? (await plugins.App.getInfo()).version : 'ويب');
+
 const toBase64 = (blob) => new Promise((ok, fail) => {
   const fr = new FileReader();
   fr.onload = () => ok(fr.result.slice(fr.result.indexOf(',') + 1));
