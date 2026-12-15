@@ -165,6 +165,7 @@ await step('تنبيه الجرعة يوصل في وقته والتطبيق مق
   const late = adb('shell', 'date', '+%H:%M');
   assert.equal(late, t.time, `تأخر: ${late}`);
   adb('shell', 'cmd', 'statusbar', 'expand-notifications');
+  await sleep(2500);
   await shot('notification');
   await tapUi('أخذتها', /text="أخذتها"/);
   await until('اختفى', () => !shown(id));
