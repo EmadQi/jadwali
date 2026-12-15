@@ -74,7 +74,7 @@ await attach();
 await step('يفتح كتطبيق أندرويد مع كل الإضافات', async () => {
   assert.equal(await js(`Capacitor.isNativePlatform()`), true);
   const p = await js(`Object.keys(Capacitor.Plugins)`);
-  for (const x of ['App', 'Filesystem', 'Share', 'SystemBars', 'Jadwali']) assert.ok(p.includes(x), `ناقص ${x}`);
+  for (const x of ['App', 'Filesystem', 'Share', 'SystemBars', 'Jadwali', 'Reminders']) assert.ok(p.includes(x), `ناقص ${x}`);
   console.log('   WebView', await js(`navigator.userAgent.match(/Chrome\\/([\\d.]+)/)[1]`), '| حافة الشاشة', await js(`getComputedStyle(document.querySelector('.topbar')).paddingTop`));
 });
 
@@ -113,6 +113,137 @@ await step('تثبيت تحديث فوق النسخة الحالية ما يمس
   await attach();
   const s = await data();
   assert.ok(s.tasks.some((t) => t.id === before[0]) && s.tasks.some((t) => t.title === 'حفظ مفاجئ'));
+});
+
+/* ---------- التنبيهات ---------- */
+// ساعة الجوال نفسه بعد عدد دقايق
+const deviceTime = (plusMin) => js(`(() => { const d = new Date(Date.now() + ${plusMin} * 60000); const p = (n) => String(n).padStart(2, '0');
+  return { date: d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()), time: p(d.getHours()) + ':' + p(d.getMinutes()) }; })()`);
+const notifications = () => adb('shell', 'dumpsys', 'notification', '--noredact').split('NotificationRecord(').slice(1)
+  .filter((r) => r.includes(`pkg=${PKG}`) && !/mArchive/.test(r.split('\n')[0])).map((r) => r.match(/tag=(\S+?)[ ,]/)?.[1] || r.match(/\|1\|(.+?\|.+?\|.+?)\|\d+/)?.[1] || '');
+const shown = (id) => notifications().some((t) => t === id);
+const armed = () => adb('shell', 'dumpsys', 'alarm').includes('io.github.emadqi.jadwali.ALARM');
+// زر في شاشة أندرويد نفسها (مو في صفحتنا)
+async function tapUi(what, re, ms = 30_000) {
+  const b = await until(what, () => {
+    adb('shell', 'uiautomator', 'dump', '/sdcard/ui.xml');
+    const node = adb('shell', 'cat', '/sdcard/ui.xml').match(/<node [^>]*>/g).find((n) => re.test(n));
+    return node?.match(/bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"/);
+  }, ms);
+  adb('shell', 'input', 'tap', String((+b[1] + +b[3]) >> 1), String((+b[2] + +b[4]) >> 1));
+}
+const saveMed = (id, times, extra = {}) => js(`import('/js/store.js').then((s) => { s.saveMed({ id: '${id}', name: 'دواء ${id}', dose: '5 مل', form: 'syrup', days: [0,1,2,3,4,5,6],
+  food: 'after', startDate: '', endDate: '', color: '#DB2777', note: '', remind: true, times: ${JSON.stringify(times)}, ...${JSON.stringify(extra)} }); return s.flush(); })`);
+const status = () => js(`Capacitor.Plugins.Reminders.getStatus()`);
+// مثل ما يسوي أندرويد لما يحتاج الذاكرة: التطبيق ينقتل وهو بالخلفية
+async function killInBackground() {
+  adb('shell', 'input', 'keyevent', 'HOME');
+  await sleep(2500);
+  ws?.close();
+  await until('قتل التطبيق', () => { adb('shell', 'am', 'kill', PKG); try { return !adb('shell', 'pidof', PKG); } catch { return true; } });
+}
+
+await step('أول دواء: نشرح ثم نطلب إذن التنبيهات', async () => {
+  // upsert يعطي معرّف جديد لو ما لقاه، فنضيف الأدوية أول بالمعرّفات اللي نبيها
+  await js(`import('/js/store.js').then((s) => s.update((x) => { for (const id of ['t1', 't2', 't3']) x.meds.push({ id, name: id, dose: '', form: 'tablet', days: [], times: [], food: 'any', remind: false, color: '#DB2777', note: '' }); }))`);
+  await saveMed('t1', [(await deviceTime(-5)).time]);
+  await click('.dialog-actions .btn', 'نعم، نبّهني');
+  await tapUi('سماح', /permission_allow_button"/);
+  await until('مسموحة', async () => (await status()).enabled);
+  const s = await status();
+  assert.ok(s.next.key === 'med:t1' && s.next.due > Date.now() + 23 * 3600e3 && armed(), JSON.stringify(s));
+});
+
+await step('تنبيه الجرعة يوصل في وقته والتطبيق مقتول، وزر «أخذتها» يسجّلها', async () => {
+  const t = await deviceTime(2);
+  await saveMed('t1', [t.time]);
+  await until('الجدولة', async () => (await status()).next?.time === t.time);
+  await killInBackground();
+  const id = `med:t1|${t.date}|${t.time}`;
+  await until('التنبيه', () => shown(id), 150_000);
+  const late = adb('shell', 'date', '+%H:%M');
+  assert.equal(late, t.time, `تأخر: ${late}`);
+  adb('shell', 'cmd', 'statusbar', 'expand-notifications');
+  await shot('notification');
+  await tapUi('أخذتها', /text="أخذتها"/);
+  await until('اختفى', () => !shown(id));
+  adb('shell', 'cmd', 'statusbar', 'collapse');
+  launch(); await attach();
+  const log = await until('السجل', async () => (await data()).medLog.find((l) => l.medId === 't1' && l.date === t.date && l.time === t.time));
+  assert.equal(log.status, 'taken');
+  await until('مسح المعلّق', async () => (await js(`Capacitor.Plugins.Reminders.getPending()`)).items.length === 0);
+  kill(); launch(); await attach();
+  assert.equal((await data()).medLog.filter((l) => l.medId === 't1').length, 1, 'ضاعت الجرعة أو تكررت');
+});
+
+await step('يوصل وقت خمول الجوال (Doze)، والضغط عليه يفتح الجرعة، والتسجيل داخل التطبيق يشيله', async () => {
+  const t = await deviceTime(2);
+  await saveMed('t2', [t.time]);
+  await until('الجدولة', async () => (await status()).next?.time === t.time);
+  await killInBackground();
+  adb('shell', 'dumpsys', 'battery', 'unplug');
+  adb('shell', 'input', 'keyevent', 'SLEEP');
+  console.log('  ', adb('shell', 'dumpsys', 'deviceidle', 'force-idle'));
+  const id = `med:t2|${t.date}|${t.time}`;
+  try {
+    await until('التنبيه', () => shown(id), 150_000);
+    assert.equal(adb('shell', 'date', '+%H:%M'), t.time);
+  } finally {
+    adb('shell', 'dumpsys', 'deviceidle', 'unforce');
+    adb('shell', 'dumpsys', 'battery', 'reset');
+    adb('shell', 'input', 'keyevent', 'WAKEUP');
+    adb('shell', 'wm', 'dismiss-keyguard');
+  }
+  await sleep(1500);
+  adb('shell', 'cmd', 'statusbar', 'expand-notifications');
+  await tapUi('التنبيه', /text="وقت الجرعة: دواء t2"/);
+  await attach();
+  await until('لوحة الجرعة', () => js(`document.querySelector('.sheet-title')?.textContent === 'دواء t2'`));
+  await shot('notification-open');
+  await click('.btn-ok', 'أخذته');
+  await until('التسجيل', async () => (await data()).medLog.some((l) => l.medId === 't2'));
+  await until('اختفى', () => !shown(id));
+});
+
+await step('المواعيد والقياسات تنجدول، والجرعة المسجّلة والدواء المحذوف ما ينبّهون', async () => {
+  const s0 = await data();
+  await js(`import('/js/store.js').then((s) => { s.update((x) => { x.meds = x.meds.map((m) => ({ ...m, remind: false })); });
+    s.saveAppointment({ title: 'عيادة', date: ${JSON.stringify(await js(`import('/js/time.js').then((t) => t.addDays(t.todayIso(), 40))`))}, time: '10:30', place: '', note: '', color: '#0891B2', remindDay: true, remindHour: true }); })`);
+  let n = await until('الموعد', async () => { const x = (await status()).next; return x?.kind === 'appt' && x; });
+  assert.equal(n.time, '20:00');
+  const m = await deviceTime(2);
+  await js(`import('/js/store.js').then((s) => s.setMeasureReminder('bp', { on: true, every: 24, from: '${m.time}', to: '${m.time}' }))`);
+  await until('القياس', async () => (await status()).next?.key === 'measure:bp');
+  await until('تنبيه القياس والتطبيق مفتوح', () => shown(`measure:bp|${m.date}|${m.time}`), 150_000);
+  await js(`import('/js/store.js').then((s) => { s.setMeasureReminder('bp', { on: false, every: 24, from: '08:00', to: '08:00' }); s.update((x) => { x.appointments = []; }); })`);
+  await until('ما فيه شي', async () => !(await status()).next && !armed() && !notifications().length);
+  const f = await deviceTime(3);
+  await saveMed('t3', [f.time]);
+  await until('الجدولة', async () => (await status()).next?.date === f.date);
+  await js(`import('/js/store.js').then((s) => s.logDose(s.getState().meds.find((x) => x.id === 't3'), '${f.date}', '${f.time}', 'taken'))`);
+  await until('تخطى المسجّلة', async () => (await status()).next?.due > Date.now() + 20 * 3600e3);
+  assert.ok(s0.meds.length === 3);
+});
+
+await step('قسم التنبيهات في الإعدادات والتنبيه التجريبي', async () => {
+  await click('#btn-settings');
+  await click('.settings .btn', 'جرّب تنبيه');
+  await js(`[...document.querySelectorAll('.settings .section-title')].find((x) => x.textContent === 'التنبيهات').scrollIntoView()`);
+  await shot('settings-reminders');
+  await until('التجريبي', () => shown('test|'), 60_000);
+  while (await js(`!!document.querySelector('.sheet-wrap.open')`)) { back(); await sleep(500); }
+});
+
+await step('لو انقفلت التنبيهات من الجوال يطلع شريط واضح', async () => {
+  await setting('tab', 'health');
+  adb('shell', 'appops', 'set', PKG, 'POST_NOTIFICATION', 'ignore');
+  adb('shell', 'input', 'keyevent', 'HOME'); await sleep(1000); launch();
+  await until('الشريط', () => js(`!!document.getElementById('reminders-bar')`)).catch((e) => { adb('shell', 'appops', 'set', PKG, 'POST_NOTIFICATION', 'allow'); throw e; });
+  await shot('reminders-off');
+  adb('shell', 'appops', 'set', PKG, 'POST_NOTIFICATION', 'allow');
+  adb('shell', 'input', 'keyevent', 'HOME'); await sleep(1000); launch();
+  await until('اختفى الشريط', () => js(`!document.getElementById('reminders-bar')`));
+  await setting('tab', 'schedule');
 });
 
 await step('البيانات التجريبية: تحميل ثم مسح يرجّع الأصلية', async () => {
@@ -249,6 +380,25 @@ await step('«راسل المبرمج» يفتح النموذج في متصفح 
   await until('الرجوع', () => js(`!document.hidden`));
   assert.ok((await js(`location.href`)).startsWith('https://localhost'));
   while (await js(`!!document.querySelector('.sheet-wrap.open')`)) { back(); await sleep(500); }
+});
+
+await step('بعد إعادة تشغيل الجوال: التنبيه يوصل بدون ما ينفتح التطبيق', async () => {
+  js(`import('/js/demo.js').then((d) => d.clearDemo()).then(() => 1)`);
+  await click('.dialog-actions .btn', 'مسح');
+  await until('الأصلية', async () => (await data()).meds.some((m) => m.id === 't3'));
+  const t = await deviceTime(2);
+  await saveMed('t3', [t.time]);
+  await until('الجدولة', async () => (await status()).next?.time === t.time);
+  await sleep(1000);
+  ws.close();
+  adb('reboot');
+  await sleep(5000);
+  adb('wait-for-device');
+  await until('التشغيل', () => adb('shell', 'getprop', 'sys.boot_completed') === '1', 240_000);
+  await until('التنبيه', () => shown(`med:t3|${t.date}|${t.time}`), 240_000);
+  await until('منبّه بكرة', armed);
+  adb('shell', 'wm', 'dismiss-keyguard');
+  launch(); await attach();
 });
 
 await step('بدون أخطاء JavaScript', async () => assert.deepEqual(errors, []));

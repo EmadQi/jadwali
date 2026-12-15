@@ -5,6 +5,7 @@ import { ACCENTS, FONTS, SCALES, TABLE_SIZES, TASK_COLORS, CITIES, DESIGNS } fro
 import { prayerTimes, locationOf, detectLocation } from './prayer.js';
 import { fmt } from './time.js';
 import { setBars } from './native.js';
+import { remindersSection } from './reminders.js';
 import { openFeedback } from './feedback.js';
 import { exportBackup, importBackup } from './export/backup.js';
 import { isDemo, loadDemo, clearDemo } from './demo.js';
@@ -108,8 +109,9 @@ async function removeCategory(cat) {
 
 export function openSettings() {
   let unsub = null;
-  const sheet = openSheet({ title: 'الإعدادات', size: 'tall', body: h('div'), onClose: () => unsub && unsub() });
+  const sheet = openSheet({ title: 'الإعدادات', size: 'tall', body: h('div'), onClose: () => { unsub(); removeEventListener('jadwali:reminders', render); } });
   unsub = store.subscribe(render);
+  addEventListener('jadwali:reminders', render);
 
   function render() {
     if (sheet.closed) return;
@@ -155,6 +157,8 @@ export function openSettings() {
       ], s.density, set('density'))),
 
       prayerSection(s.prayer),
+
+      remindersSection(),
 
       h('h3', { class: 'section-title' }, 'التصنيفات'),
       h('ul', { class: 'cat-list' }, categories.map((c) => h('li', { class: 'cat-row', style: `--c:${c.color}` },

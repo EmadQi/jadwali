@@ -12,6 +12,8 @@ import { renderGrid } from './views/grid.js';
 import { renderToday } from './views/today.js';
 import { renderHealth, healthTab } from './health/index.js';
 import { openDoseSheet, quickLog, medActions } from './health/meds.js';
+import { openMeasureForm } from './health/measures.js';
+import { setupReminders } from './reminders.js';
 import { openAppointmentActions } from './health/appointments.js';
 import { openSearch } from './search.js';
 import { isDemo, loadDemo, clearDemo } from './demo.js';
@@ -220,6 +222,19 @@ setupBack(() => {
   store.setSetting('tab', 'schedule');
   return true;
 });
+
+// ضغط على تنبيه: نفتح الجرعة أو الموعد أو القياس
+setupReminders((r) => {
+  const [kind, id] = r.key.split(':');
+  if (kind === 'med') {
+    const med = store.getState().meds.find((m) => m.id === id);
+    if (med) openDoseSheet({ med, date: r.date, time: r.time, log: store.findLog(id, r.date, r.time) });
+  } else if (kind === 'appt') {
+    const a = store.getState().appointments.find((x) => x.id === id);
+    if (a) openAppointmentActions(a);
+  } else if (kind === 'measure') openMeasureForm(id);
+});
+addEventListener('jadwali:reminders', render);
 
 // تنبيه فشل الحفظ: شريط أحمر ثابت فوق يبقى لين يرجع الحفظ يشتغل
 function showSaveError(e) {

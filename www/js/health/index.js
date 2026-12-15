@@ -2,6 +2,7 @@
 import { h, segmented } from '../ui.js';
 import { renderMeds, openMedForm } from './meds.js';
 import { renderMeasures, chooseMeasureType } from './measures.js';
+import { remindersBar } from '../reminders.js';
 import { renderAppointments, openAppointmentForm } from './appointments.js';
 
 export const HEALTH_TABS = [
@@ -17,6 +18,7 @@ export function renderHealth(tabId, onTab) {
   return h('div', null,
     h('div', { class: 'day-head' }, h('h2', { class: 'day-title' }, 'صحتي')),
     h('div', { class: 'health-tabs' }, segmented(HEALTH_TABS, tab.value, onTab)),
+    remindersBar(),
     tab.render(),
   );
 }

@@ -2,6 +2,7 @@
 import * as store from '../store.js';
 import { h, icon, openSheet, choose, toast, swatches, field, segmented } from '../ui.js';
 import { dayPicker } from '../form.js';
+import { REMIND_HINT } from '../native.js';
 import { openScan } from '../scan/review.js';
 import { norm } from '../search.js';
 import { TASK_COLORS } from '../constants.js';
@@ -119,7 +120,7 @@ export function openMedForm(med = null, { template = null } = {}) {
       expiryNote(d.expiryDate),
       field('اللون', swatches(TASK_COLORS, d.color, (c) => { d.color = c; render(); })),
       h('label', { class: 'switch-row' },
-        h('span', null, 'تنبيه وقت الجرعة', h('small', null, 'يشتغل في نسخة الجوال')),
+        h('span', null, 'تنبيه وقت الجرعة', h('small', null, REMIND_HINT)),
         h('input', { type: 'checkbox', class: 'switch', checked: d.remind, onchange: (e) => { d.remind = e.target.checked; } })),
       field('ملاحظة', note),
       error ? h('div', { class: 'form-error', role: 'alert' }, error) : null,

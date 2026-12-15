@@ -311,14 +311,15 @@ export function dosesForDate(date) {
 }
 
 // status: 'taken' | 'skipped' | null (إلغاء التسجيل)
-export function logDose(med, date, time, status, note = '') {
+// at: وقت الأخذ الفعلي، لو انضغط «أخذتها» من التنبيه قبل ما ينفتح التطبيق
+export function logDose(med, date, time, status, note = '', at = null) {
   update((s) => {
     const old = s.medLog.find((l) => l.medId === med.id && l.date === date && l.time === time);
     s.medLog = s.medLog.filter((l) => l !== old);
     if (status) {
       s.medLog.push({
         id: old?.id || uid(), medId: med.id, medName: med.name, dose: med.dose,
-        date, time, status, at: old?.status === status ? old.at : new Date().toISOString(), note,
+        date, time, status, at: at || (old?.status === status ? old.at : new Date().toISOString()), note,
       });
     }
   });

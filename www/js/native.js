@@ -4,6 +4,10 @@ const cap = window.Capacitor;
 export const isNative = !!cap?.isNativePlatform?.();
 const plugins = isNative ? cap.Plugins : {};
 
+// التنبيهات تحتاج تطبيق أندرويد (المحرّك في Reminders.kt)
+export const Reminders = plugins.Reminders;
+export const REMIND_HINT = isNative ? 'ينبهك حتى والتطبيق مقفل' : 'يشتغل في تطبيق أندرويد';
+
 // رقم النسخة (مثل 1.0.18)، أو «ويب» في المتصفح
 export const appVersion = async () => (isNative ? (await plugins.App.getInfo()).version : 'ويب');
 

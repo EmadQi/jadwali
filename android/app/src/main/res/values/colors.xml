@@ -4,6 +4,7 @@
     <color name="colorPrimary">#0F9D8A</color>
     <color name="colorPrimaryDark">#0F9D8A</color>
     <color name="colorAccent">#0F9D8A</color>
+    <color name="notify">#0F9D8A</color>
     <!-- خلفية النافذة قبل ما تنرسم الصفحة: خلفية تصميم رمل (الافتراضي) -->
     <color name="window_bg">#F6EFE4</color>
 </resources>

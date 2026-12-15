@@ -6,6 +6,8 @@ import { iso, fromIso, todayIso, addDays, WEEK, WORK_DAYS } from './time.js';
 const FLAG = 'jadwali:demo';
 const SAVED = 'jadwali:before-demo';
 export const isDemo = () => localStorage.getItem(FLAG) === '1';
+// بيانات المستخدم الأصلية وقت التجربة (التنبيهات تبقى عليها)
+export const realData = () => (isDemo() ? store.normalize(JSON.parse(localStorage.getItem(SAVED) || 'null')) : store.getState());
 
 // عشوائي ثابت عشان البيانات تطلع نفسها كل مرة
 function rng(seed) { return () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 2 ** 32); }

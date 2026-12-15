@@ -1,6 +1,7 @@
 // القياسات الصحية: الإدخال، الرسم البياني، والتذكير كل عدد ساعات
 import * as store from '../store.js';
 import { h, icon, openSheet, choose, toast, field } from '../ui.js';
+import { REMIND_HINT } from '../native.js';
 import { fmt, hhmm, iso, fromIso, todayIso, fmtDate, fmtDateLong, toMin } from '../time.js';
 
 export const MEASURES = {
@@ -169,7 +170,7 @@ function reminderBox(type) {
 
   return h('section', { class: 'panel' },
     h('label', { class: 'switch-row switch-flat' },
-      h('span', null, h('b', null, icon('bell'), ' ذكّرني أقيس'), h('small', null, 'يشتغل في نسخة الجوال')),
+      h('span', null, h('b', null, icon('bell'), ' ذكّرني أقيس'), h('small', null, REMIND_HINT)),
       h('input', { type: 'checkbox', class: 'switch', checked: cfg.on, onchange: (e) => set({ on: e.target.checked }) })),
     cfg.on ? h('div', { class: 'form' },
       field('كل', h('div', { class: 'cat-chips' }, EVERY.map((n) => h('button', {
