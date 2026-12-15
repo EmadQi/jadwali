@@ -24,6 +24,14 @@ export const SCALES = [
   { v: 1.25, label: 'كبير جداً' },
 ];
 
+// حجم الجدول: يكبّر أو يصغّر تبويب «الجدول» كامل (الأيام والعروض والبطاقات)
+// «كبير» هو الحجم القديم قبل ما نضيف الخيار
+export const TABLE_SIZES = [
+  { v: 'sm', label: 'صغير', zoom: 0.8 },
+  { v: 'md', label: 'متوسط', zoom: 0.9 },
+  { v: 'lg', label: 'كبير', zoom: 1 },
+];
+
 export const DEFAULT_CATEGORIES = [
   { id: 'c-work', name: 'عمل', color: '#2563EB' },
   { id: 'c-study', name: 'دراسة', color: '#7C3AED' },
@@ -38,6 +46,7 @@ export const DEFAULT_SETTINGS = {
   font: 'ibm',
   scale: 1,
   density: 'comfy',     // comfy | compact
+  tableSize: 'md',      // sm | md | lg (انظر TABLE_SIZES)
   view: 'timeline',     // timeline | cards | grid | list | today
   tab: 'schedule',      // schedule | health
   healthTab: 'meds',    // meds | measures | appts

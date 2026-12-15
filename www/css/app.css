@@ -57,6 +57,11 @@ h1, h2, h3, p { margin: 0; }
 [hidden] { display: none !important; }
 :focus-visible { outline: 3px solid color-mix(in srgb, var(--accent) 55%, transparent); outline-offset: 2px; }
 
+/* حجم الجدول (صغير / متوسط / كبير): يطبق على تبويب «الجدول» فقط، والتصدير يبقى بحجمه */
+:root[data-tab="schedule"] #schedule-chrome,
+:root[data-tab="schedule"] #view,
+.settings .preview .task-card { zoom: var(--tzoom, 1); }
+
 .ic { display: inline-flex; width: 1.25em; height: 1.25em; flex: none; }
 .ic svg { width: 100%; height: 100%; }
 

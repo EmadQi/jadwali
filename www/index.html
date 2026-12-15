@@ -19,6 +19,9 @@
       var s = (JSON.parse(localStorage.getItem('jadwali:data')) || {}).settings || {};
       var dark = s.theme === 'dark' || ((!s.theme || s.theme === 'auto') && matchMedia('(prefers-color-scheme: dark)').matches);
       document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+      // حجم الجدول قبل الرسم بعد (نفس القيم اللي في TABLE_SIZES)
+      document.documentElement.dataset.tab = s.tab === 'health' ? 'health' : 'schedule';
+      document.documentElement.style.setProperty('--tzoom', ({ sm: 0.8, md: 0.9, lg: 1 })[s.tableSize] || 0.9);
     } catch (e) {}
   </script>
 </head>

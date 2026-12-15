@@ -1,7 +1,7 @@
 // الإعدادات: المظهر، اللون، الخط، المقاسات، التصنيفات
 import * as store from './store.js';
 import { h, icon, openSheet, choose, toast, segmented, swatches, field } from './ui.js';
-import { ACCENTS, FONTS, SCALES, TASK_COLORS, CITIES } from './constants.js';
+import { ACCENTS, FONTS, SCALES, TABLE_SIZES, TASK_COLORS, CITIES } from './constants.js';
 import { prayerTimes, locationOf, detectLocation } from './prayer.js';
 import { fmt } from './time.js';
 import { exportBackup, importBackup } from './export/backup.js';
@@ -51,6 +51,8 @@ export function applySettings(s) {
   root.dataset.density = s.density;
   root.style.setProperty('--accent', s.accent);
   root.style.setProperty('--scale', s.scale);
+  root.dataset.tab = s.tab === 'health' ? 'health' : 'schedule';
+  root.style.setProperty('--tzoom', (TABLE_SIZES.find((x) => x.v === s.tableSize) || TABLE_SIZES[1]).zoom);
   root.style.setProperty('--font', (FONTS.find((f) => f.id === s.font) || FONTS[0]).family);
   const meta = document.querySelector('meta[name="theme-color"]');
   if (meta) meta.content = dark ? '#121418' : '#F6F5F1';
@@ -119,6 +121,8 @@ export function openSettings() {
       field('اللون الأساسي', swatches(ACCENTS, s.accent, set('accent'))),
 
       h('h3', { class: 'section-title' }, 'الخط والمقاسات'),
+      field('حجم الجدول', segmented(TABLE_SIZES.map((x) => ({ value: x.v, label: x.label })), s.tableSize, set('tableSize')),
+        'يصغّر أو يكبّر الأيام والمهام في تبويب «الجدول». «كبير» هو الحجم السابق.'),
       field('نوع الخط', h('div', { class: 'font-options', role: 'radiogroup' }, FONTS.map((f) => h('button', {
         type: 'button', role: 'radio', class: 'font-option', 'aria-checked': String(s.font === f.id),
         style: `font-family:${f.family}`, onclick: () => set('font')(f.id),
