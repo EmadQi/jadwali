@@ -410,17 +410,18 @@ await step('«راسل المبرمج» يفتح النموذج في متصفح 
 await step('بعد إعادة تشغيل الجوال: التنبيه يوصل بدون ما ينفتح التطبيق', async () => {
   js(`import('/js/demo.js').then((d) => d.clearDemo()).then(() => 1)`);
   await click('.dialog-actions .btn', 'مسح');
-  await until('الأصلية', async () => (await data()).meds.some((m) => m.id === 't3'));
+  await until('الأصلية', async () => (await data()).meds.some((m) => m.id === 't1'));
   const t = await deviceTime(2);
-  await saveMed('t3', [t.time]);
-  await until('الجدولة', async () => (await status()).next?.time === t.time);
+  await saveMed('t1', [t.time]);
+  // التاريخ كمان: لو الجرعة مسجّلة يصير الجاي بكرة بنفس الوقت
+  await until('الجدولة', async () => { const n = (await status()).next; return n?.time === t.time && n.date === t.date; });
   await sleep(1000);
   ws.close();
   adb('reboot');
   await sleep(5000);
   adb('wait-for-device');
   await until('التشغيل', () => adb('shell', 'getprop', 'sys.boot_completed') === '1', 240_000);
-  await until('التنبيه', () => shown(`med:t3|${t.date}|${t.time}`), 240_000);
+  await until('التنبيه', () => shown(`med:t1|${t.date}|${t.time}`), 240_000);
   await until('منبّه بكرة', armed);
   adb('shell', 'wm', 'dismiss-keyguard');
   launch(); await attach();
