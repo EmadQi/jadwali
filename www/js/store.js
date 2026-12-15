@@ -1,5 +1,5 @@
 // البيانات والحفظ التلقائي في الجهاز
-import { DEFAULT_CATEGORIES, DEFAULT_SETTINGS, TABLE_SIZES } from './constants.js';
+import { DEFAULT_CATEGORIES, DEFAULT_SETTINGS, TABLE_SIZES, DESIGNS, FONTS } from './constants.js';
 import { iso } from './time.js';
 
 const KEY = 'jadwali:data';
@@ -67,13 +67,17 @@ export function normalize(d) {
     appointments: arr(d.appointments),
     measures: arr(d.measures),
     measureReminders: obj(d.measureReminders),
-    settings: cleanSettings({ ...base.settings, ...obj(d.settings), prayer: { ...base.settings.prayer, ...obj(obj(d.settings).prayer) } }),
+    settings: cleanSettings({ ...base.settings, ...obj(d.settings), prayer: { ...base.settings.prayer, ...obj(obj(d.settings).prayer) } }, obj(d.settings)),
   };
 }
 
 // قيمة حجم الجدول لازم تكون من الخيارات الثلاثة
-function cleanSettings(s) {
+function cleanSettings(s, saved = {}) {
   if (!TABLE_SIZES.some((x) => x.v === s.tableSize)) s.tableSize = DEFAULT_SETTINGS.tableSize;
+  // بيانات قبل التصاميم: الخط الافتراضي القديم يصير «خط التصميم»
+  if (!('design' in saved) && saved.font === 'ibm') s.font = 'auto';
+  if (!DESIGNS.some((x) => x.id === s.design)) s.design = DEFAULT_SETTINGS.design;
+  if (!FONTS.some((x) => x.id === s.font)) s.font = DEFAULT_SETTINGS.font;
   return s;
 }
 
@@ -90,17 +94,15 @@ function load() {
 let state = load();
 let timer = null;
 
-// معاينة التصاميم (?design=...) تشتغل بالذاكرة فقط وما تلمس بياناتك المحفوظة
-const PREVIEW = new URLSearchParams(location.search).has('design');
-
 function writeNow() {
   clearTimeout(timer);
   timer = null;
-  if (PREVIEW) return;
   try {
     localStorage.setItem(KEY, JSON.stringify(state));
   } catch (e) {
     console.error('تعذّر الحفظ', e);
+    // تنبيه واضح بدل ما نسكت (يعرضه app.js)
+    dispatchEvent(new CustomEvent('jadwali:save-failed'));
   }
 }
 

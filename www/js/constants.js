@@ -10,7 +10,15 @@ export const ACCENTS = [
   '#EA580C', '#16A34A', '#B45309', '#334155',
 ];
 
+// تصاميم الواجهة: كل تصميم له ألوانه وخطه وأشكاله (الأصلي يستخدم اللون اللي تختاره)
+export const DESIGNS = [
+  { id: 'raml', name: 'رمل', hint: 'دافي بألوان الرمل والطين', colors: ['#B9532C', '#F6EFE4', '#F2C14E'], bar: { light: '#9A4425', dark: '#1A1410' } },
+  { id: 'zujaj', name: 'زجاج', hint: 'شفاف بالأزرق والبنفسجي', colors: ['#2F6BFF', '#8B5CF6', '#EEF2FA'], bar: { light: '#EEF2FA', dark: '#0B1020' } },
+  { id: 'classic', name: 'الأصلي', hint: 'الشكل القديم بلونك', colors: ['#0F9D8A', '#F6F5F1', '#1B1D22'], bar: { light: '#F6F5F1', dark: '#121418' } },
+];
+
 export const FONTS = [
+  { id: 'auto', name: 'خط التصميم', family: null },
   { id: 'ibm', name: 'آي بي إم بلكس', family: "'IBM Plex Sans Arabic'" },
   { id: 'tajawal', name: 'تجوّل', family: "'Tajawal'" },
   { id: 'cairo', name: 'القاهرة', family: "'Cairo'" },
@@ -42,8 +50,9 @@ export const DEFAULT_CATEGORIES = [
 
 export const DEFAULT_SETTINGS = {
   theme: 'auto',        // auto | light | dark
-  accent: '#0F9D8A',
-  font: 'ibm',
+  design: 'raml',       // raml | zujaj | classic (انظر DESIGNS)
+  accent: '#0F9D8A',    // يستخدمه التصميم الأصلي فقط
+  font: 'auto',         // auto = خط التصميم
   scale: 1,
   density: 'comfy',     // comfy | compact
   tableSize: 'md',      // sm | md | lg (انظر TABLE_SIZES)

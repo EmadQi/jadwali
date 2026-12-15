@@ -12,20 +12,12 @@ import { renderHealth, healthTab } from './health/index.js';
 import { openDoseSheet, quickLog, medActions } from './health/meds.js';
 import { openAppointmentActions } from './health/appointments.js';
 import { openSearch } from './search.js';
-import { isDemo, loadDemo, clearDemo, buildDemo } from './demo.js';
+import { isDemo, loadDemo, clearDemo } from './demo.js';
 import { openSchedules, scheduleLabeler, schedulesTitle } from './schedules.js';
 import { openExport } from './export/sheet.js';
 import { fmtHijri } from './prayer.js';
 import { itemsForDay, isDoneOn, toggleItem, progress, prayersFor } from './schedule.js';
 import { DAY_NAMES, DAY_SHORT, WEEK, today, nowMin, dateOf, fmtDate, endMin, iso, fromIso } from './time.js';
-
-// معاينة التصاميم: بيانات تجريبية بالذاكرة + الوضع والتبويب من الرابط
-const PV = new URLSearchParams(location.search);
-if (PV.has('design')) {
-  const s = { ...store.getState().settings, theme: PV.get('theme') || 'light', tab: PV.get('tab') || 'schedule',
-    view: PV.get('view') || 'timeline', healthTab: PV.get('htab') || 'meds', tableSize: 'md' };
-  store.replaceAll({ ...buildDemo(), settings: s });
-}
 
 // wide: العرض يغطي الأسبوع كامل (ما نحتاج أزرار الأيام)
 const VIEWS = [
@@ -225,5 +217,5 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) rend
 
 render();
 // عند الفتح: ننزل للعنصر الحالي لو موجود
-if (!PV.has('design')) document.fonts.ready.then(() => setTimeout(() =>
+document.fonts.ready.then(() => setTimeout(() =>
   document.querySelector('.tl-row.now, .tl-row.next')?.scrollIntoView({ block: 'center', behavior: 'smooth' }), 150));
