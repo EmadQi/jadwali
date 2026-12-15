@@ -238,11 +238,16 @@ await step('قسم التنبيهات في الإعدادات والتنبيه �
 
 await step('لو انقفلت التنبيهات من الجوال يطلع شريط واضح', async () => {
   await setting('tab', 'health');
-  adb('shell', 'appops', 'set', PKG, 'POST_NOTIFICATION', 'ignore');
-  adb('shell', 'input', 'keyevent', 'HOME'); await sleep(1000); launch();
-  await until('الشريط', () => js(`!!document.getElementById('reminders-bar')`)).catch((e) => { adb('shell', 'appops', 'set', PKG, 'POST_NOTIFICATION', 'allow'); throw e; });
-  await shot('reminders-off');
-  adb('shell', 'appops', 'set', PKG, 'POST_NOTIFICATION', 'allow');
+  await sleep(1000);
+  // سحب الإذن يقفل التطبيق، فنفتحه بعده
+  ws.close();
+  adb('shell', 'pm', 'revoke', PKG, 'android.permission.POST_NOTIFICATIONS');
+  await sleep(1500); launch(); await attach();
+  try {
+    await until('مقفلة', async () => !(await status()).enabled);
+    await until('الشريط', () => js(`!!document.getElementById('reminders-bar')`));
+    await shot('reminders-off');
+  } finally { adb('shell', 'pm', 'grant', PKG, 'android.permission.POST_NOTIFICATIONS'); }
   adb('shell', 'input', 'keyevent', 'HOME'); await sleep(1000); launch();
   await until('اختفى الشريط', () => js(`!document.getElementById('reminders-bar')`));
   await setting('tab', 'schedule');
