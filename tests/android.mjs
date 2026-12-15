@@ -136,6 +136,13 @@ await step('رمل وزجاج بالنهاري والليلي + كل العرو�
     await setting('tab', 'health'); await shot(`${design}-${theme}-health`);
   }
   await setting('tab', 'schedule');
+  for (const design of ['raml', 'zujaj']) {
+    await setting('design', design); await setting('theme', 'light');
+    await js(`scrollTo(0, 500)`);
+    await until('تغطية شريط الحالة', () => js(`getComputedStyle(document.querySelector('.status-shade')).opacity === '1'`));
+    await shot(`${design}-light-scrolled`);
+    await js(`scrollTo(0, 0)`);
+  }
   for (const v of ['cards', 'grid', 'list', 'today', 'timeline']) {
     await setting('view', v);
     assert.ok(await js(`document.querySelector('#view').children.length >= 2`), v);

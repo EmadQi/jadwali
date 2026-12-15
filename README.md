@@ -7,6 +7,11 @@
 الرابط: https://emadqi.github.io/jadwali/
 يتحدّث تلقائياً مع كل رفع للفرع الرئيسي (GitHub Actions).
 
+## تطبيق أندرويد
+
+ملف التثبيت (آخر نسخة دائماً): https://github.com/EmadQi/jadwali/releases/latest/download/jadwali.apk
+ينبني ويُختبر تلقائياً في GitHub Actions مع كل رفع، وينزل في Releases مع كل رفع للفرع الرئيسي. التحديث يتثبت فوق القديم والبيانات تبقى.
+
 ## التشغيل للتجربة
 
 التطبيق ملفات HTML وCSS وJavaScript عادية، بدون أي خطوة بناء. شغّل السيرفر المحلي من مجلد المشروع:
@@ -55,6 +60,9 @@ www/
   js/scan/review.js     شاشة تصوير العلبة ومراجعة النتيجة
   data/drugs.json       قائمة أسماء أدوية لتصحيح القراءة (فاضية حالياً)
   fonts/                ملفات الخطوط
+  js/native.js          الجسر مع تطبيق أندرويد (حفظ الملفات، زر الرجوع، شريط الحالة)
+android/                مشروع أندرويد (Capacitor)
+tests/android.mjs       اختبار التطبيق على محاكي أندرويد
 scripts/serve.py        سيرفر التطوير
 docs/الأدوات.md         أدوات من GitHub مفيدة لكل مرحلة
 ```

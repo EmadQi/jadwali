@@ -53,4 +53,15 @@ export function setBars(topColor, dark) {
   SystemBars.setStyle({ bar: 'NavigationBar', style: dark ? 'DARK' : 'LIGHT' });
   // بعد setStyle، لأنه يرجّع لون الثيم
   Jadwali.setWindowColor({ color: page });
+  shade.style.background = topColor;
+}
+
+// لما تنزل الصفحة يختفي الشريط العلوي، فنغطي ما تحت شريط الحالة بلونه عشان تبان الساعة والبطارية
+const shade = document.createElement('div');
+if (isNative) {
+  shade.className = 'status-shade';
+  document.body.append(shade);
+  const onScroll = () => shade.classList.toggle('on', scrollY > 40);
+  addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
 }
