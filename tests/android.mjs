@@ -122,7 +122,8 @@ const deviceTime = (plusMin) => js(`(() => { const d = new Date(Date.now() + ${p
 const notifications = () => adb('shell', 'dumpsys', 'notification', '--noredact').split('NotificationRecord(').slice(1)
   .filter((r) => r.includes(`pkg=${PKG}`) && !/mArchive/.test(r.split('\n')[0])).map((r) => r.match(/tag=(\S+?)[ ,]/)?.[1] || r.match(/\|1\|(.+?\|.+?\|.+?)\|\d+/)?.[1] || '');
 const shown = (id) => notifications().some((t) => t === id);
-const armed = () => adb('shell', 'dumpsys', 'alarm').includes('io.github.emadqi.jadwali.ALARM');
+// المنبّهات المنتظرة فقط (dumpsys يعرض بعدها إحصائيات القديمة بنفس الاسم)
+const armed = () => new RegExp(`#\\d+: Alarm\\{[^}]*${PKG.replaceAll('.', '\\.')}\\}`).test(adb('shell', 'dumpsys', 'alarm'));
 // زر في شاشة أندرويد نفسها (مو في صفحتنا)
 async function tapUi(what, re, ms = 30_000) {
   const b = await until(what, () => {
@@ -247,13 +248,13 @@ await step('لو انقفلت التنبيهات من الجوال يطلع شر
 });
 
 await step('البيانات التجريبية: تحميل ثم مسح يرجّع الأصلية', async () => {
-  const mine = (await data()).tasks.length;
+  const mine = (await data()).tasks.length, logs = (await data()).medLog.length;
   js(`import('/js/demo.js').then((d) => d.loadDemo()).then(() => 1)`);
   await click('.dialog-actions .btn', 'تحميل');
   await until('التجريبية', async () => (await data()).medLog.length > 100);
   js(`import('/js/demo.js').then((d) => d.clearDemo()).then(() => 1)`);
   await click('.dialog-actions .btn', 'مسح');
-  await until('الأصلية', async () => (await data()).tasks.length === mine && (await data()).medLog.length === 0);
+  await until('الأصلية', async () => (await data()).tasks.length === mine && (await data()).medLog.length === logs);
   js(`import('/js/demo.js').then((d) => d.loadDemo()).then(() => 1)`);
   await click('.dialog-actions .btn', 'تحميل');
   await until('التجريبية', async () => (await data()).medLog.length > 100);
