@@ -1,0 +1,20 @@
+name: bootstrap
+on: { push: { branches: [android-stage-1] } }
+permissions: { contents: read }
+jobs:
+  gen:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - run: npm install --no-audit --no-fund && npx cap add android
+      - run: |
+          mkdir -p out/ref && cp -r android package-lock.json out/
+          A=node_modules/@capacitor/android/capacitor/src/main/java/com/getcapacitor
+          cp $A/JSExport.java $A/BridgeWebChromeClient.java $A/plugin/SystemBars.java $A/Bridge.java out/ref/ || true
+          cp -r node_modules/@capacitor/app/android/src/main/java out/ref/app || true
+          cp -r node_modules/@capacitor/share/android/src/main/java out/ref/share || true
+          java -version 2> out/ref/java.txt; ls /usr/lib/jvm >> out/ref/java.txt
+      - uses: actions/upload-artifact@v4
+        with: { name: gen, path: out, include-hidden-files: true }
