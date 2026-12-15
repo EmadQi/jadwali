@@ -1,6 +1,8 @@
 package io.github.emadqi.jadwali
 
 import android.content.ContentValues
+import android.content.res.Configuration
+import android.graphics.Color
 import android.os.Build
 import android.os.Environment
 import android.provider.MediaStore
@@ -10,10 +12,11 @@ import com.getcapacitor.PluginCall
 import com.getcapacitor.PluginMethod
 import com.getcapacitor.annotation.CapacitorPlugin
 
-/** يحفظ ملف في مجلد «التنزيلات» بدون أي إذن (أندرويد 10 وأعلى). */
-@CapacitorPlugin(name = "JadwaliFiles")
-class JadwaliFilesPlugin : Plugin() {
+/** أشياء صغيرة تحتاجها الواجهة من أندرويد: الحفظ في «التنزيلات»، ولون خلفية النافذة. */
+@CapacitorPlugin(name = "Jadwali")
+class JadwaliPlugin : Plugin() {
 
+    /** يحفظ ملف في مجلد «التنزيلات» بدون أي إذن (أندرويد 10 وأعلى). */
     @PluginMethod
     fun saveToDownloads(call: PluginCall) {
         val name = call.getString("name")
@@ -46,5 +49,33 @@ class JadwaliFilesPlugin : Plugin() {
             resolver.delete(uri, null, null)
             call.reject("write failed", e)
         }
+    }
+
+    /** لون النافذة ورا الصفحة: يبان تحت شريط الحالة (WebView قديم) ومع فتح الكيبورد. */
+    @PluginMethod
+    fun setWindowColor(call: PluginCall) {
+        val color = try {
+            Color.parseColor(call.getString("color"))
+        } catch (e: Exception) {
+            return call.reject("bad color", e)
+        }
+        activity.runOnUiThread {
+            windowColor = color
+            applyWindowColor()
+            call.resolve()
+        }
+    }
+
+    private var windowColor: Int? = null
+
+    private fun applyWindowColor() {
+        windowColor?.let { activity.window.decorView.setBackgroundColor(it) }
+    }
+
+    override fun handleOnConfigurationChanged(newConfig: Configuration?) {
+        super.handleOnConfigurationChanged(newConfig)
+        // SystemBars يرجّع لون الثيم مع كل تغيير (مثل الليلي)، فنحط لوننا بعده
+        val decor = activity.window.decorView
+        decor.post { decor.post { applyWindowColor() } }
     }
 }

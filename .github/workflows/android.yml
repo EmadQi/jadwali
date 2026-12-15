@@ -80,9 +80,14 @@ jobs:
           retention-days: 7
 
   test:
-    name: اختبار على محاكي أندرويد
+    name: اختبار على أندرويد (${{ matrix.api }})
     needs: build
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # 35: محرك ويب قديم (قبل 140) | 37: أحدث أندرويد، والصفحة توصل لتحت شريط الحالة
+        api: ["35", "37.0"]
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -100,7 +105,7 @@ jobs:
           sudo udevadm trigger --name-match=kvm
       - uses: ReactiveCircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
         with:
-          api-level: 35
+          api-level: ${{ matrix.api }}
           target: google_apis
           arch: x86_64
           profile: pixel_6
@@ -110,7 +115,7 @@ jobs:
       - if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: test-output
+          name: test-output-${{ matrix.api }}
           path: test-output
           retention-days: 7
 

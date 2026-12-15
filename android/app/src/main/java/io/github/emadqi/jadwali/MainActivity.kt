@@ -6,7 +6,7 @@ import com.getcapacitor.BridgeActivity
 
 class MainActivity : BridgeActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
-        registerPlugin(JadwaliFilesPlugin::class.java)
+        registerPlugin(JadwaliPlugin::class.java)
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         // حجم الخط من إعدادات التطبيق نفسه، عشان المقاسات تطلع مثل نسخة الويب

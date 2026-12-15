@@ -74,7 +74,7 @@ await attach();
 await step('يفتح كتطبيق أندرويد مع كل الإضافات', async () => {
   assert.equal(await js(`Capacitor.isNativePlatform()`), true);
   const p = await js(`Object.keys(Capacitor.Plugins)`);
-  for (const x of ['App', 'Filesystem', 'Share', 'SystemBars', 'JadwaliFiles']) assert.ok(p.includes(x), `ناقص ${x}`);
+  for (const x of ['App', 'Filesystem', 'Share', 'SystemBars', 'Jadwali']) assert.ok(p.includes(x), `ناقص ${x}`);
   console.log('   WebView', await js(`navigator.userAgent.match(/Chrome\\/([\\d.]+)/)[1]`), '| حافة الشاشة', await js(`getComputedStyle(document.querySelector('.topbar')).paddingTop`));
 });
 
@@ -222,7 +222,7 @@ await step('تحديد الموقع لأوقات الصلاة', async () => {
   await js(`0`);
   const t = setInterval(() => { try { adb('emu', 'geo', 'fix', '39.17', '21.54'); } catch {} }, 1000);
   try {
-    const p = await js(`import('/js/prayer.js').then((m) => m.detectLocation())`);
+    const p = await js(`import('/js/prayer.js').then((m) => m.detectLocation()).catch((e) => { throw new Error('location ' + e.code + ' ' + e.message); })`);
     assert.ok(Math.abs(p.lat - 21.54) < 0.1 && Math.abs(p.lng - 39.17) < 0.1, JSON.stringify(p));
   } finally { clearInterval(t); }
 });
