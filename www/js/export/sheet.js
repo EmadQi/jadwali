@@ -13,6 +13,7 @@ import { makeHost, capture, toBlob } from './capture.js';
 import { scheduleLabeler, schedulesTitle } from '../schedules.js';
 import { canvasToPdf } from './pdf.js';
 import { shareFile, download } from './share.js';
+import { isNative } from '../native.js';
 
 const RENDER = { timeline: renderTimeline, cards: renderCards, list: renderList, today: renderToday, grid: renderGrid };
 const VIEW_NAMES = { timeline: 'خط زمني', cards: 'بطاقات', list: 'قائمة', today: 'اليوم', grid: 'أسبوعي' };
@@ -121,9 +122,17 @@ export function openExport({ day, view }) {
   async function act(kind) {
     if (!result) return;
     const title = opts.scope === 'day' ? `جدول ${DAY_NAMES[opts.day]}` : 'جدول الأسبوع';
-    if (kind === 'save') { download(result.blob, result.name); toast('تم حفظ الملف'); return; }
-    const r = await shareFile(result.blob, result.name, title);
-    if (r === 'saved') toast('المشاركة غير متاحة هنا، فحفظت الملف');
+    try {
+      if (kind === 'save') {
+        if (await download(result.blob, result.name) === 'saved') toast(isNative ? 'تم حفظ الملف في التنزيلات' : 'تم حفظ الملف');
+        return;
+      }
+      const r = await shareFile(result.blob, result.name, title);
+      if (r === 'saved') toast('المشاركة غير متاحة هنا، فحفظت الملف');
+    } catch (e) {
+      console.error(e);
+      toast('ما قدرت أحفظ الملف', { error: true });
+    }
   }
 
   function render() {

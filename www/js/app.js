@@ -1,6 +1,7 @@
 // نقطة البداية: الحالة، التبويبات، أزرار الأيام، تبديل العروض، والرسم
 import * as store from './store.js';
-import { h, icon, toast } from './ui.js';
+import { h, icon, toast, closeTopSheet } from './ui.js';
+import { isNative, setupBack } from './native.js';
 import { exportBackup } from './export/backup.js';
 import { applySettings, isDark, openSettings } from './settings.js';
 import { openTaskForm, openTaskActions } from './form.js';
@@ -212,6 +213,14 @@ document.getElementById('btn-theme').addEventListener('click', () => store.setSe
 
 store.subscribe(render);
 
+// زر الرجوع في أندرويد: يقفل اللوحة المفتوحة، ثم يرجع للجدول، ثم يطلع من التطبيق
+setupBack(() => {
+  if (closeTopSheet()) return true;
+  if (store.getState().settings.tab !== 'health') return false;
+  store.setSetting('tab', 'schedule');
+  return true;
+});
+
 // تنبيه فشل الحفظ: شريط أحمر ثابت فوق يبقى لين يرجع الحفظ يشتغل
 function showSaveError(e) {
   if (document.getElementById('save-alert')) return;
@@ -222,7 +231,7 @@ function showSaveError(e) {
       h('b', null, 'ما انحفظ آخر تعديل'),
       h('span', null, quota
         ? 'مساحة التخزين في جهازك ممتلية. احفظ نسخة احتياطية الحين عشان ما تضيع بياناتك.'
-        : 'المتصفح رفض الحفظ (ممكن التصفح الخاص). لا تقفل التطبيق قبل ما تحفظ نسخة.')),
+        : `${isNative ? 'الجهاز رفض الحفظ' : 'المتصفح رفض الحفظ (ممكن التصفح الخاص)'}. لا تقفل التطبيق قبل ما تحفظ نسخة.`)),
     h('div', { class: 'save-alert-actions' },
       h('button', { type: 'button', class: 'btn btn-ghost', onclick: () => { if (store.flush()) toast('تم الحفظ'); else toast('لسا ما قدرت أحفظ', { error: true }); } }, 'حاول مرة ثانية'),
       h('button', { type: 'button', class: 'btn btn-ghost', onclick: exportBackup }, icon('download'), 'حفظ نسخة')));

@@ -1,0 +1,146 @@
+# يبني ملف APK مع كل رفع، ويختبره على محاكي أندرويد.
+# الرفع على main: لو نجح الاختبار ينزل الملف في Releases (نفس الرابط دائماً).
+# أي فرع ثاني: الملف في صفحة Actions بس.
+name: تطبيق أندرويد
+on:
+  push:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: بناء APK
+    runs-on: ubuntu-latest
+    outputs:
+      signed: ${{ steps.key.outputs.signed }}
+      version: ${{ steps.ver.outputs.code }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+      - run: npm ci --no-audit --no-fund
+      - name: نسخ www داخل مشروع أندرويد
+        run: npx cap sync android
+      - id: ver
+        name: رقم النسخة (عدد الـ commits، يزيد دائماً)
+        run: |
+          code=$(git rev-list --count HEAD)
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+          echo "VERSION_CODE=$code" >> "$GITHUB_ENV"
+      - id: key
+        name: مفتاح التوقيع
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: |
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/jadwali.p12"
+            echo "KEYSTORE_FILE=$RUNNER_TEMP/jadwali.p12" >> "$GITHUB_ENV"
+            echo "signed=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::warning::مفتاح التوقيع مو موجود في أسرار المستودع، فالنسخة للتجربة فقط"
+          fi
+      - name: البناء
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon assembleDebug ${KEYSTORE_FILE:+assembleRelease}
+      - name: تجهيز الملفات
+        run: |
+          mkdir out
+          cp android/app/build/outputs/apk/debug/app-debug.apk out/jadwali-debug.apk
+          if [ -n "$KEYSTORE_FILE" ]; then
+            cp android/app/build/outputs/apk/release/app-release.apk out/jadwali.apk
+            $ANDROID_HOME/build-tools/$(ls $ANDROID_HOME/build-tools | sort -V | tail -1)/apksigner verify --print-certs out/jadwali.apk
+          fi
+          ls -l out
+      - if: steps.key.outputs.signed == 'true'
+        uses: actions/upload-artifact@v7
+        with:
+          name: jadwali-apk
+          path: out/jadwali.apk
+      - uses: actions/upload-artifact@v7
+        with:
+          name: jadwali-debug
+          path: out/jadwali-debug.apk
+          retention-days: 7
+
+  test:
+    name: اختبار على أندرويد (${{ matrix.api }})
+    needs: build
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # 35: محرك ويب قديم (قبل 140) | 37: أحدث أندرويد، والصفحة توصل لتحت شريط الحالة
+        api: ["35", "37.0"]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: jadwali-*
+          path: apk
+          merge-multiple: true
+      - name: تسريع المحاكي
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - uses: ReactiveCircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
+        with:
+          api-level: ${{ matrix.api }}
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
+          script: node tests/android.mjs apk/jadwali-debug.apk apk/jadwali.apk
+      - if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: test-output-${{ matrix.api }}
+          path: test-output
+          retention-days: 7
+
+  release:
+    name: النشر في Releases
+    needs: [build, test]
+    if: github.ref == 'refs/heads/main' && needs.build.outputs.signed == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: jadwali-apk
+      - name: رفع الملف
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          CODE: ${{ needs.build.outputs.version }}
+          SUBJECT: ${{ github.event.head_commit.message }}
+        run: |
+          {
+            echo "نزّل ملف jadwali.apk من تحت وافتحه من الجوال. يتثبت فوق النسخة القديمة وبياناتك تبقى."
+            echo
+            echo "آخر تعديل: $(printf '%s' "$SUBJECT" | head -1)"
+          } > notes.md
+          gh release create "v1.0.$CODE" jadwali.apk --target "$GITHUB_SHA" --title "جدولي 1.0.$CODE" --notes-file notes.md --latest \
+            || gh release upload "v1.0.$CODE" jadwali.apk --clobber

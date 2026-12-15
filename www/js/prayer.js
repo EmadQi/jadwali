@@ -79,14 +79,18 @@ export function locationOf(cfg) {
   return { lat: c.lat, lng: c.lng, tz: c.tz, name: c.name };
 }
 
-// يطلب موقع الجهاز (في أندرويد يمر عبر إذن الموقع)
-export function detectLocation() {
-  return new Promise((resolve, reject) => {
-    if (!navigator.geolocation) return reject(new Error('unsupported'));
-    navigator.geolocation.getCurrentPosition(
-      (p) => resolve({ lat: +p.coords.latitude.toFixed(4), lng: +p.coords.longitude.toFixed(4), tz: -new Date().getTimezoneOffset() / 60 }),
-      reject, { timeout: 15000, maximumAge: 3_600_000 });
-  });
+// يطلب موقع الجهاز (في أندرويد يمر عبر إذن الموقع).
+// نبدأ بالموقع التقريبي لأنه أسرع، ولو ما توفّر (خدمة دقة الموقع مقفلة) نجرّب GPS
+export async function detectLocation() {
+  if (!navigator.geolocation) throw new Error('unsupported');
+  const get = (opts) => new Promise((ok, fail) => navigator.geolocation.getCurrentPosition(ok, fail, { maximumAge: 3_600_000, ...opts }));
+  let p;
+  try { p = await get({ timeout: 15000 }); }
+  catch (e) {
+    if (e.code === 1) throw e; // المستخدم رفض الإذن
+    p = await get({ timeout: 30000, enableHighAccuracy: true });
+  }
+  return { lat: +p.coords.latitude.toFixed(4), lng: +p.coords.longitude.toFixed(4), tz: -new Date().getTimezoneOffset() / 60 };
 }
 
 /* ---------- التاريخ الهجري ---------- */

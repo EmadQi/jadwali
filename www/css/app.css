@@ -88,6 +88,10 @@ h1, h2, h3, p { margin: 0; }
 .icon-btn.danger { color: var(--danger); }
 .icon-btn-sm { width: 40px; height: 40px; }
 
+/* خلفية شريط الحالة وقت النزول (تطبيق أندرويد فقط، native.js) */
+.status-shade { position: fixed; z-index: 25; top: 0; left: 0; right: 0; height: env(safe-area-inset-top); opacity: 0; transition: opacity .15s; pointer-events: none; }
+.status-shade.on { opacity: 1; }
+
 /* ============ أزرار الأيام ============ */
 .days {
   display: grid; grid-template-columns: repeat(7, minmax(44px, 1fr)); gap: 4px;
