@@ -13,9 +13,12 @@
   <link rel="preload" href="fonts/ibm-plex-sans-arabic-arabic-400-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="css/fonts.css">
   <link rel="stylesheet" href="css/app.css">
+  <link rel="stylesheet" href="css/designs.css">
   <script>
     // نطبّق الوضع الليلي قبل الرسم عشان ما تومض الشاشة
     try {
+      var pv = new URLSearchParams(location.search).get('design');
+      if (pv) document.documentElement.dataset.design = pv;
       var s = (JSON.parse(localStorage.getItem('jadwali:data')) || {}).settings || {};
       var dark = s.theme === 'dark' || ((!s.theme || s.theme === 'auto') && matchMedia('(prefers-color-scheme: dark)').matches);
       document.documentElement.dataset.theme = dark ? 'dark' : 'light';

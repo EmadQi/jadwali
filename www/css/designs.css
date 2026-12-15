@@ -1,0 +1,225 @@
+/* ثلاث تصاميم مقترحة للواجهة (للمعاينة فقط). كل تصميم يغيّر الألوان والخط والأشكال.
+   القيم بـ !important لأن الإعدادات تحط اللون والخط مباشرة على الصفحة. */
+
+/* =====================================================================
+   التصميم 1: نسيم — هادئ وناعم، بنفسجي فاتح، زوايا دائرية كبيرة
+   ===================================================================== */
+:root[data-design="nasim"] {
+  --accent: #6D5DF6 !important;
+  --accent-2: #B65CF0;
+  --font: 'Tajawal' !important;
+  --bg: #F3F2FB; --surface: #FFFFFF; --surface-2: #ECEAF8;
+  --text: #1E1B3A; --muted: #6E6A8F; --line: #E4E1F4;
+  --shadow: 0 2px 6px rgb(60 50 140 / .05), 0 10px 24px rgb(60 50 140 / .08);
+  --radius: 24px;
+}
+:root[data-design="nasim"][data-theme="dark"] {
+  --accent: #8E82FF !important; --accent-2: #D08BFF;
+  --bg: #13122A; --surface: #1D1C3A; --surface-2: #28274B;
+  --text: #EEEDFB; --muted: #A3A1C6; --line: #302F55;
+  --shadow: 0 2px 6px rgb(0 0 0 / .3), 0 10px 26px rgb(0 0 0 / .3);
+}
+[data-design="nasim"] body { line-height: 1.7; }
+[data-design="nasim"] .brand { font-size: 1.6rem; }
+[data-design="nasim"] .brand-mark { width: .9rem; height: .9rem; border-radius: 50%; transform: none; background: linear-gradient(135deg, var(--accent), var(--accent-2)); }
+[data-design="nasim"] .icon-btn { border-radius: 50%; background: var(--surface); box-shadow: var(--shadow); width: 44px; height: 44px; margin-inline-start: 4px; }
+[data-design="nasim"] .days { gap: 6px; }
+[data-design="nasim"] .day-btn { border-radius: 22px; background: var(--surface); box-shadow: var(--shadow); }
+[data-design="nasim"] .day-btn.on { background: linear-gradient(160deg, var(--accent), var(--accent-2)); box-shadow: 0 8px 18px color-mix(in srgb, var(--accent) 40%, transparent); }
+[data-design="nasim"] .divider { display: none; }
+[data-design="nasim"] .viewbar { border-radius: 99px; background: var(--surface); box-shadow: var(--shadow); padding: 5px; }
+[data-design="nasim"] .view-btn { border-radius: 99px; min-height: 50px; }
+[data-design="nasim"] .view-btn.on { background: color-mix(in srgb, var(--accent) 14%, var(--surface)); box-shadow: none; }
+[data-design="nasim"] .day-title { font-size: 1.75rem; }
+[data-design="nasim"] .task-card {
+  position: relative; border-inline-start: 0; padding-inline-start: calc(var(--pad) + .9rem);
+  background: color-mix(in srgb, var(--c) 11%, var(--surface));
+}
+[data-design="nasim"] .task-card::before {
+  content: ''; position: absolute; inset-inline-start: 10px; top: 14px; bottom: 14px; width: 6px; border-radius: 9px; background: var(--c);
+}
+[data-design="nasim"] .tl-rail::before { width: 0; border-left: 2px dotted color-mix(in srgb, var(--accent) 35%, var(--line)); background: none; }
+[data-design="nasim"] .tl-dot { width: 14px; height: 14px; border-width: 3px; }
+[data-design="nasim"] .pill-today { background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: #fff; }
+[data-design="nasim"] .meter-fill { background: linear-gradient(90deg, var(--accent), var(--accent-2)); }
+[data-design="nasim"] .meter-track { height: 8px; }
+[data-design="nasim"] .prayer-line { border-radius: 99px; }
+[data-design="nasim"] .fab { border-radius: 50%; background: linear-gradient(145deg, var(--accent), var(--accent-2)); left: 24px; bottom: calc(var(--tabbar-h) + 30px + env(safe-area-inset-bottom)); }
+[data-design="nasim"] .tabbar {
+  left: 16px; right: 16px; bottom: calc(12px + env(safe-area-inset-bottom)); height: var(--tabbar-h);
+  padding: 6px; border-radius: 30px; border: 0; background: var(--surface); box-shadow: 0 10px 30px rgb(40 30 110 / .16);
+}
+[data-design="nasim"] .tab-btn { border-radius: 24px; }
+[data-design="nasim"] .tab-btn.on { background: color-mix(in srgb, var(--accent) 12%, transparent); }
+[data-design="nasim"] .tab-btn.on .ic { background: none; padding: 0; }
+[data-design="nasim"] .seg { border-radius: 99px; background: var(--surface); box-shadow: var(--shadow); }
+[data-design="nasim"] .seg button { border-radius: 99px; }
+[data-design="nasim"] .seg button.on { background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: #fff; box-shadow: none; }
+[data-design="nasim"] .panel { border-radius: 28px; }
+[data-design="nasim"] .dose-row { border-inline-start: 0; border-radius: 22px; background: color-mix(in srgb, var(--c) 10%, var(--surface)); }
+[data-design="nasim"] .dose-check { border-radius: 50%; width: 52px; height: 52px; align-self: center; }
+[data-design="nasim"] .med-card, [data-design="nasim"] .appt-card { border-radius: 22px; }
+[data-design="nasim"] .med-ic { border-radius: 50%; }
+[data-design="nasim"] .stat-tile { border-radius: 26px; }
+[data-design="nasim"] .stat-num { color: var(--accent); }
+[data-design="nasim"] .demo-bar { border-radius: 99px; }
+
+/* =====================================================================
+   التصميم 2: رمل — دافي ومحلي، ألوان الطين والرمل، شريط علوي بنقشة سدو
+   ===================================================================== */
+:root[data-design="raml"] {
+  --accent: #B9532C !important;
+  --font: 'Cairo' !important;
+  --bg: #F6EFE4; --surface: #FFFBF5; --surface-2: #EFE4D3;
+  --text: #2B2118; --muted: #7D6B5A; --line: #E3D4BF;
+  --shadow: 0 1px 0 rgb(90 60 30 / .06);
+  --radius: 14px;
+  --band: #8C3B1E;
+}
+:root[data-design="raml"][data-theme="dark"] {
+  --accent: #E07A4F !important;
+  --bg: #1A1410; --surface: #241C16; --surface-2: #30261E;
+  --text: #F3E9DC; --muted: #B9A58F; --line: #3D3026;
+  --shadow: 0 1px 0 rgb(0 0 0 / .3);
+  --band: #3A2418;
+}
+[data-design="raml"] .topbar {
+  margin: 0 -16px 12px; padding: calc(14px + env(safe-area-inset-top)) 16px 26px;
+  color: #FFF6EA; border-radius: 0 0 26px 26px;
+  background:
+    linear-gradient(135deg, transparent 75%, var(--bg) 75%) 0 100% / 18px 14px repeat-x,
+    linear-gradient(225deg, transparent 75%, var(--bg) 75%) 0 100% / 18px 14px repeat-x,
+    repeating-linear-gradient(90deg, rgb(255 255 255 / .07) 0 2px, transparent 2px 22px),
+    linear-gradient(160deg, var(--accent), var(--band));
+}
+[data-design="raml"] .brand { font-size: 1.55rem; letter-spacing: 0; }
+[data-design="raml"] .brand-mark { background: #F2C14E; border-radius: 2px; }
+[data-design="raml"] .brand-down { color: #FFE3C8; }
+[data-design="raml"] .icon-btn { color: #FFF6EA; }
+[data-design="raml"] .topbar .icon-btn:active { background: rgb(255 255 255 / .15); }
+[data-design="raml"] .day-btn { border: 1.5px solid var(--line); border-radius: 12px; background: var(--surface); }
+[data-design="raml"] .day-btn.on { background: var(--text); border-color: var(--text); color: var(--bg); box-shadow: none; }
+[data-design="raml"] .day-btn.on .day-name, [data-design="raml"] .day-btn.on .day-num { color: var(--bg); }
+[data-design="raml"] .day-btn.on .day-dot.has { background: #F2C14E; opacity: 1; }
+[data-design="raml"] .day-btn.is-today:not(.on) { border-color: var(--accent); }
+[data-design="raml"] .divider { border-top: 2px dashed var(--line); }
+[data-design="raml"] .viewbar { background: transparent; border: 1.5px solid var(--line); border-radius: 14px; }
+[data-design="raml"] .view-btn { border-radius: 10px; }
+[data-design="raml"] .view-btn.on { background: color-mix(in srgb, var(--accent) 13%, var(--surface)); color: var(--accent); box-shadow: none; }
+[data-design="raml"] .day-title { font-size: 1.7rem; }
+[data-design="raml"] .pill-today { background: #F2C14E; color: #3A2A10; }
+[data-design="raml"] .task-card {
+  background: var(--surface); border: 1px solid var(--line); border-inline-start: 6px solid var(--c);
+  box-shadow: var(--shadow); border-radius: 14px;
+}
+[data-design="raml"] .task-card.now { box-shadow: 0 0 0 2px var(--c); }
+[data-design="raml"] .cat-tag { border-radius: 6px; }
+[data-design="raml"] .tl-dot { border-radius: 3px; transform: translateX(-50%) rotate(45deg); width: 13px; height: 13px; }
+[data-design="raml"] .tl-rail::before { background: repeating-linear-gradient(var(--line) 0 6px, transparent 6px 10px); }
+[data-design="raml"] .meter-fill { background: var(--accent); }
+[data-design="raml"] .meter-track { background: var(--line); }
+[data-design="raml"] .prayer-line { background: transparent; border: 1.5px dashed color-mix(in srgb, var(--accent) 45%, transparent); }
+[data-design="raml"] .fab { border-radius: 18px; background: var(--text); color: var(--bg); box-shadow: 0 6px 0 var(--accent); }
+[data-design="raml"] .tabbar { background: var(--surface); border-top: 1.5px solid var(--line); backdrop-filter: none; }
+[data-design="raml"] .tab-btn { position: relative; border-radius: 0; }
+[data-design="raml"] .tab-btn.on::before { content: ''; position: absolute; top: -7px; left: 30%; right: 30%; height: 4px; border-radius: 0 0 4px 4px; background: var(--accent); }
+[data-design="raml"] .tab-btn.on .ic { background: none; padding: 0; }
+[data-design="raml"] .seg { background: transparent; border: 1.5px solid var(--line); border-radius: 14px; }
+[data-design="raml"] .seg button { border-radius: 10px; }
+[data-design="raml"] .seg button.on { background: var(--text); color: var(--bg); box-shadow: none; }
+[data-design="raml"] .panel { border: 1px solid var(--line); box-shadow: var(--shadow); }
+[data-design="raml"] .panel-head h3 { display: flex; align-items: center; gap: .45rem; }
+[data-design="raml"] .panel-head h3::before { content: ''; width: 9px; height: 9px; background: var(--accent); transform: rotate(45deg); border-radius: 1px; }
+[data-design="raml"] .dose-row { background: var(--surface); border: 1px solid var(--line); border-inline-start: 6px solid var(--c); border-radius: 14px; }
+[data-design="raml"] .dose-check { border-radius: 10px; }
+[data-design="raml"] .med-card, [data-design="raml"] .appt-card { border-radius: 12px; background: var(--surface-2); }
+[data-design="raml"] .med-ic { border-radius: 10px; }
+[data-design="raml"] .stat-tile { border: 1px solid var(--line); }
+[data-design="raml"] .stat-num { color: var(--accent); }
+[data-design="raml"] .demo-bar { border-radius: 10px; border: 1px dashed #CA8A04; }
+
+/* =====================================================================
+   التصميم 3: زجاج — عصري، خلفية متدرجة وبطاقات شفافة، أزرق وبنفسجي
+   ===================================================================== */
+:root[data-design="zujaj"] {
+  --accent: #2F6BFF !important;
+  --accent-2: #8B5CF6;
+  --font: 'IBM Plex Sans Arabic' !important;
+  --head-font: 'Noto Kufi Arabic';
+  --bg: #EEF2FA; --surface: rgb(255 255 255 / .72); --surface-2: rgb(255 255 255 / .5);
+  --text: #0F172A; --muted: #5B6478; --line: rgb(15 23 42 / .09);
+  --shadow: 0 8px 30px rgb(30 50 120 / .08);
+  --glass-border: rgb(255 255 255 / .85);
+  --radius: 20px;
+}
+:root[data-design="zujaj"][data-theme="dark"] {
+  --accent: #6B9BFF !important; --accent-2: #B794FF;
+  --bg: #0B1020; --surface: rgb(255 255 255 / .07); --surface-2: rgb(255 255 255 / .05);
+  --text: #E8ECF5; --muted: #98A2B8; --line: rgb(255 255 255 / .09);
+  --shadow: 0 8px 30px rgb(0 0 0 / .35);
+  --glass-border: rgb(255 255 255 / .1);
+}
+[data-design="zujaj"] body {
+  background:
+    radial-gradient(60% 40% at 100% 0%, #CFE0FF 0%, transparent 70%),
+    radial-gradient(55% 35% at 0% 25%, #EADCFF 0%, transparent 70%),
+    radial-gradient(70% 40% at 50% 100%, #CDF5EC 0%, transparent 70%),
+    var(--bg);
+  background-attachment: fixed;
+}
+[data-design="zujaj"][data-theme="dark"] body {
+  background:
+    radial-gradient(60% 40% at 100% 0%, rgb(47 107 255 / .32) 0%, transparent 70%),
+    radial-gradient(55% 35% at 0% 30%, rgb(139 92 246 / .28) 0%, transparent 70%),
+    radial-gradient(70% 40% at 50% 100%, rgb(20 184 166 / .18) 0%, transparent 70%),
+    var(--bg);
+  background-attachment: fixed;
+}
+[data-design="zujaj"] .brand, [data-design="zujaj"] .day-title, [data-design="zujaj"] .panel-head h3,
+[data-design="zujaj"] .sheet-title, [data-design="zujaj"] .period-title { font-family: var(--head-font), var(--font); }
+[data-design="zujaj"] .brand { font-size: 1.35rem; }
+[data-design="zujaj"] .brand-mark { border-radius: 4px; background: linear-gradient(135deg, var(--accent), var(--accent-2)); }
+[data-design="zujaj"] .day-title { font-size: 1.45rem; }
+[data-design="zujaj"] .icon-btn { border-radius: 14px; }
+[data-design="zujaj"] .task-card, [data-design="zujaj"] .viewbar, [data-design="zujaj"] .panel, [data-design="zujaj"] .stat-tile,
+[data-design="zujaj"] .day-btn, [data-design="zujaj"] .seg, [data-design="zujaj"] .clist-main, [data-design="zujaj"] .wcol,
+[data-design="zujaj"] .today-hero, [data-design="zujaj"] .measure-tile {
+  background: var(--surface); border: 1px solid var(--glass-border);
+  backdrop-filter: blur(18px) saturate(1.4); -webkit-backdrop-filter: blur(18px) saturate(1.4);
+}
+[data-design="zujaj"] .day-btn { border-radius: 16px; }
+[data-design="zujaj"] .day-btn.on { background: linear-gradient(160deg, var(--accent), var(--accent-2)); border-color: transparent; box-shadow: 0 8px 20px color-mix(in srgb, var(--accent) 40%, transparent); }
+[data-design="zujaj"] .divider { display: none; }
+[data-design="zujaj"] .viewbar { border-radius: 18px; box-shadow: var(--shadow); }
+[data-design="zujaj"] .view-btn.on { background: var(--text); color: var(--bg); box-shadow: none; }
+[data-design="zujaj"] .task-card {
+  border-inline-start: 1px solid var(--glass-border); position: relative; overflow: hidden;
+  padding-inline-start: calc(var(--pad) + .5rem);
+}
+[data-design="zujaj"] .task-card::before {
+  content: ''; position: absolute; inset-inline-start: 0; top: 0; bottom: 0; width: 5px;
+  background: linear-gradient(var(--c), color-mix(in srgb, var(--c) 30%, transparent));
+}
+[data-design="zujaj"] .task-card::after {
+  content: ''; position: absolute; inset-inline-end: -30px; top: -30px; width: 90px; height: 90px; border-radius: 50%;
+  background: radial-gradient(color-mix(in srgb, var(--c) 30%, transparent), transparent 70%); pointer-events: none;
+}
+[data-design="zujaj"] .tl-dot { border-color: var(--bg); box-shadow: 0 0 0 2px var(--c), 0 0 12px var(--c); }
+[data-design="zujaj"] .pill-today { background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: #fff; }
+[data-design="zujaj"] .meter-fill { background: linear-gradient(90deg, #14B8A6, var(--accent), var(--accent-2)); }
+[data-design="zujaj"] .meter-track { background: var(--line); }
+[data-design="zujaj"] .prayer-line { background: var(--surface); border: 1px solid var(--glass-border); backdrop-filter: blur(12px); }
+[data-design="zujaj"] .fab { border-radius: 20px; background: linear-gradient(145deg, var(--accent), var(--accent-2)); }
+[data-design="zujaj"] .tabbar {
+  left: 20px; right: 20px; bottom: calc(12px + env(safe-area-inset-bottom)); height: var(--tabbar-h);
+  padding: 6px; border-radius: 24px; border: 1px solid var(--glass-border); background: var(--surface);
+  box-shadow: var(--shadow);
+}
+[data-design="zujaj"] .tab-btn.on { color: var(--text); }
+[data-design="zujaj"] .tab-btn.on .ic { background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: #fff; }
+[data-design="zujaj"] .seg button.on { background: var(--text); color: var(--bg); }
+[data-design="zujaj"] .dose-row { background: var(--surface); border: 1px solid var(--glass-border); border-inline-start: 5px solid var(--c); backdrop-filter: blur(14px); }
+[data-design="zujaj"] .med-card, [data-design="zujaj"] .appt-card { background: var(--surface-2); border: 1px solid var(--glass-border); }
+[data-design="zujaj"] .stat-num { background: linear-gradient(90deg, var(--accent), var(--accent-2)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+[data-design="zujaj"] .demo-bar { border-radius: 14px; }
+[data-design="zujaj"] .sheet { background: var(--bg); }

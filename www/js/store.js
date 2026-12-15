@@ -90,9 +90,13 @@ function load() {
 let state = load();
 let timer = null;
 
+// معاينة التصاميم (?design=...) تشتغل بالذاكرة فقط وما تلمس بياناتك المحفوظة
+const PREVIEW = new URLSearchParams(location.search).has('design');
+
 function writeNow() {
   clearTimeout(timer);
   timer = null;
+  if (PREVIEW) return;
   try {
     localStorage.setItem(KEY, JSON.stringify(state));
   } catch (e) {
