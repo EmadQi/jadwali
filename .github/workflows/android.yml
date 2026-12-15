@@ -111,7 +111,7 @@ jobs:
           profile: pixel_6
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
-          script: node tests/android.mjs apk/jadwali-debug.apk
+          script: node tests/android.mjs apk/jadwali-debug.apk apk/jadwali.apk
       - if: always()
         uses: actions/upload-artifact@v7
         with:

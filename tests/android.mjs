@@ -1,7 +1,7 @@
 // اختبار التطبيق الحقيقي على محاكي أندرويد (يشتغل في GitHub Actions).
-// يتكلم مع WebView مباشرة عن طريق DevTools، بدون أي مكتبة. الاستخدام: node tests/android.mjs app-debug.apk
+// يتكلم مع WebView مباشرة عن طريق DevTools، بدون أي مكتبة. الاستخدام: node tests/android.mjs app-debug.apk [app-release.apk]
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 
 const APK = process.argv[2];
@@ -237,6 +237,21 @@ await step('تحديد الموقع لأوقات الصلاة', async () => {
 await step('بدون أخطاء JavaScript', async () => assert.deepEqual(errors, []));
 
 ws.close();
+
+// النسخة الموقّعة (اللي تنزل للمستخدم) ما تسمح بـ DevTools، فنتأكد إنها تتثبت وتفتح وتتحدّث فوق نفسها
+const SIGNED = process.argv[3];
+if (SIGNED && existsSync(SIGNED)) await step('النسخة الموقّعة تتثبت وتفتح وتتحدّث', async () => {
+  adb('uninstall', PKG);
+  adb('install', SIGNED);
+  launch();
+  await sleep(6000);
+  assert.ok(adb('shell', 'pidof', PKG));
+  await shot('signed');
+  adb('install', '-r', SIGNED);
+  launch();
+  await sleep(4000);
+  assert.ok(adb('shell', 'pidof', PKG));
+});
 writeFileSync(`${OUT}/logcat.txt`, adbRaw('logcat', '-d', '-t', '3000'));
 console.log(failed ? `\nفشل ${failed}` : '\nكل الاختبارات نجحت');
 process.exit(failed ? 1 : 0);
