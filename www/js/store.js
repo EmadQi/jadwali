@@ -74,6 +74,7 @@ export function normalize(d) {
 // القيم لازم تكون من الخيارات المتاحة (حجم الجدول، التصميم، خط التصميم)
 function cleanSettings(s) {
   if (!TABLE_SIZES.some((x) => x.v === s.tableSize)) s.tableSize = DEFAULT_SETTINGS.tableSize;
+  if (!TABLE_SIZES.some((x) => x.v === s.healthSize)) s.healthSize = DEFAULT_SETTINGS.healthSize;
   if (!DESIGNS.some((x) => x.id === s.design)) s.design = DEFAULT_SETTINGS.design;
   if (s.designFont !== 'auto' && !FONTS.some((f) => f.id === s.designFont)) s.designFont = 'auto';
   return s;

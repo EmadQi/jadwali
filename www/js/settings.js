@@ -67,6 +67,7 @@ export function applySettings(s) {
   else root.style.removeProperty('--font');
   root.style.setProperty('--scale', s.scale);
   root.dataset.tab = s.tab === 'health' ? 'health' : 'schedule';
+  root.style.setProperty('--hzoom', (TABLE_SIZES.find((x) => x.v === s.healthSize) || TABLE_SIZES[2]).zoom);
   root.style.setProperty('--tzoom', (TABLE_SIZES.find((x) => x.v === s.tableSize) || TABLE_SIZES[1]).zoom);
   const meta = document.querySelector('meta[name="theme-color"]');
   if (meta) meta.content = design.bar[dark ? 1 : 0];
@@ -107,6 +108,28 @@ async function removeCategory(cat) {
   if (ok) { store.deleteCategory(cat.id); toast('تم حذف التصنيف'); }
 }
 
+// حجم الجدول وحجم صحتي، كل واحد لحاله
+const sizeField = (tab, s) => {
+  const key = tab === 'health' ? 'healthSize' : 'tableSize';
+  return field(tab === 'health' ? 'حجم صحتي' : 'حجم الجدول',
+    segmented(TABLE_SIZES.map((x) => ({ value: x.v, label: x.label })), s[key], (v) => store.setSetting(key, v)),
+    tab === 'health' ? 'الأدوية والقياسات والمواعيد في تبويب «صحتي».' : 'الأيام والمهام في تبويب «الجدول»، بكل طرق العرض.');
+};
+
+// زر الحجم فوق الصفحة نفسها، عشان تشوف التغيير قدامك
+export function sizeButton(tab) {
+  return h('button', {
+    type: 'button', class: 'icon-btn head-size', 'aria-label': tab === 'health' ? 'حجم صحتي' : 'حجم الجدول',
+    onclick: () => {
+      let unsub = null;
+      const sheet = openSheet({ title: 'تغيير الحجم', size: 'small', body: h('div'), onClose: () => unsub() });
+      const draw = () => sheet.setBody(h('div', { class: 'form' }, sizeField(tab, store.getState().settings)));
+      unsub = store.subscribe(draw);
+      draw();
+    },
+  }, icon('textsize'));
+}
+
 export function openSettings() {
   let unsub = null;
   const sheet = openSheet({ title: 'الإعدادات', size: 'tall', body: h('div'), onClose: () => { unsub(); removeEventListener('jadwali:reminders', render); } });
@@ -144,8 +167,8 @@ export function openSettings() {
       original ? field('اللون الأساسي', swatches(ACCENTS, s.accent, set('accent'))) : null,
 
       h('h3', { class: 'section-title' }, 'الخط والمقاسات'),
-      field('حجم الجدول', segmented(TABLE_SIZES.map((x) => ({ value: x.v, label: x.label })), s.tableSize, set('tableSize')),
-        'يصغّر أو يكبّر الأيام والمهام في تبويب «الجدول». «كبير» هو الحجم السابق.'),
+      sizeField('schedule', s),
+      sizeField('health', s),
       field('نوع الخط', h('div', { class: 'font-options', role: 'radiogroup' }, fontChoices.map((f) => h('button', {
         type: 'button', role: 'radio', class: 'font-option', 'aria-checked': String(s[fontKey] === f.id),
         style: `font-family:${f.family}`, onclick: () => set(fontKey)(f.id),

@@ -283,6 +283,24 @@ await step('رمل وزجاج بالنهاري والليلي + كل العرو�
   assert.ok(fonts.some((f) => /Plex/.test(f)), `الخطوط: ${fonts}`);
 });
 
+await step('تغيير الحجم من زر الجدول وزر صحتي، ويبقى بعد إعادة الفتح', async () => {
+  const zoom = () => js(`+getComputedStyle(document.querySelector('#view')).zoom`);
+  for (const [tab, key] of [['schedule', 'tableSize'], ['health', 'healthSize']]) {
+    await setting('tab', tab);
+    await click('.head-size');
+    await click('.sheet [role=radio], .sheet .seg button, .sheet button', 'صغير');
+    await until('الحفظ', async () => (await data()).settings[key] === 'sm');
+    assert.equal(await zoom(), 0.8);
+    await shot(`size-${tab}`);
+    back();
+    await until('القفل', () => js(`!document.querySelector('.sheet')`));
+  }
+  await sleep(1000);
+  kill(); launch(); await attach();
+  assert.equal(await zoom(), 0.8);
+  await setting('healthSize', 'lg'); await setting('tableSize', 'md'); await setting('tab', 'schedule');
+});
+
 await step('التصميم يبقى بعد إعادة الفتح', async () => {
   await setting('design', 'zujaj'); await setting('theme', 'dark'); await sleep(1000);
   kill(); launch(); await attach();

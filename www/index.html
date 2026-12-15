@@ -26,6 +26,7 @@
       // حجم الجدول قبل الرسم بعد (نفس القيم اللي في TABLE_SIZES)
       document.documentElement.dataset.tab = s.tab === 'health' ? 'health' : 'schedule';
       document.documentElement.style.setProperty('--tzoom', ({ sm: 0.8, md: 0.9, lg: 1 })[s.tableSize] || 0.9);
+      document.documentElement.style.setProperty('--hzoom', ({ sm: 0.8, md: 0.9, lg: 1 })[s.healthSize] || 1);
     } catch (e) {}
   </script>
 </head>

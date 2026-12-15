@@ -56,6 +56,7 @@ export const DEFAULT_SETTINGS = {
   scale: 1,
   density: 'comfy',     // comfy | compact
   tableSize: 'md',      // sm | md | lg (انظر TABLE_SIZES)
+  healthSize: 'lg',     // نفس الخيارات لصفحة «صحتي» (كبير = حجمها الأصلي)
   view: 'timeline',     // timeline | cards | grid | list | today
   tab: 'schedule',      // schedule | health
   healthTab: 'meds',    // meds | measures | appts

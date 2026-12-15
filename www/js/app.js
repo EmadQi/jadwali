@@ -3,7 +3,7 @@ import * as store from './store.js';
 import { h, icon, toast, closeTopSheet } from './ui.js';
 import { isNative, setupBack } from './native.js';
 import { exportBackup } from './export/backup.js';
-import { applySettings, isDark, openSettings } from './settings.js';
+import { applySettings, isDark, openSettings, sizeButton } from './settings.js';
 import { openTaskForm, openTaskActions } from './form.js';
 import { renderTimeline } from './views/timeline.js';
 import { renderCards } from './views/cards.js';
@@ -115,7 +115,7 @@ function renderSchedule(viewId) {
   head.prepend(h('button', {
     type: 'button', class: 'icon-btn head-share', 'aria-label': 'تصدير ومشاركة',
     onclick: () => openExport({ day, view: view.id }),
-  }, icon('share')));
+  }, icon('share')), sizeButton('schedule'));
 
   const ctx = {
     day, items, isToday, now: nowMin(), prayers: prayersFor(day), today: today(),
