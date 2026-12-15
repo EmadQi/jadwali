@@ -73,20 +73,29 @@ async function sync() {
 }
 
 // الجرعات اللي انضغط عليها «أخذتها» من التنبيه. ما نمسحها من أندرويد إلا بعد ما نتأكد إنها انحفظت هنا.
+// localStorage في WebView يكتب على القرص بعد ثواني، فلو انقتل التطبيق بعد الحفظ مباشرة يضيع آخر تعديل.
+// عشان كذا: ما نمسح الجرعة إلا لو لقيناها في البيانات اللي انقرت من القرص وقت فتح التطبيق (durable).
+// اللي نضيفها الحين تبقى معلّقة لين الفتحة الجاية. ولو شالها المستخدم بنفسه نمسحها على طول.
 // وقت البيانات التجريبية تنتظر لين ترجع بيانات المستخدم
+let durable = null;
+const imported = new Set();
 async function drain() {
   if (isDemo()) return;
   const { items } = await Reminders.getPending();
   if (!items.length) return;
+  const done = [];
   for (const r of items) {
     const id = r.key.slice(4);
+    const did = doseId(id, r.date, r.time);
+    if (durable?.has(did)) { done.push(r.id); continue; }
+    if (imported.has(did)) { if (!store.findLog(id, r.date, r.time)) done.push(r.id); continue; }
     if (!store.findLog(id, r.date, r.time)) store.logDose({ id, name: r.name, dose: r.dose }, r.date, r.time, 'taken', '', r.takenAt);
+    imported.add(did);
   }
   if (!store.flush()) return;
   await sync();
-  await Reminders.ackPending({ ids: items.map((r) => r.id) });
+  if (done.length) await Reminders.ackPending({ ids: done });
 }
-
 const refresh = () => drain().catch((e) => console.error('تعذّرت قراءة الجرعات من التنبيهات', e)).then(sync);
 
 // نشرح قبل ما يطلع طلب أندرويد، مرة وحدة فقط
@@ -112,12 +121,13 @@ async function enable() {
 // onOpen: لما يضغط المستخدم على التنبيه نفسه
 export function setupReminders(onOpen) {
   if (!isNative) return;
+  durable = new Set(realData().medLog.map((l) => doseId(l.medId, l.date, l.time)));
   Reminders.addListener('open', (r) => { if (!isDemo()) onOpen(r); });
   Reminders.addListener('pending', refresh);
   store.subscribe(() => { clearTimeout(timer); timer = setTimeout(sync, 400); });
   document.addEventListener('visibilitychange', () => {
-    if (!document.hidden) refresh();
-    else if (timer) sync();
+    // وقت الخروج كمان: عشان لو شال المستخدم جرعة جت من التنبيه، ما ترجع الفتحة الجاية
+    refresh();
   });
   refresh();
 }

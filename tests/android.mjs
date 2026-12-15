@@ -173,9 +173,16 @@ await step('تنبيه الجرعة يوصل في وقته والتطبيق مق
   launch(); await attach();
   const log = await until('السجل', async () => (await data()).medLog.find((l) => l.medId === 't1' && l.date === t.date && l.time === t.time));
   assert.equal(log.status, 'taken');
-  await until('مسح المعلّق', async () => (await js(`Capacitor.Plugins.Reminders.getPending()`)).items.length === 0);
+  // نقتله على طول بعد التسجيل: localStorage ممكن ما كتب على القرص، فالجرعة لازم تبقى معلّقة في أندرويد
+  assert.equal((await js(`Capacitor.Plugins.Reminders.getPending()`)).items.length, 1, 'انمسحت قبل ما نتأكد إنها على القرص');
   kill(); launch(); await attach();
-  assert.equal((await data()).medLog.filter((l) => l.medId === 't1').length, 1, 'ضاعت الجرعة أو تكررت');
+  // لو ضاع الحفظ ترجع من المعلّق، ومرة وحدة بس
+  await until('رجعت', async () => (await data()).medLog.some((l) => l.medId === 't1'));
+  assert.equal((await data()).medLog.filter((l) => l.medId === 't1').length, 1, 'تكررت الجرعة');
+  await sleep(8000);
+  kill(); launch(); await attach();
+  await until('مسح المعلّق بعد ما انقرت من القرص', async () => (await js(`Capacitor.Plugins.Reminders.getPending()`)).items.length === 0);
+  assert.equal((await data()).medLog.filter((l) => l.medId === 't1').length, 1, 'ضاعت الجرعة أو تكررت بعد فتحة ثانية');
 });
 
 await step('يوصل وقت خمول الجوال (Doze)، والضغط عليه يفتح الجرعة، والتسجيل داخل التطبيق يشيله', async () => {
