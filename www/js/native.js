@@ -1,0 +1,51 @@
+// جسر تطبيق أندرويد (Capacitor). في المتصفح isNative = false وكل شي يمشي مثل ما هو.
+// الإضافات تنادى من window.Capacitor.Plugins مباشرة، عشان ما نحتاج خطوة بناء.
+const cap = window.Capacitor;
+export const isNative = !!cap?.isNativePlatform?.();
+const plugins = isNative ? cap.Plugins : {};
+
+const toBase64 = (blob) => new Promise((ok, fail) => {
+  const fr = new FileReader();
+  fr.onload = () => ok(fr.result.slice(fr.result.indexOf(',') + 1));
+  fr.onerror = () => fail(fr.error);
+  fr.readAsDataURL(blob);
+});
+
+// يحفظ في مجلد «التنزيلات». يرمي خطأ لو ما انحفظ (أو الجهاز أقدم من أندرويد 10)
+export async function nativeSave(blob, name) {
+  await plugins.JadwaliFiles.saveToDownloads({ name, mime: blob.type, data: await toBase64(blob) });
+}
+
+// يرجع 'shared' أو 'cancelled'، ويرمي خطأ لو ما قدر يفتح المشاركة
+export async function nativeShare(blob, name, title) {
+  const { uri } = await plugins.Filesystem.writeFile({ path: name, directory: 'CACHE', data: await toBase64(blob) });
+  try {
+    await plugins.Share.share({ title, dialogTitle: title, files: [uri] });
+    return 'shared';
+  } catch (e) {
+    if (/cancel/i.test(e?.message || '')) return 'cancelled';
+    throw e;
+  }
+}
+
+// زر (أو سحبة) الرجوع: onBack يرجع true لو تصرّف، وإلا يطلع من التطبيق وهو شغّال بالخلفية
+export function setupBack(onBack) {
+  if (isNative) plugins.App.addListener('backButton', () => { if (!onBack()) plugins.App.minimizeApp(); });
+}
+
+// لون أيقونات شريط الحالة (الساعة والبطارية) وشريط التنقل حسب التصميم والوضع.
+// STYLE: DARK = خلفية غامقة وأيقونات فاتحة
+const isDarkColor = (hex) => {
+  const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+  return r * 0.299 + g * 0.587 + b * 0.114 < 150;
+};
+let lastBars = '';
+export function setBars(topColor, dark) {
+  if (!isNative) return;
+  const top = isDarkColor(topColor) ? 'DARK' : 'LIGHT';
+  const bottom = dark ? 'DARK' : 'LIGHT';
+  if (lastBars === top + bottom) return;
+  lastBars = top + bottom;
+  plugins.SystemBars?.setStyle({ bar: 'StatusBar', style: top });
+  plugins.SystemBars?.setStyle({ bar: 'NavigationBar', style: bottom });
+}

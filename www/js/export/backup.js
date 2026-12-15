@@ -3,16 +3,20 @@ import * as store from '../store.js';
 import { choose, toast } from '../ui.js';
 import { todayIso } from '../time.js';
 import { shareFile } from './share.js';
+import { isNative } from '../native.js';
 
 export async function exportBackup() {
   const data = { app: 'jadwali', exportedAt: new Date().toISOString(), ...store.getState() };
   const blob = new Blob([JSON.stringify(data, null, 1)], { type: 'application/json' });
-  const r = await shareFile(blob, `jadwali-backup-${todayIso()}.json`, 'نسخة احتياطية من جدولي');
+  let r;
+  try { r = await shareFile(blob, `jadwali-backup-${todayIso()}.json`, 'نسخة احتياطية من جدولي'); }
+  catch (e) { console.error(e); toast('ما قدرت أحفظ النسخة الاحتياطية', { error: true }); return; }
   if (r !== 'cancelled') toast(r === 'shared' ? 'تمت مشاركة النسخة' : 'تم حفظ النسخة في التنزيلات');
 }
 
+// في أندرويد نعرض كل الملفات: بعض التطبيقات (واتساب مثلاً) تغيّر نوع ملف JSON فيطلع باهت. المحتوى يتفحّص بعدها
 const pickJson = () => new Promise((ok) => {
-  const input = Object.assign(document.createElement('input'), { type: 'file', accept: 'application/json,.json' });
+  const input = Object.assign(document.createElement('input'), { type: 'file', accept: isNative ? '*/*' : 'application/json,.json' });
   input.addEventListener('change', () => ok(input.files[0] || null));
   input.click();
 });

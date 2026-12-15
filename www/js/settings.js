@@ -4,6 +4,7 @@ import { h, icon, openSheet, choose, toast, segmented, swatches, field } from '.
 import { ACCENTS, FONTS, SCALES, TABLE_SIZES, TASK_COLORS, CITIES, DESIGNS } from './constants.js';
 import { prayerTimes, locationOf, detectLocation } from './prayer.js';
 import { fmt } from './time.js';
+import { setBars } from './native.js';
 import { exportBackup, importBackup } from './export/backup.js';
 import { isDemo, loadDemo, clearDemo } from './demo.js';
 
@@ -67,6 +68,7 @@ export function applySettings(s) {
   root.style.setProperty('--tzoom', (TABLE_SIZES.find((x) => x.v === s.tableSize) || TABLE_SIZES[1]).zoom);
   const meta = document.querySelector('meta[name="theme-color"]');
   if (meta) meta.content = design.bar[dark ? 1 : 0];
+  setBars(design.bar[dark ? 1 : 0], dark);
 }
 
 export const isDark = () => document.documentElement.dataset.theme === 'dark';

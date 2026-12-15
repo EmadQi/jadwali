@@ -5,6 +5,7 @@ import { h, icon, openSheet, toast, field } from '../ui.js';
 import { pickImage, analyzeImage, capabilities } from './engine.js';
 import { parseBarcode, parseText, matchKnown, mergeResults } from './parse.js';
 import { FORMS } from '../health/meds.js';
+import { isNative } from '../native.js';
 import { fromIso, fmtDateLong, daysUntil, relDays } from '../time.js';
 
 // أسماء معروفة نصحح عليها القراءة: أدويتك + قائمة الأدوية (data/drugs.json) لو موجودة
@@ -106,7 +107,8 @@ export function openScan({ onApply }) {
 
     sheet.setBody(h('div', { class: 'form' },
       !caps.barcode && !caps.text ? h('p', { class: 'info-note' }, icon('bell'),
-        'قراءة الصور تشتغل في تطبيق أندرويد. المتصفح هذا ما يدعمها، لكن تقدر تجرّب الشاشة.') : null,
+        isNative ? 'قراءة الصور ما وصلت لهذي النسخة، بتنضاف في تحديث جاي. تقدر تجرّب الشاشة.'
+          : 'قراءة الصور تشتغل في تطبيق أندرويد. المتصفح هذا ما يدعمها، لكن تقدر تجرّب الشاشة.') : null,
 
       !shots ? h('ul', { class: 'scan-tips' },
         h('li', null, 'صوّر الوجه اللي فيه ', h('b', null, 'اسم الدواء'), ' بخط كبير.'),
