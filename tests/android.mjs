@@ -234,6 +234,31 @@ await step('المواعيد والقياسات تنجدول، والجرعة ا
   assert.ok(s0.meds.length === 3);
 });
 
+await step('المهام: «نبّهني» من نموذج المهمة يوصل والتطبيق مقتول، والإلغاء يوقفه', async () => {
+  const start = await deviceTime(7);
+  const fire = await deviceTime(2);
+  await js(`import('/js/form.js').then((f) => f.openTaskForm({ day: new Date().getDay() }))`);
+  await until('النموذج', () => js(`!!document.querySelector('.sheet-wrap.open .input-lg')`));
+  assert.ok(await js(`[...document.querySelectorAll('.switch-row')].find((r) => r.textContent.includes('نبّهني'))?.querySelector('input').checked`), 'التنبيه مو مفعّل افتراضياً');
+  await js(`(() => { const t = document.querySelector('.sheet-wrap.open .input-lg'); t.value = 'اجتماع الفريق'; t.dispatchEvent(new Event('input'));
+    const s = document.querySelector('.sheet-wrap.open .time-row input[type=time]'); s.value = '${start.time}'; s.dispatchEvent(new Event('change')); })()`);
+  await click('.sheet-wrap.open .remind-chips .chip', 'قبل 5 دقايق');
+  await shot('task-remind');
+  await click('.sheet-wrap.open .btn-primary', 'إضافة المهمة');
+  const task = await until('انحفظت', async () => (await data()).tasks.find((t) => t.title === 'اجتماع الفريق'));
+  assert.equal(task.remind, 5);
+  await until('الجدولة', async () => (await status()).next?.key === `task:${task.id}`);
+  await killInBackground();
+  const id = `task:${task.id}|${fire.date}|${fire.time}`;
+  await until('تنبيه المهمة', () => shown(id), 150_000);
+  launch(); await attach();
+  // نقفل التنبيه للمهمة: ما يبقى لها شي مجدول
+  await js(`import('/js/store.js').then((s) => s.saveTask({ ...s.getState().tasks.find((t) => t.id === '${task.id}'), remind: null }))`);
+  await until('انلغى', async () => (await status()).next?.key !== `task:${task.id}`);
+  assert.equal((await data()).tasks.find((t) => t.id === task.id).remind, null);
+  await js(`import('/js/store.js').then((s) => s.deleteTask('${task.id}'))`);
+});
+
 await step('قسم التنبيهات في الإعدادات والتنبيه التجريبي', async () => {
   await click('#btn-settings');
   await click('.settings .btn', 'جرّب تنبيه');

@@ -2,6 +2,7 @@
 import * as store from './store.js';
 import { h, icon, openSheet, choose, toast, swatches, field } from './ui.js';
 import { TASK_COLORS } from './constants.js';
+import { isNative } from './native.js';
 import { DAY_NAMES, DAY_SHORT, WEEK, WORK_DAYS, fmtRange, crossesMidnight } from './time.js';
 
 /* ---------- اختيار الأيام ---------- */
@@ -22,6 +23,8 @@ export function dayPicker(selected, onChange, { disabled = [] } = {}) {
 
 /* ---------- نموذج إضافة / تعديل ---------- */
 
+const REMIND_OPTIONS = [[0, 'وقتها'], [5, 'قبل 5 دقايق'], [10, 'قبل 10 دقايق'], [15, 'قبل ربع ساعة'], [30, 'قبل نص ساعة'], [60, 'قبل ساعة']];
+
 export function openTaskForm({ task = null, day }) {
   const { categories } = store.getState();
   const firstCat = categories[0] || null;
@@ -29,7 +32,11 @@ export function openTaskForm({ task = null, day }) {
     title: '', days: [day], start: '', end: '', note: '',
     categoryId: firstCat?.id ?? null, color: firstCat?.color ?? TASK_COLORS[0],
     scheduleId: store.visibleIds().includes(store.getState().activeSchedule) ? store.getState().activeSchedule : store.visibleIds()[0],
+    remind: 10,
   };
+  // remind: كم دقيقة قبل البداية ينبّه (0 = وقتها). بدون قيمة = بدون تنبيه (المهام القديمة كذا)
+  if (!Number.isInteger(d.remind)) d.remind = null;
+  let lastRemind = d.remind ?? 10;
   d.start ||= ''; d.end ||= ''; d.note ||= '';
   let noTime = !!task && !task.start;
   let colorTouched = !!task && store.categoryById(task.categoryId)?.color !== task.color;
@@ -103,6 +110,14 @@ export function openTaskForm({ task = null, day }) {
               d.end ? h('button', { type: 'button', class: 'icon-btn icon-btn-sm', 'aria-label': 'مسح وقت النهاية', onclick: () => { d.end = ''; render(); } }, icon('x')) : null))),
         !noTime && crossesMidnight(d) ? h('div', { class: 'field-hint' }, 'تنتهي في اليوم التالي.') : null,
       )),
+      isNative && !noTime ? field('التنبيه', h('div', null,
+        h('label', { class: 'switch-row' },
+          h('span', null, 'نبّهني', h('small', null, 'تنبيه على الجوال حتى لو التطبيق مقفل')),
+          h('input', { type: 'checkbox', class: 'switch', checked: d.remind !== null, onchange: (e) => { d.remind = e.target.checked ? lastRemind : null; render(); } })),
+        d.remind === null ? null : h('div', { class: 'cat-chips remind-chips' }, REMIND_OPTIONS.map(([min, label]) => h('button', {
+          type: 'button', class: 'chip', 'aria-pressed': String(d.remind === min), onclick: () => { d.remind = lastRemind = min; render(); },
+        }, label))),
+      )) : null,
       store.getState().schedules.length > 1 ? field('الجدول', h('div', { class: 'cat-chips' }, store.getState().schedules.map((x) => h('button', {
         type: 'button', class: 'chip', 'aria-pressed': String(d.scheduleId === x.id), onclick: () => { d.scheduleId = x.id; render(); },
       }, x.name)))) : null,
@@ -125,6 +140,7 @@ export function openTaskForm({ task = null, day }) {
       id: task?.id, title: d.title.trim(), days: d.days,
       start: noTime ? null : d.start, end: noTime ? null : (d.end || null),
       categoryId: d.categoryId, color: d.color, note: d.note.trim(), scheduleId: d.scheduleId,
+      remind: noTime ? null : d.remind,
     });
     sheet.close();
     const hidden = !store.visibleIds().includes(d.scheduleId);

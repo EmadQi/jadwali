@@ -21,7 +21,7 @@ import { openSchedules, scheduleLabeler, schedulesTitle } from './schedules.js';
 import { openExport } from './export/sheet.js';
 import { fmtHijri } from './prayer.js';
 import { itemsForDay, isDoneOn, toggleItem, progress, prayersFor } from './schedule.js';
-import { DAY_NAMES, DAY_SHORT, WEEK, today, nowMin, dateOf, fmtDate, endMin, iso, fromIso } from './time.js';
+import { DAY_NAMES, DAY_SHORT, WEEK, today, nowMin, dateOf, fmtDate, endMin, iso, fromIso, toMin } from './time.js';
 
 // wide: العرض يغطي الأسبوع كامل (ما نحتاج أزرار الأيام)
 const VIEWS = [
@@ -223,7 +223,7 @@ setupBack(() => {
   return true;
 });
 
-// ضغط على تنبيه: نفتح الجرعة أو الموعد أو القياس
+// ضغط على تنبيه: نفتح الجرعة أو الموعد أو القياس أو المهمة
 setupReminders((r) => {
   const [kind, id] = r.key.split(':');
   if (kind === 'med') {
@@ -233,6 +233,17 @@ setupReminders((r) => {
     const a = store.getState().appointments.find((x) => x.id === id);
     if (a) openAppointmentActions(a);
   } else if (kind === 'measure') openMeasureForm(id);
+  else if (kind === 'task') {
+    // نفتح يوم المهمة (اليوم اللي بدأت فيه، لو التنبيه كان قبل نص الليل)
+    const task = store.getState().tasks.find((x) => x.id === id);
+    if (!task) return;
+    const d = fromIso(r.date).getDay();
+    ui.day = toMin(task.start || '00:00') - (task.remind || 0) < 0 ? (d + 1) % 7 : d;
+    if (store.getState().settings.tab === 'health') store.setSetting('tab', 'schedule');
+    window.scrollTo({ top: 0 }); render();
+    const item = itemsForDay(ui.day).find((x) => x.kind === 'task' && x.ref.id === id);
+    if (item) openItem(item);
+  }
 });
 addEventListener('jadwali:reminders', render);
 

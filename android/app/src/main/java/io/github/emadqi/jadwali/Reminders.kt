@@ -28,7 +28,7 @@ import java.time.ZoneId
  * وهنا نحسب التنبيه الجاي ونحط له منبّه واحد دقيق. لما يطلق نعرض المستحق ونحط اللي بعده،
  * فتستمر التنبيهات للأبد حتى لو ما انفتح التطبيق شهور.
  *
- * القاعدة: { key, kind: dose|appt|measure, title, body, name, dose, و at:'YYYY-MM-DDTHH:MM'
+ * القاعدة: { key, kind: dose|appt|measure|task, title, body, name, dose, و at:'YYYY-MM-DDTHH:MM'
  *            أو times:['HH:MM'], days:[0=الأحد..6], start, end }
  * العنصر (تنبيه واحد): القاعدة + { id:'key|date|time', date, time, due: وقته بالملي ثانية }
  */
@@ -195,7 +195,7 @@ object Reminders {
 
     /* ---------- العرض ---------- */
 
-    private val CHANNELS = mapOf("dose" to "جرعات الأدوية", "appt" to "المواعيد", "measure" to "القياسات")
+    private val CHANNELS = mapOf("dose" to "جرعات الأدوية", "appt" to "المواعيد", "measure" to "القياسات", "task" to "المهام")
 
     fun createChannels(c: Context) {
         c.getSystemService(NotificationManager::class.java).createNotificationChannels(CHANNELS.map { (id, name) ->

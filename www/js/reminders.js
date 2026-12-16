@@ -6,7 +6,7 @@ import { isNative, Reminders } from './native.js';
 import { isDemo, realData } from './demo.js';
 import { MEASURES, reminderTimes } from './health/measures.js';
 import { medSubtitle } from './health/meds.js';
-import { WEEK, fmt, todayIso, addDays, toMin, fromIso, fmtDateLong, daysUntil, relDays } from './time.js';
+import { WEEK, fmt, fmtRange, todayIso, addDays, toMin, fromIso, fmtDateLong, daysUntil, relDays } from './time.js';
 
 const ASKED = 'jadwali:notif-asked';
 const doseId = (medId, date, time) => `med:${medId}|${date}|${time}`;
@@ -36,6 +36,21 @@ export function buildRules(s) {
       const min = toMin(a.time) - 60;
       rules.push({ key: `appt:${a.id}:hour`, kind: 'appt', title: `بعد ساعة: ${a.title}`, body, at: min < 0 ? `${addDays(a.date, -1)}T${clock(min + 1440)}` : `${a.date}T${clock(min)}` });
     }
+  }
+  // المهام اللي فيها «نبّهني»، في الجداول الظاهرة بس (لو رمضان يحل محل الباقي، ننبّه على مهامه هو)
+  const on = s.schedules.filter((x) => x.visible !== false);
+  const shown = (on.some((x) => x.replace) ? on.filter((x) => x.replace) : on).map((x) => x.id);
+  if (!shown.length) shown.push(s.activeSchedule);
+  for (const t of s.tasks) {
+    if (!Number.isInteger(t.remind) || !t.start || !t.days?.length || !shown.includes(t.scheduleId)) continue;
+    const min = toMin(t.start) - t.remind;
+    // لو التنبيه قبل نص الليل، يصير في اليوم اللي قبله
+    const days = min < 0 ? t.days.map((d) => (d + 6) % 7) : t.days;
+    const when = { 0: 'الحين', 15: 'بعد ربع ساعة', 30: 'بعد نص ساعة', 60: 'بعد ساعة' }[t.remind] || `بعد ${t.remind} دقايق`;
+    rules.push({
+      key: `task:${t.id}`, kind: 'task', title: `${when}: ${t.title}`, body: [fmtRange(t), t.note].filter(Boolean).join(' · '),
+      times: [clock((min + 1440) % 1440)], days,
+    });
   }
   for (const [type, cfg] of Object.entries(s.measureReminders)) {
     const times = [...new Set(reminderTimes(cfg))].map(clock);
@@ -105,7 +120,7 @@ async function ask() {
   asking = true;
   const ok = await choose({
     title: 'تبغى جدولي ينبّهك؟',
-    message: 'ينبّهك وقت الجرعات والمواعيد والقياسات حتى والتطبيق مقفل. بعدها يطلع لك طلب من الجوال، اضغط «سماح».',
+    message: 'ينبّهك وقت الجرعات والمواعيد والقياسات والمهام حتى والتطبيق مقفل. بعدها يطلع لك طلب من الجوال، اضغط «سماح».',
     options: [{ label: 'نعم، نبّهني', value: true, kind: 'primary' }, { label: 'مو الحين', value: false }],
   });
   localStorage.setItem(ASKED, '1');
@@ -161,7 +176,7 @@ export function remindersSection() {
   return [
     h('h3', { class: 'section-title' }, 'التنبيهات'),
     h('p', { class: 'field-hint' }, failed ? 'ما قدرت أجدول التنبيهات. اقفل التطبيق وافتحه مرة ثانية.'
-      : !on ? 'مقفلة. شغّلها عشان ينبهك وقت الجرعات والمواعيد والقياسات.'
+      : !on ? 'مقفلة. شغّلها عشان ينبهك وقت الجرعات والمواعيد والقياسات والمهام.'
         : status.next ? nextText(status.next) : 'شغّالة، وما فيه تذكيرات جاية.'),
     isDemo() ? h('p', { class: 'field-hint' }, 'البيانات التجريبية ما لها تنبيهات. تنبيهات بياناتك الأصلية مستمرة.') : null,
     h('button', { type: 'button', class: 'btn btn-ghost btn-block', onclick: on ? test : enable }, icon('bell'), on ? 'جرّب تنبيه' : 'تشغيل التنبيهات'),
