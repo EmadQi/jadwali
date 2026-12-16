@@ -7,7 +7,7 @@
     android:background="@drawable/widget_bg"
     android:layoutDirection="rtl"
     android:orientation="vertical"
-    android:padding="12dp">
+    android:padding="10dp">
 
     <LinearLayout
         android:id="@+id/w_header"
@@ -21,7 +21,7 @@
             android:layout_height="wrap_content"
             android:text="@string/app_name"
             android:textColor="@color/widget_accent"
-            android:textSize="15sp"
+            android:textSize="14sp"
             android:textStyle="bold" />
 
         <TextView
@@ -34,19 +34,19 @@
             android:maxLines="1"
             android:textAlignment="viewStart"
             android:textColor="@color/widget_muted"
-            android:textSize="13sp" />
+            android:textSize="12sp" />
     </LinearLayout>
 
     <LinearLayout
         android:id="@+id/w_dose"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
+        android:layout_marginTop="6dp"
         android:background="@drawable/widget_dose_bg"
         android:gravity="center_vertical"
         android:orientation="horizontal"
         android:paddingHorizontal="10dp"
-        android:paddingVertical="6dp"
+        android:paddingVertical="3dp"
         android:visibility="gone">
 
         <TextView
@@ -54,7 +54,7 @@
             android:layout_height="wrap_content"
             android:text="💊 الجرعة الجاية:"
             android:textColor="@color/widget_accent"
-            android:textSize="13sp"
+            android:textSize="12sp"
             android:textStyle="bold" />
 
         <TextView
@@ -67,7 +67,7 @@
             android:maxLines="1"
             android:textAlignment="viewStart"
             android:textColor="@color/widget_text"
-            android:textSize="13sp" />
+            android:textSize="12sp" />
     </LinearLayout>
 
     <TextView
@@ -77,14 +77,14 @@
         android:layout_marginTop="10dp"
         android:gravity="center"
         android:textColor="@color/widget_muted"
-        android:textSize="13sp"
+        android:textSize="12sp"
         android:visibility="gone" />
 
     <ListView
         android:id="@+id/w_list"
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_marginTop="6dp"
+        android:layout_marginTop="4dp"
         android:layout_weight="1"
         android:divider="@null"
         android:dividerHeight="0dp"

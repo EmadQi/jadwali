@@ -1,43 +1,39 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- سطر واحد لكل مهمة: الشريط الملوّن، والعنوان، والوقت جنبه -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/wr_root"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
+    android:gravity="center_vertical"
     android:layoutDirection="rtl"
     android:orientation="horizontal"
-    android:paddingVertical="4dp">
+    android:paddingVertical="2dp">
 
     <TextView
         android:id="@+id/wr_bar"
-        android:layout_width="4dp"
-        android:layout_height="match_parent"
+        android:layout_width="3dp"
+        android:layout_height="16dp"
         android:background="@color/widget_accent" />
 
-    <LinearLayout
+    <TextView
+        android:id="@+id/wr_title"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:layout_marginStart="8dp"
+        android:layout_marginStart="6dp"
         android:layout_weight="1"
-        android:orientation="vertical">
+        android:ellipsize="end"
+        android:maxLines="1"
+        android:textAlignment="viewStart"
+        android:textColor="@color/widget_text"
+        android:textSize="13sp"
+        android:textStyle="bold" />
 
-        <TextView
-            android:id="@+id/wr_title"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:ellipsize="end"
-            android:maxLines="1"
-            android:textAlignment="viewStart"
-            android:textColor="@color/widget_text"
-            android:textSize="14sp"
-            android:textStyle="bold" />
-
-        <TextView
-            android:id="@+id/wr_time"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:maxLines="1"
-            android:textAlignment="viewStart"
-            android:textColor="@color/widget_muted"
-            android:textSize="12sp" />
-    </LinearLayout>
+    <TextView
+        android:id="@+id/wr_time"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="6dp"
+        android:maxLines="1"
+        android:textColor="@color/widget_muted"
+        android:textSize="11sp" />
 </LinearLayout>
