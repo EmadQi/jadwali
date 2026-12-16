@@ -9,7 +9,8 @@ const PKG = 'io.github.emadqi.jadwali';
 const OUT = 'test-output';
 mkdirSync(OUT, { recursive: true });
 
-const adbRaw = (...a) => execFileSync('adb', a, { maxBuffer: 64e6 });
+// كل أمر adb له حد (uiautomator dump ممكن يعلّق في أندرويد 17)
+const adbRaw = (...a) => execFileSync('adb', a, { maxBuffer: 64e6, timeout: a[0] === 'install' ? 180_000 : 45_000 });
 const adb = (...a) => adbRaw(...a).toString().trim();
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 async function until(what, fn, ms = 40_000) {
@@ -321,7 +322,10 @@ await step('الودجت: يتضاف من الإعدادات، ويعرض مها
   while (await js(`!!document.querySelector('.sheet-wrap.open')`)) { back(); await sleep(500); }
 
   adb('shell', 'input', 'keyevent', 'HOME');
-  await until('الودجت على الشاشة الرئيسية', () => { const x = screenText(); return x.includes('مهمة الودجت') && x.includes('دواء t1') && x; });
+  let seen = '';
+  try {
+    await until('الودجت على الشاشة الرئيسية', () => { const x = seen = screenText(); return x.includes('مهمة الودجت') && x.includes('دواء t1') && x; });
+  } catch (e) { await shot('widget-home-fail'); throw new Error(`${e.message} | الشاشة: ${seen.slice(0, 600)}`); }
   await shot('widget-home');
 
   // تعديل من التطبيق يوصل للودجت، ويبقى بعد قتل التطبيق
