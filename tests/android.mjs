@@ -715,6 +715,47 @@ await step('بعد إعادة تشغيل الجوال: التنبيه يوصل �
   launch(); await attach();
 });
 
+await step('الساعة الذكية: قراءات Health Connect تنحفظ في القياسات «من الساعة»، وتبقى بعد إعادة الفتح، وما تتكرر', async () => {
+  const H = 'Capacitor.Plugins.Health';
+  const before = await js(`${H}.status()`);
+  console.log(`   Health Connect: ${JSON.stringify(before)}`);
+  assert.equal(before.available, 'ok');
+  assert.deepEqual(before.granted, []);
+  // الإذن (بدل نافذة Health Connect) + قراءات تجريبية كأنها من الساعة (نسخة الاختبار بس)
+  for (const p of ['READ_HEART_RATE', 'READ_RESTING_HEART_RATE', 'READ_OXYGEN_SATURATION', 'READ_BLOOD_PRESSURE', 'READ_BLOOD_GLUCOSE', 'READ_WEIGHT', 'READ_BODY_TEMPERATURE',
+    'WRITE_HEART_RATE', 'WRITE_OXYGEN_SATURATION', 'WRITE_BLOOD_PRESSURE', 'WRITE_BLOOD_GLUCOSE', 'WRITE_WEIGHT']) adb('shell', 'pm', 'grant', PKG, `android.permission.health.${p}`);
+  assert.equal((await js(`${H}.status()`)).granted.length, 7);
+  await js(`${H}.testInsert()`);
+  await setting('tab', 'health'); await setting('healthTab', 'measures');
+  const n = await js(`import('/js/health/connect.js').then(async (c) => { const s = await import('/js/store.js'); s.setSetting('watch', { on: true, at: null }); return c.syncWatch(); })`);
+  assert.ok(n >= 5, `انسحب ${n}`);
+  const check = async () => {
+    const w = (await data()).measures.filter((m) => m.source === 'watch');
+    const by = (t) => w.filter((m) => m.type === t);
+    assert.deepEqual(by('bp').map((m) => m.value), [{ sys: 121, dia: 79 }]);
+    assert.deepEqual(by('spo2').map((m) => m.value.v), [97]);
+    assert.deepEqual(by('weight').map((m) => m.value.v), [72.4]);
+    assert.deepEqual(by('glucose').map((m) => m.value.v), [104]);
+    assert.deepEqual(by('hr').map((m) => m.value.v), [72]);
+    return w.length;
+  };
+  const count = await check();
+  await until('البطاقة', () => js(`document.querySelector('.watch-card')?.textContent.includes('مربوطة')`));
+  await until('من الساعة في الصفحة', () => js(`document.body.textContent.includes('121/79') || document.body.textContent.includes('121')`));
+  await shot('watch-linked');
+  // بعد قتل التطبيق: القراءات في التخزين، والمزامنة تلقائية وما تكرر
+  kill(); launch(); await attach();
+  await until('مزامنة الفتح', async () => (await data()).settings.watch?.at);
+  await sleep(1500);
+  assert.equal(await check(), count, 'تكررت القراءات');
+  await js(`import('/js/health/connect.js').then((c) => c.syncWatch())`);
+  assert.equal(await check(), count, 'تكررت بعد مزامنة ثانية');
+  // إيقاف الربط: ما تنسحب قراءات جديدة
+  await js(`import('/js/store.js').then((s) => { s.setSetting('watch', { on: false, at: null }); return s.flush(); })`);
+  assert.equal(await js(`import('/js/health/connect.js').then((c) => c.syncWatch())`), 0);
+  await setting('tab', 'schedule');
+});
+
 await step('بدون أخطاء JavaScript', async () => assert.deepEqual(errors, []));
 
 ws.close();

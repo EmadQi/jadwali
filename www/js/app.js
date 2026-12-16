@@ -15,6 +15,7 @@ import { openDoseSheet, quickLog, medActions } from './health/meds.js';
 import { openMeasureForm } from './health/measures.js';
 import { setupReminders } from './reminders.js';
 import { setupWidget } from './widget.js';
+import { setupWatch } from './health/connect.js';
 import { transition } from './motion.js';
 import { openAppointmentActions } from './health/appointments.js';
 import { openSearch } from './search.js';
@@ -320,6 +321,7 @@ setupReminders((r) => {
 });
 addEventListener('jadwali:reminders', render);
 setupWidget();
+setupWatch();
 
 // تنبيه فشل الحفظ: شريط أحمر ثابت فوق يبقى لين يرجع الحفظ يشتغل
 function showSaveError(e) {

@@ -25,7 +25,23 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+            <!-- Health Connect (أندرويد 13 وأقل): «ليش التطبيق يبغى بياناتك الصحية» يفتح التطبيق -->
+            <intent-filter>
+                <action android:name="androidx.health.ACTION_SHOW_PERMISSIONS_RATIONALE" />
+            </intent-filter>
         </activity>
+
+        <!-- Health Connect (أندرويد 14 وأكثر): نفس الشي، لازم عشان تطلع نافذة الإذن -->
+        <activity-alias
+            android:name="ViewPermissionUsageActivity"
+            android:exported="true"
+            android:permission="android.permission.START_VIEW_PERMISSION_USAGE"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW_PERMISSION_USAGE" />
+                <category android:name="android.intent.category.HEALTH_PERMISSIONS" />
+            </intent-filter>
+        </activity-alias>
 
         <!-- التنبيهات: المنبّه وأزراره، وترجع بعد تشغيل الجوال أو تغيير الوقت أو تحديث التطبيق -->
         <receiver
@@ -73,6 +89,18 @@
     <!-- التنبيهات في وقتها بالدقيقة. USE_EXACT_ALARM لتطبيقات التقويم والمنبّه (أندرويد 13+) وما يحتاج سؤال المستخدم -->
     <!-- اهتزاز خفيف لما تسجّل «أخذتها» داخل التطبيق -->
     <uses-permission android:name="android.permission.VIBRATE" />
+
+    <!-- قراءات الساعة من Health Connect: قراءة بس -->
+    <uses-permission android:name="android.permission.health.READ_HEART_RATE" />
+    <uses-permission android:name="android.permission.health.READ_RESTING_HEART_RATE" />
+    <uses-permission android:name="android.permission.health.READ_OXYGEN_SATURATION" />
+    <uses-permission android:name="android.permission.health.READ_BLOOD_PRESSURE" />
+    <uses-permission android:name="android.permission.health.READ_BLOOD_GLUCOSE" />
+    <uses-permission android:name="android.permission.health.READ_WEIGHT" />
+    <uses-permission android:name="android.permission.health.READ_BODY_TEMPERATURE" />
+    <queries>
+        <package android:name="com.google.android.apps.healthdata" />
+    </queries>
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-permission android:name="android.permission.USE_EXACT_ALARM" />

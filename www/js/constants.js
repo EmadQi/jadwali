@@ -62,6 +62,8 @@ export const DEFAULT_SETTINGS = {
   view: 'timeline',     // timeline | cards | grid | list | today
   tab: 'schedule',      // schedule | health
   healthTab: 'meds',    // meds | measures | appts
+  // الساعة الذكية (Health Connect): on = السحب شغّال، at = آخر مزامنة
+  watch: { on: false, at: null },
   // أوقات الصلاة: city = مدينة من القائمة، gps = موقع الجهاز
   prayer: { on: true, mode: 'city', city: 'riyadh', lat: null, lng: null, tz: null, label: '' },
 };

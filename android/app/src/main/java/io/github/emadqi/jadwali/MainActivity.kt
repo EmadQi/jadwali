@@ -10,6 +10,7 @@ class MainActivity : BridgeActivity() {
         registerPlugin(RemindersPlugin::class.java)
         registerPlugin(WidgetPlugin::class.java)
         registerPlugin(ScanPlugin::class.java)
+        registerPlugin(HealthPlugin::class.java)
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         // حجم الخط من إعدادات التطبيق نفسه، عشان المقاسات تطلع مثل نسخة الويب

@@ -802,3 +802,5 @@ select.input { appearance: none; background: var(--surface) url("data:image/svg+
 @media (prefers-reduced-motion: reduce) {
   #view { view-transition-name: none; }
 }
+.watch-card { display: grid; gap: 10px; }
+.watch-card p { margin: 0; }

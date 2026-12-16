@@ -2,6 +2,7 @@
 import * as store from '../store.js';
 import { h, icon, openSheet, choose, toast, field } from '../ui.js';
 import { REMIND_HINT } from '../native.js';
+import { watchCard } from './connect.js';
 import { fmt, hhmm, iso, fromIso, todayIso, fmtDate, fmtDateLong, toMin } from '../time.js';
 
 export const MEASURES = {
@@ -256,6 +257,7 @@ export function renderMeasures() {
           h('small', { class: 'muted' }, last ? (iso(new Date(last.at)) === today ? `اليوم ${fmt(hhmm(new Date(last.at)))}` : fmtDate(new Date(last.at))) : 'ما فيه قراءة')),
         h('button', { type: 'button', class: 'measure-add', 'aria-label': `تسجيل ${cfg.name}`, onclick: () => openMeasureForm(t) }, icon('plus')));
     })),
-    h('p', { class: 'info-note' }, icon('pulse'), 'قراءات الساعة الذكية (سامسونج وغيرها) تنسحب تلقائياً في نسخة أندرويد.'),
+    // إعادة الرسم بعد ما تتغيّر حالة الربط (تحديث فاضي للبيانات يرسم الصفحة)
+    watchCard(() => store.update(() => {})),
   );
 }
