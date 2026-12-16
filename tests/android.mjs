@@ -571,18 +571,19 @@ await step('السحب بين الأيام: باتجاه RTL، وما يتعار
 
 await step('اهتزاز خفيف لما تسجّل «أخذتها» داخل التطبيق، بعد الحفظ بس', async () => {
   const t = await deviceTime(-2);
-  await saveMed('t2', [t.time], { remind: false });
+  // t2 انحذف في اختبار سابق، فنستخدم t1
+  await saveMed('t1', [t.time], { remind: false });
   await setting('tab', 'health'); await setting('healthTab', 'meds');
   const n0 = await js(`import('/js/native.js').then((n) => n.hapticLog.length)`);
-  await click('.dose-check[aria-label="أخذت دواء t2"]');
-  await until('انسجلت', async () => (await data()).medLog.some((l) => l.medId === 't2' && l.date === t.date && l.time === t.time && l.status === 'taken'));
+  await click('.dose-check[aria-label="أخذت دواء t1"]');
+  await until('انسجلت', async () => (await data()).medLog.some((l) => l.medId === 't1' && l.date === t.date && l.time === t.time && l.status === 'taken'));
   assert.equal(await js(`import('/js/native.js').then((n) => n.hapticLog.length)`), n0 + 1, 'ما اهتز');
   assert.equal(typeof (await js(`Capacitor.Plugins.Jadwali.haptic()`)).vibrated, 'boolean');
   // لو الحفظ فشل: ما يهتز
-  await js(`import('/js/store.js').then((s) => { const m = s.getState().meds.find((x) => x.id === 't2'); s.logDose(m, '${t.date}', '${t.time}', null); return s.flush(); })`);
+  await js(`import('/js/store.js').then((s) => { const m = s.getState().meds.find((x) => x.id === 't1'); s.logDose(m, '${t.date}', '${t.time}', null); return s.flush(); })`);
   await sleep(500);
   await js(`(() => { window.__set = Storage.prototype.setItem; Storage.prototype.setItem = () => { throw new Error('x'); }; })()`);
-  await click('.dose-check[aria-label="أخذت دواء t2"]');
+  await click('.dose-check[aria-label="أخذت دواء t1"]');
   await sleep(500);
   await js(`(() => { Storage.prototype.setItem = window.__set; })()`);
   assert.equal(await js(`import('/js/native.js').then((n) => n.hapticLog.length)`), n0 + 1, 'اهتز والحفظ فاشل');

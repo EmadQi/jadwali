@@ -177,6 +177,8 @@ function goTo(r) {
 
 function renderMain() {
   const { settings } = store.getState();
+  // السحب بين الأيام: نقول للمتصفح إن السحب الأفقي لنا (وإلا يلغي اللمس ويعتبره تمرير). الشبكة لا، فيها تمرير أفقي
+  $view.classList.toggle('swipe-days', settings.tab !== 'health' && settings.view !== 'grid' && settings.view !== 'today');
   if (settings.tab === 'health') {
     $view.replaceChildren(renderHealth(settings.healthTab, (v) => store.setSetting('healthTab', v)));
   } else {

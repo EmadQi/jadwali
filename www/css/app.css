@@ -779,6 +779,8 @@ select.input { appearance: none; background: var(--surface) url("data:image/svg+
    الصفحة كلها ثابتة، والمحتوى (#view) بس يتحرك. 200ms.
    RTL: اليوم اللي بعده على اليسار في شريط الأيام، فيدخل من اليسار ويطلع القديم لليمين */
 #view { view-transition-name: jadwali-view; }
+/* السحب بين الأيام (app.js): التمرير العمودي والتكبير يبقون للمتصفح */
+#view.swipe-days { touch-action: pan-y pinch-zoom; }
 ::view-transition-old(root), ::view-transition-new(root) { animation: none; }
 ::view-transition-group(jadwali-view) { animation-duration: 200ms; }
 ::view-transition-old(jadwali-view), ::view-transition-new(jadwali-view) {
