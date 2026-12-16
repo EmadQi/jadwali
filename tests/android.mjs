@@ -313,8 +313,10 @@ await step('الودجت: يتضاف من الإعدادات، ويعرض مها
   await click('#btn-settings');
   await js(`[...document.querySelectorAll('.settings .section-title')].find((x) => x.textContent === 'الودجت').scrollIntoView()`);
   await click('.settings .btn', 'أضف الودجت');
+  await sleep(2000);
   await shot('widget-pin-dialog');
-  await tapUi('إضافة الودجت', /text="(Add|ADD|Add automatically|إضافة)"/);
+  console.log('   نافذة الإضافة:', screenText().slice(0, 400));
+  await tapUi('إضافة الودجت', /text="(Add|ADD|Add automatically|Add to home screen|إضافة)"[^>]*clickable="true"|clickable="true"[^>]*text="(Add|ADD|Add automatically|Add to home screen|إضافة)"/);
   await until('انضاف', async () => (await js(`Capacitor.Plugins.Widget.getStatus()`)).count > 0);
   while (await js(`!!document.querySelector('.sheet-wrap.open')`)) { back(); await sleep(500); }
 
