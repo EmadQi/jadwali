@@ -259,6 +259,24 @@ await step('المهام: «نبّهني» من نموذج المهمة يوصل
   await js(`import('/js/store.js').then((s) => s.deleteTask('${task.id}'))`);
 });
 
+await step('كورس قديم انضاف بعد ما خلص: جرعاته كاملة، وتبقى بعد إعادة الفتح', async () => {
+  const end = await js(`import('/js/time.js').then((t) => t.addDays(t.todayIso(), -30))`);
+  const start = await js(`import('/js/time.js').then((t) => t.addDays(t.todayIso(), -100))`);
+  // دواء قديم بدون addedOn (مثل اللي انحفظ قبل التحديث)
+  await js(`import('/js/store.js').then((s) => { s.update((x) => { x.meds.push({ id: 'old1', name: 'نساسيتو', dose: 'حبه', form: 'tablet', times: ['08:00'], days: [0,1,2,3,4,5,6], food: 'after', startDate: '${start}', endDate: '${end}', color: '#DB2777', note: '', remind: false }); }); return s.flush(); })`);
+  await sleep(6000);
+  kill(); launch(); await attach();
+  const st = await js(`Promise.all([import('/js/store.js'), import('/js/health/meds.js')]).then(([s, m]) => m.doseStats(s.getState().meds.find((x) => x.id === 'old1')))`);
+  assert.ok(st.expected === 71 && st.taken === 71, JSON.stringify(st));
+  // جديد بدأ قبل 5 أيام: الأيام اللي قبل الإضافة مأخوذة
+  await js(`import('/js/store.js').then((s) => { s.saveMed({ name: 'جديد قديم', dose: '', form: 'tablet', times: ['00:00'], days: [0,1,2,3,4,5,6], food: 'any', startDate: '${await js(`import('/js/time.js').then((t) => t.addDays(t.todayIso(), -5))`)}', endDate: '', color: '#000000', note: '', remind: false }); return s.flush(); })`);
+  await sleep(6000);
+  kill(); launch(); await attach();
+  const n = await js(`Promise.all([import('/js/store.js'), import('/js/health/meds.js')]).then(([s, m]) => { const x = s.getState().meds.find((y) => y.name === 'جديد قديم'); return { addedOn: x.addedOn, ...m.doseStats(x) }; })`);
+  assert.ok(n.addedOn && n.taken === n.expected - 1, JSON.stringify(n)); // جرعة اليوم بس ناقصة
+  await js(`import('/js/store.js').then((s) => { s.update((x) => { x.meds = x.meds.filter((m) => m.id !== 'old1' && m.name !== 'جديد قديم'); }); return s.flush(); })`);
+});
+
 await step('قسم التنبيهات في الإعدادات والتنبيه التجريبي', async () => {
   await click('#btn-settings');
   await click('.settings .btn', 'جرّب تنبيه');
