@@ -7,7 +7,7 @@ on:
   push:
     branches-ignore: [main]
     paths: ['.github/workflows/security.yml']
-# سطر للتشغيل من جديد: 2
+# سطر للتشغيل من جديد: 3
 
 permissions:
   contents: read
@@ -44,8 +44,8 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
-        with: { node-version: 22 }
-      - uses: actions/setup-java@v5
+        with: { node-version: 24 }
+      - uses: actions/setup-java@v6
         with: { distribution: temurin, java-version: 21 }
       - name: npm و Capacitor
         run: npm ci --ignore-scripts && npx cap sync android
