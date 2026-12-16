@@ -245,8 +245,11 @@ const swipeAllowed = (e) => {
   const x = e.touches[0].clientX;
   return e.touches.length === 1 && x > EDGE && x < innerWidth - EDGE && !scrollsX(e.target);
 };
+// آخر نتيجة للسحب (تساعد في الاختبار): start, y, slow, short, edge-day, go, off
+const swipeState = (v) => { $view.dataset.swipe = v; };
 $view.addEventListener('touchstart', (e) => {
   swipe = swipeAllowed(e) ? { x: e.touches[0].clientX, y: e.touches[0].clientY, t: Date.now(), axis: null } : null;
+  swipeState(swipe ? 'start' : 'off');
 }, { passive: true });
 $view.addEventListener('touchmove', (e) => {
   if (!swipe || swipe.axis) return;
@@ -255,13 +258,16 @@ $view.addEventListener('touchmove', (e) => {
 }, { passive: true });
 $view.addEventListener('touchend', (e) => {
   const s = swipe; swipe = null;
-  if (!s || s.axis !== 'x' || Date.now() - s.t > 700) return;
+  if (!s) return;
+  if (s.axis !== 'x') return swipeState('y');
+  if (Date.now() - s.t > 700) return swipeState('slow');
   const dx = e.changedTouches[0].clientX - s.x, dy = e.changedTouches[0].clientY - s.y;
-  if (Math.abs(dx) < MIN_DX || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+  if (Math.abs(dx) < MIN_DX || Math.abs(dx) < Math.abs(dy) * 1.5) return swipeState('short');
   const d = ui.day + (dx > 0 ? 1 : -1);
+  swipeState(d >= 0 && d <= 6 ? 'go' : 'edge-day');
   if (d >= 0 && d <= 6) goDay(d);
 }, { passive: true });
-$view.addEventListener('touchcancel', () => { swipe = null; }, { passive: true });
+$view.addEventListener('touchcancel', () => { if (swipe) swipeState('cancel'); swipe = null; }, { passive: true });
 
 // زر الرجوع في أندرويد: يقفل اللوحة المفتوحة، ثم يرجع للجدول، ثم يطلع من التطبيق
 setupBack(() => {

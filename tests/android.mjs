@@ -489,7 +489,11 @@ const dayOn = () => js(`[...document.querySelectorAll('#days .day-btn')].findInd
 const motion = () => js(`import('/js/motion.js').then((m) => ({ ...m.motionStats, can: m.canAnimate() }))`);
 const reduceMotion = (on) => send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: on ? 'reduce' : 'no-preference' }] });
 
+// قبل خطوات السلاسة: نقفل أي نافذة باقية من الخطوات اللي قبل
+const closeSheets = async () => { while (await js(`!!document.querySelector('.sheet-wrap.open')`)) { back(); await sleep(500); } };
+
 await step('انتقالات ناعمة: تغيير اليوم وطريقة العرض والقسم، وفورية مع «تقليل الحركة»', async () => {
+  await closeSheets();
   await setting('tab', 'schedule'); await setting('view', 'timeline');
   await reduceMotion(false);
   const m0 = await motion();
@@ -535,6 +539,7 @@ const fakeSwipe = (x0, y0, x1, y1, target = '#view') => js(`(async () => {
 })()`);
 
 await step('السحب بين الأيام: باتجاه RTL، وما يتعارض مع التمرير والشبكة والنوافذ وحافة الشاشة', async () => {
+  await closeSheets();
   await setting('tab', 'schedule'); await setting('view', 'timeline');
   await js(`document.querySelectorAll('#days .day-btn')[2].click()`);
   await until('الثلاثاء', async () => (await dayOn()) === 2);
@@ -542,7 +547,9 @@ await step('السحب بين الأيام: باتجاه RTL، وما يتعار
   const g = await js(`(() => { const r = document.getElementById('view').getBoundingClientRect(); return { w: innerWidth, y: Math.round(Math.min(r.top + 200, innerHeight - 150)), dpr: devicePixelRatio }; })()`);
   const px = (v) => String(Math.round(v * g.dpr));
   adb('shell', 'input', 'swipe', px(g.w * 0.25), px(g.y), px(g.w * 0.8), px(g.y), '180');
-  await until('السحب لليمين', async () => (await dayOn()) === 3);
+  try { await until('السحب لليمين', async () => (await dayOn()) === 3, 10_000); } catch (e) {
+    throw new Error(`${e.message} | السحب: ${await js(`document.getElementById('view').dataset.swipe`)} | ${JSON.stringify(g)}`);
+  }
   adb('shell', 'input', 'swipe', px(g.w * 0.8), px(g.y), px(g.w * 0.25), px(g.y), '180');
   await until('السحب لليسار', async () => (await dayOn()) === 2);
   // التمرير العمودي يبقى تمرير ويوم ما يتغيّر
@@ -571,19 +578,20 @@ await step('السحب بين الأيام: باتجاه RTL، وما يتعار
 
 await step('اهتزاز خفيف لما تسجّل «أخذتها» داخل التطبيق، بعد الحفظ بس', async () => {
   const t = await deviceTime(-2);
-  // t2 انحذف في اختبار سابق، فنستخدم t1
-  await saveMed('t1', [t.time], { remind: false });
+  // البيانات التجريبية شغّالة هنا (الأدوية t1..t3 مو موجودة)، فنضيف دواء باسم ونلقاه بالاسم
+  await closeSheets();
+  await js(`import('/js/store.js').then((s) => { s.saveMed({ name: 'دواء الاهتزاز', dose: '', form: 'tablet', days: [0,1,2,3,4,5,6], food: 'any', startDate: '', endDate: '', color: '#DB2777', note: '', remind: false, times: ['${t.time}'] }); return s.flush(); })`);
   await setting('tab', 'health'); await setting('healthTab', 'meds');
   const n0 = await js(`import('/js/native.js').then((n) => n.hapticLog.length)`);
-  await click('.dose-check[aria-label="أخذت دواء t1"]');
-  await until('انسجلت', async () => (await data()).medLog.some((l) => l.medId === 't1' && l.date === t.date && l.time === t.time && l.status === 'taken'));
+  await click('.dose-check[aria-label="أخذت دواء الاهتزاز"]');
+  await until('انسجلت', async () => (await data()).medLog.some((l) => l.medName === 'دواء الاهتزاز' && l.date === t.date && l.time === t.time && l.status === 'taken'));
   assert.equal(await js(`import('/js/native.js').then((n) => n.hapticLog.length)`), n0 + 1, 'ما اهتز');
   assert.equal(typeof (await js(`Capacitor.Plugins.Jadwali.haptic()`)).vibrated, 'boolean');
   // لو الحفظ فشل: ما يهتز
-  await js(`import('/js/store.js').then((s) => { const m = s.getState().meds.find((x) => x.id === 't1'); s.logDose(m, '${t.date}', '${t.time}', null); return s.flush(); })`);
+  await js(`import('/js/store.js').then((s) => { const m = s.getState().meds.find((x) => x.name === 'دواء الاهتزاز'); s.logDose(m, '${t.date}', '${t.time}', null); return s.flush(); })`);
   await sleep(500);
   await js(`(() => { window.__set = Storage.prototype.setItem; Storage.prototype.setItem = () => { throw new Error('x'); }; })()`);
-  await click('.dose-check[aria-label="أخذت دواء t1"]');
+  await click('.dose-check[aria-label="أخذت دواء الاهتزاز"]');
   await sleep(500);
   await js(`(() => { Storage.prototype.setItem = window.__set; })()`);
   assert.equal(await js(`import('/js/native.js').then((n) => n.hapticLog.length)`), n0 + 1, 'اهتز والحفظ فاشل');
