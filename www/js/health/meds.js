@@ -512,7 +512,8 @@ export function doseStats(m, logs = store.getState().medLog) {
         if (d === today && toMin(time) > now) continue;
         expected++;
         const l = mine.get(`${d} ${time}`);
-        if (l?.status === 'taken') taken++;
+        // قبل ما ينضاف الدواء ما كان يقدر يسجّل: نحسبها مأخوذة
+        if (l?.status === 'taken' || (!l && m.addedOn && d < m.addedOn)) taken++;
         else { if (l?.status === 'skipped') skipped++; gaps.push({ date: d, time, status: l?.status || null, note: l?.note || '' }); }
       }
     }
@@ -616,7 +617,7 @@ export function openPastCourse(existing = null) {
 
 // تكرار كورس من الأرشيف: نفس البيانات، يبدأ اليوم، وبنفس المدة لو كانت محددة
 function repeatCourse(m) {
-  const { id, stopped, past, log, perDay, missed, ...rest } = structuredClone(m);
+  const { id, stopped, past, log, perDay, missed, addedOn, ...rest } = structuredClone(m);
   const len = !past && m.startDate && m.endDate ? daysBetween(m.startDate, m.endDate) : 0;
   openMedForm(null, { template: {
     ...rest, startDate: todayIso(), endDate: len ? addDays(todayIso(), len - 1) : '',

@@ -17,7 +17,8 @@ const listeners = new Set();
   meds           [{ id, name, dose, form, times:['HH:MM'], days:[..], food, startDate,
                     endDate, color, note, remind, expiryDate, batch, gtin,
                     past?   كورس قديم مسجّل للأرشيف فقط (بدون أوقات ولا تنبيهات)
-                    stopped? أوقفه المستخدم قبل موعده (endDate = يوم الإيقاف) }]
+                    stopped? أوقفه المستخدم قبل موعده (endDate = يوم الإيقاف)
+                    addedOn? يوم ما انضاف: الجرعات قبله بدون تسجيل تنحسب مأخوذة }]
                  الدواء ينتقل للأرشيف إذا انتهى تاريخه أو انوقف
   medLog         [{ id, medId, medName, dose, date:'YYYY-MM-DD', time:'HH:MM',
                     status:'taken'|'skipped', at: ISO, note }]
@@ -62,13 +63,23 @@ export function normalize(d) {
       .map((t) => ({ ...t, scheduleId: t.scheduleId || firstId })),
     categories: Array.isArray(d.categories) ? d.categories : base.categories,
     done: obj(d.done),
-    meds: arr(d.meds),
+    meds: arr(d.meds).map((m) => withAddedOn(m, arr(d.medLog))),
     medLog: arr(d.medLog),
     appointments: arr(d.appointments),
     measures: arr(d.measures),
     measureReminders: obj(d.measureReminders),
     settings: cleanSettings({ ...base.settings, ...obj(d.settings), prayer: { ...base.settings.prayer, ...obj(obj(d.settings).prayer) } }),
   };
+}
+
+// الأدوية القديمة ما لها addedOn: الكورس اللي خلص وما له ولا جرعة مسجّلة انضاف بعد ما خلص،
+// فكل جرعاته مأخوذة (addedOn = اليوم اللي بعد آخر يوم). الباقي يبقى مثل ما هو
+function withAddedOn(m, logs) {
+  if (!m || m.addedOn || m.past || !m.startDate || !m.endDate) return m;
+  const today = iso(new Date());
+  if (m.endDate >= today || logs.some((l) => l.medId === m.id)) return m;
+  const next = new Date(`${m.endDate}T12:00`); next.setDate(next.getDate() + 1);
+  return { ...m, addedOn: iso(next) };
 }
 
 // القيم لازم تكون من الخيارات المتاحة (حجم الجدول، التصميم، خط التصميم)
@@ -287,7 +298,8 @@ export function deleteCategory(id) {
 
 /* ---------- الأدوية ---------- */
 
-export const saveMed = (m) => upsert('meds', m);
+// addedOn: يوم ما انضاف الدواء. الجرعات اللي قبله (كورس بدأ قبل ما يسجّله) تنحسب مأخوذة
+export const saveMed = (m) => upsert('meds', state.meds.some((x) => x.id === m.id) ? m : { ...m, addedOn: iso(new Date()) });
 // حذف الدواء لا يحذف سجله: السجل يحتفظ باسم الدواء وجرعته
 export const deleteMed = (id) => removeFrom('meds', id);
 
