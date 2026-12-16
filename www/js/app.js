@@ -238,44 +238,55 @@ const scrollsX = (el) => {
   }
   return false;
 };
+// السحب بأحداث المؤشر (pointer): في WebView ممكن يضيع touchend بس pointerup يوصل دايماً
+const fingers = new Set();
 const swipeAllowed = (e) => {
   const { settings } = store.getState();
   if (settings.tab === 'health' || settings.view === 'grid' || settings.view === 'today') return false;
   if (document.querySelector('.sheet-wrap.open, .dialog-wrap.open, dialog[open]')) return false;
-  const x = e.touches[0].clientX;
-  return e.touches.length === 1 && x > EDGE && x < innerWidth - EDGE && !scrollsX(e.target);
+  return fingers.size === 1 && e.clientX > EDGE && e.clientX < innerWidth - EDGE && !scrollsX(e.target);
 };
-// آخر نتيجة للسحب (تساعد في الاختبار): start, y, slow, short, edge-day, go, off
+// آخر نتيجة للسحب وأثر الأحداث (تساعد في الاختبار): start, y, slow, short, edge-day, go, off, cancel
 const swipeState = (v) => { $view.dataset.swipe = v; };
-// أثر قصير لأحداث اللمس (يساعد في الاختبار لو انرفض السحب)
 const trail = [];
-const mark = (e) => { trail.push(e.type[5] + (e.target?.isConnected === false ? '!' : '')); if (trail.length > 30) trail.shift(); $view.dataset.swipeTrail = trail.join(''); };
-$view.addEventListener('touchstart', (e) => {
-  trail.length = 0; mark(e);
-  swipe = swipeAllowed(e) ? { x: e.touches[0].clientX, y: e.touches[0].clientY, t: Date.now(), axis: null } : null;
+const mark = (c) => { trail.push(c); if (trail.length > 30) trail.shift(); $view.dataset.swipeTrail = trail.join(''); };
+const isTouch = (e) => e.pointerType === 'touch' || e.pointerType === 'pen';
+$view.addEventListener('pointerdown', (e) => {
+  if (!isTouch(e)) return;
+  if (e.isPrimary) fingers.clear(); // إصبع أول في لمسة جديدة: ننسى أي إصبع ضاع رفعه
+  fingers.add(e.pointerId);
+  if (fingers.size === 1) trail.length = 0;
+  mark('d');
+  swipe = swipeAllowed(e) ? { id: e.pointerId, x: e.clientX, y: e.clientY, t: Date.now(), axis: null } : null;
   swipeState(swipe ? 'start' : 'off');
 }, { passive: true });
-// الحركة والرفع نسمعها على النافذة كلها: لو انرسم الجدول من جديد وسط السحب ما تضيع
-addEventListener('touchmove', (e) => {
-  mark(e);
-  if (!swipe || swipe.axis) return;
-  const dx = e.touches[0].clientX - swipe.x, dy = e.touches[0].clientY - swipe.y;
+addEventListener('pointermove', (e) => {
+  if (!swipe || e.pointerId !== swipe.id) return;
+  mark('m');
+  if (fingers.size > 1) { swipe = null; return swipeState('off'); }
+  if (swipe.axis) return;
+  const dx = e.clientX - swipe.x, dy = e.clientY - swipe.y;
   if (Math.abs(dx) > 10 || Math.abs(dy) > 10) swipe.axis = Math.abs(dx) > Math.abs(dy) * 1.5 ? 'x' : 'y';
 }, { passive: true, capture: true });
-addEventListener('touchend', (e) => {
-  mark(e);
-  const s = swipe; swipe = null;
-  if (!s) return;
+addEventListener('pointerup', (e) => {
+  if (!isTouch(e)) return;
+  fingers.delete(e.pointerId); mark('u');
+  const s = swipe;
+  if (!s || e.pointerId !== s.id) return;
+  swipe = null;
   if (s.axis !== 'x') return swipeState('y');
   if (Date.now() - s.t > 700) return swipeState('slow');
-  const dx = e.changedTouches[0].clientX - s.x, dy = e.changedTouches[0].clientY - s.y;
+  const dx = e.clientX - s.x, dy = e.clientY - s.y;
   if (Math.abs(dx) < MIN_DX || Math.abs(dx) < Math.abs(dy) * 1.5) return swipeState('short');
   const d = ui.day + (dx > 0 ? 1 : -1);
   swipeState(d >= 0 && d <= 6 ? 'go' : 'edge-day');
   if (d >= 0 && d <= 6) goDay(d);
 }, { passive: true, capture: true });
-addEventListener('touchcancel', (e) => { mark(e); if (swipe) swipeState('cancel'); swipe = null; }, { passive: true, capture: true });
-for (const t of ['pointercancel', 'pointerup']) addEventListener(t, (e) => { if (e.pointerType === 'touch') { trail.push(t === 'pointerup' ? 'U' : 'C'); $view.dataset.swipeTrail = trail.join(''); } }, { passive: true, capture: true });
+addEventListener('pointercancel', (e) => {
+  if (!isTouch(e)) return;
+  fingers.delete(e.pointerId); mark('c');
+  if (swipe && e.pointerId === swipe.id) { swipeState(swipe.axis === 'y' ? 'y' : 'cancel'); swipe = null; }
+}, { passive: true, capture: true });
 
 // زر الرجوع في أندرويد: يقفل اللوحة المفتوحة، ثم يرجع للجدول، ثم يطلع من التطبيق
 setupBack(() => {

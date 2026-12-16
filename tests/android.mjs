@@ -526,14 +526,13 @@ await step('انتقالات ناعمة: تغيير اليوم وطريقة ال
   await setting('view', 'timeline');
 });
 
-// سحب بأصابع وهمية (نفس أحداث اللمس)، للحالات اللي ما ينفع فيها سحب حقيقي (حافة الشاشة ترجع)
+// سحب بأصابع وهمية (نفس أحداث المؤشر)، للحالات اللي ما ينفع فيها سحب حقيقي (حافة الشاشة ترجع)
 const fakeSwipe = (x0, y0, x1, y1, target = '#view') => js(`(async () => {
   const el = document.querySelector(${JSON.stringify(target)});
-  const t = (x, y) => new Touch({ identifier: 1, target: el, clientX: x, clientY: y });
-  const fire = (type, x, y) => el.dispatchEvent(new TouchEvent(type, { bubbles: true, touches: type === 'touchend' ? [] : [t(x, y)], changedTouches: [t(x, y)] }));
-  fire('touchstart', ${x0}, ${y0});
-  for (let i = 1; i <= 5; i++) { fire('touchmove', ${x0} + (${x1} - ${x0}) * i / 5, ${y0} + (${y1} - ${y0}) * i / 5); await new Promise((r) => setTimeout(r, 16)); }
-  fire('touchend', ${x1}, ${y1});
+  const fire = (type, x, y) => (type === 'pointerdown' ? el : document.elementFromPoint(x, y) || el).dispatchEvent(new PointerEvent(type, { bubbles: true, pointerId: 7, pointerType: 'touch', isPrimary: true, clientX: x, clientY: y }));
+  fire('pointerdown', ${x0}, ${y0});
+  for (let i = 1; i <= 5; i++) { fire('pointermove', ${x0} + (${x1} - ${x0}) * i / 5, ${y0} + (${y1} - ${y0}) * i / 5); await new Promise((r) => setTimeout(r, 16)); }
+  fire('pointerup', ${x1}, ${y1});
   await new Promise((r) => setTimeout(r, 400));
   return [...document.querySelectorAll('#days .day-btn')].findIndex((b) => b.classList.contains('on'));
 })()`);
