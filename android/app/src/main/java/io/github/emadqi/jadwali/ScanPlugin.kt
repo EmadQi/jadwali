@@ -44,8 +44,9 @@ class ScanPlugin : Plugin() {
                 val bmp = BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
                     ?: return@execute call.reject("ما قدرت أفتح الصورة")
                 val image = InputImage.fromBitmap(bmp, 0)
-                val codes = Tasks.await(barcodes.process(image))
-                val read = Tasks.await(text.process(image))
+                // حد 20 ثانية: لو النموذج ينزل للحين ما نعلّق
+                val codes = Tasks.await(barcodes.process(image), 20, java.util.concurrent.TimeUnit.SECONDS)
+                val read = Tasks.await(text.process(image), 20, java.util.concurrent.TimeUnit.SECONDS)
 
                 val outCodes = JSArray()
                 for (b in codes) {
@@ -59,7 +60,7 @@ class ScanPlugin : Plugin() {
                 call.resolve(JSObject().put("barcodes", outCodes).put("blocks", outBlocks))
             } catch (e: Exception) {
                 // النموذج للحين ينزل من خدمات قوقل (أول مرة بس)
-                val waiting = generateSequence(e as Throwable) { it.cause }.any { it is com.google.mlkit.common.MlKitException && it.errorCode == com.google.mlkit.common.MlKitException.UNAVAILABLE }
+                val waiting = generateSequence(e as Throwable) { it.cause }.any { it is java.util.concurrent.TimeoutException || (it is com.google.mlkit.common.MlKitException && it.errorCode == com.google.mlkit.common.MlKitException.UNAVAILABLE) }
                 if (waiting) call.reject("القارئ يتجهّز (ينزل أول مرة). جرّب بعد دقيقة.", "NOT_READY", e)
                 else call.reject("صار خطأ في قراءة الصورة", e)
             }

@@ -481,7 +481,8 @@ await step('التصدير صورة وPDF والحفظ في التنزيلات',
     assert.equal(r.how, 'saved');
     const path = `/sdcard/Download/${r.name}`;
     assert.equal(+adb('shell', 'stat', '-c', '%s', path), r.size);
-    adb('pull', path, `${OUT}/${r.name}`);
+    // adb pull يفشل أحياناً في المحاكي: نعيد
+    for (let i = 0; ; i++) { try { adb('pull', path, `${OUT}/${r.name}`); break; } catch (e) { if (i >= 3) throw e; await sleep(2000); } }
     adb('shell', 'rm', path);
   }
 });
@@ -635,14 +636,21 @@ const boxImage = `(async () => {
 
 await step('تصوير العلبة: يقرأ الاسم والتركيز والباركود داخل الجوال (ML Kit)، وتتعبّى شاشة المراجعة', async () => {
   await closeSheets();
-  const r = await js(`(async () => {
-    const { code, blob } = await ${boxImage};
-    const e = await import('/js/scan/engine.js');
-    // أول مرة ممكن النموذج للحين ينزل من خدمات قوقل: نعيد لين دقيقتين
-    let raw, t;
-    for (let i = 0; ; i++) { t = Date.now(); try { raw = await e.analyzeImage(blob); break; } catch (err) { if (err.code !== 'NOT_READY' || i > 24) throw err; await new Promise((r) => setTimeout(r, 5000)); } }
-    return { code, caps: e.capabilities(), raw, ms: Date.now() - t };
-  })()`);
+  // أول مرة ممكن النموذج للحين ينزل من خدمات قوقل: نعيد لين 3 دقايق
+  let r;
+  for (let i = 0; ; i++) {
+    r = await js(`(async () => {
+      const { code, blob } = await ${boxImage};
+      const e = await import('/js/scan/engine.js');
+      const t = Date.now();
+      try { return { code, caps: e.capabilities(), raw: await e.analyzeImage(blob), ms: Date.now() - t }; }
+      catch (err) { return { wait: err.code === 'NOT_READY', error: String(err.message || err) }; }
+    })()`);
+    if (r.raw) break;
+    if (!r.wait || i >= 18) throw new Error(`القارئ: ${r.error}`);
+    console.log(`   القارئ يتجهّز (${i + 1})`);
+    await sleep(10_000);
+  }
   console.log(`   القراءة خلال ${r.ms}ms: ${r.raw.blocks.map((b) => b.text).join(' / ')} | ${r.raw.barcodes.map((b) => b.format + ':' + b.raw).join(' ')}`);
   assert.ok(r.caps.native && r.caps.text && r.caps.barcode, JSON.stringify(r.caps));
   assert.ok(r.raw.blocks.some((b) => /PANADOL/i.test(b.text) && b.height > 0), 'ما قرأ الاسم');
