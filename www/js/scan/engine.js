@@ -8,6 +8,21 @@ let nativeEngine = null;
 // نسخة أندرويد تسجّل محركها هنا (ML Kit)
 export function registerNativeEngine(fn) { nativeEngine = fn; }
 
+// نصغّر الصورة (أطول ضلع 2000) ونرسلها JPEG: صورة الكاميرا كاملة ثقيلة على الوصلة مع أندرويد
+async function toJpeg(file, max = 2000) {
+  const bmp = await createImageBitmap(file);
+  const k = Math.min(1, max / Math.max(bmp.width, bmp.height));
+  const c = document.createElement('canvas');
+  c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
+  c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+  bmp.close?.();
+  return c.toDataURL('image/jpeg', 0.92);
+}
+
+// في تطبيق أندرويد: إضافة Scan (ScanPlugin.kt)
+const scanPlugin = window.Capacitor?.isNativePlatform?.() && window.Capacitor.Plugins?.Scan;
+if (scanPlugin) registerNativeEngine(async (file) => scanPlugin.analyze({ data: await toJpeg(file) }));
+
 export function capabilities() {
   return {
     native: !!nativeEngine,

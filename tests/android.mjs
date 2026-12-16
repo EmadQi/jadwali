@@ -616,6 +616,48 @@ await step('اهتزاز خفيف لما تسجّل «أخذتها» داخل ا
   await setting('tab', 'schedule');
 });
 
+// صورة علبة مرسومة: الاسم والتركيز بخط كبير، وباركود EAN-13 تحتهم
+const boxImage = `(async () => {
+  const c = document.createElement('canvas'); c.width = 1000; c.height = 720;
+  const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.fillStyle = '#000';
+  g.font = 'bold 120px sans-serif'; g.fillText('PANADOL', 70, 170);
+  g.font = '72px sans-serif'; g.fillText('500 mg Tablets', 70, 290);
+  const d = '628108601101'.split('').map(Number);
+  const code = d.join('') + (10 - d.reduce((s, n, i) => s + n * (i % 2 ? 3 : 1), 0) % 10) % 10;
+  const L = ['0001101', '0011001', '0010011', '0111101', '0100011', '0110001', '0101111', '0111011', '0110111', '0001011'];
+  const R = L.map((x) => x.replace(/./g, (b) => (b === '0' ? '1' : '0'))), G = R.map((x) => [...x].reverse().join(''));
+  const P = ['LLLLLL', 'LLGLGG', 'LLGGLG', 'LLGGGL', 'LGLLGG', 'LGGLLG', 'LGGGLL', 'LGLGLG', 'LGLGGL', 'LGGLGL'][+code[0]];
+  const n = [...code].map(Number);
+  const bits = '101' + n.slice(1, 7).map((v, i) => (P[i] === 'L' ? L : G)[v]).join('') + '01010' + n.slice(7).map((v) => R[v]).join('') + '101';
+  [...bits].forEach((b, i) => { if (b === '1') g.fillRect(200 + i * 5, 380, 5, 250); });
+  return { code, blob: await new Promise((ok) => c.toBlob(ok, 'image/png')) };
+})()`;
+
+await step('تصوير العلبة: يقرأ الاسم والتركيز والباركود داخل الجوال (ML Kit)، وتتعبّى شاشة المراجعة', async () => {
+  await closeSheets();
+  const r = await js(`(async () => {
+    const { code, blob } = await ${boxImage};
+    const e = await import('/js/scan/engine.js');
+    const t = Date.now(); const raw = await e.analyzeImage(blob);
+    return { code, caps: e.capabilities(), raw, ms: Date.now() - t };
+  })()`);
+  console.log(`   القراءة خلال ${r.ms}ms: ${r.raw.blocks.map((b) => b.text).join(' / ')} | ${r.raw.barcodes.map((b) => b.format + ':' + b.raw).join(' ')}`);
+  assert.ok(r.caps.native && r.caps.text && r.caps.barcode, JSON.stringify(r.caps));
+  assert.ok(r.raw.blocks.some((b) => /PANADOL/i.test(b.text) && b.height > 0), 'ما قرأ الاسم');
+  assert.ok(r.raw.blocks.some((b) => /500\s*mg/i.test(b.text)), 'ما قرأ التركيز');
+  assert.ok(r.raw.barcodes.some((b) => b.raw === r.code && b.format === 'ean_13'), 'ما قرأ الباركود');
+  // نفس النتيجة تعبّي شاشة «تصوير علبة الدواء»
+  await js(`(async () => { const { blob } = await ${boxImage}; const e = await import('/js/scan/engine.js'); const m = await import('/js/scan/review.js');
+    const s = m.openScan({ onApply() {} }); await s.feed(await e.analyzeImage(blob)); })()`);
+  await until('الاسم في المراجعة', () => js(`/PANADOL/i.test(document.querySelector('.sheet-wrap.open .input-lg')?.value || '')`));
+  await shot('scan-review');
+  // صورة فاضية: رسالة واضحة بدون خطأ
+  const empty = await js(`(async () => { const c = document.createElement('canvas'); c.width = 400; c.height = 300; const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, 400, 300);
+    const e = await import('/js/scan/engine.js'); return e.analyzeImage(await new Promise((ok) => c.toBlob(ok, 'image/png'))); })()`);
+  assert.equal(empty.blocks.length + empty.barcodes.length, 0, JSON.stringify(empty));
+  await closeSheets();
+});
+
 await step('تنبيه فشل الحفظ يظهر ويختفي لما يرجع الحفظ', async () => {
   await js(`(() => { window.__set = Storage.prototype.setItem; Storage.prototype.setItem = () => { throw new Error('x'); }; })()`);
   await js(`import('/js/store.js').then((s) => s.flush())`);

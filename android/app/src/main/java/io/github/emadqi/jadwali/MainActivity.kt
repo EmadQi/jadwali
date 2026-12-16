@@ -9,6 +9,7 @@ class MainActivity : BridgeActivity() {
         registerPlugin(JadwaliPlugin::class.java)
         registerPlugin(RemindersPlugin::class.java)
         registerPlugin(WidgetPlugin::class.java)
+        registerPlugin(ScanPlugin::class.java)
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         // حجم الخط من إعدادات التطبيق نفسه، عشان المقاسات تطلع مثل نسخة الويب

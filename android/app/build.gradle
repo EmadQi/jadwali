@@ -48,6 +48,9 @@ dependencies {
     implementation "androidx.core:core-splashscreen:$coreSplashScreenVersion"
     // قائمة مهام الودجت (RemoteCollectionItems) على كل نسخ أندرويد
     implementation "androidx.core:core-remoteviews:1.1.0"
+    // قراءة علبة الدواء داخل الجوال بدون إنترنت (النماذج داخل التطبيق)
+    implementation "com.google.mlkit:barcode-scanning:17.3.0"
+    implementation "com.google.mlkit:text-recognition:16.0.1"
     implementation project(':capacitor-android')
 }
 
