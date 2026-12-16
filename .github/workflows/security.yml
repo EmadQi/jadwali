@@ -7,6 +7,7 @@ on:
   push:
     branches-ignore: [main]
     paths: ['.github/workflows/security.yml']
+# سطر للتشغيل من جديد: 2
 
 permissions:
   contents: read
@@ -24,6 +25,18 @@ jobs:
             detect --source /repo --redact --no-banner --report-format json --report-path /repo/gitleaks.json --exit-code 0 --log-opts="--all"
           echo "عدد النتائج: $(jq length gitleaks.json)"
           jq -r '.[] | "- \(.RuleID) | \(.File):\(.StartLine) | commit \(.Commit[0:7])"' gitleaks.json
+
+  code:
+    name: فحص الكود (semgrep)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: semgrep (javascript وkotlin وowasp-top-ten)
+        run: |
+          docker run --rm -v "$PWD:/src" -w /src semgrep/semgrep semgrep scan --metrics off -q \
+            --config p/javascript --config p/kotlin --config p/owasp-top-ten --json -o /src/semgrep.json www/js android/app/src || true
+          echo "عدد النتائج: $(jq '.results | length' semgrep.json)"
+          jq -r '.results[] | "- [\(.extra.severity)] \(.check_id | split(".") | last) | \(.path):\(.start.line) | \(.extra.message[0:140])"' semgrep.json
 
   deps:
     name: المكتبات المعرّضة (osv-scanner)
