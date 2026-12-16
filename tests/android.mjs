@@ -779,6 +779,8 @@ await step('المتانة: نص طويل جداً ورموز، ونسخة اح�
   const long = 'مهمة ' + 'ط'.repeat(3000) + ' <img src=x onerror="window.__xss=1"> 😀 & " \' \\ ' + '٫٪'.repeat(50);
   await setting('tab', 'schedule'); await setting('view', 'list');
   await js(`import('/js/store.js').then((s) => { s.saveTask({ title: ${JSON.stringify(long)}, days: [0,1,2,3,4,5,6], start: '05:00', end: null, categoryId: null, color: '#0F9D8A', note: ${JSON.stringify(long)}, remind: null }); return s.flush(); })`);
+  // WebView يكتب على القرص بعد ثانية تقريباً (شوف «أخطاء ما تتكرر»)، مثل خطوة «قتل التطبيق فجأة»
+  await sleep(1500);
   kill(); launch(); await attach();
   await until('النص الطويل بعد إعادة الفتح', async () => (await data()).tasks.some((t) => t.title === long && t.note === long));
   await sleep(800);
