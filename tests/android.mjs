@@ -774,6 +774,34 @@ await step('الساعة الذكية: قراءات Health Connect تنحفظ ف
   await setting('tab', 'schedule');
 });
 
+await step('المتانة: نص طويل جداً ورموز، ونسخة احتياطية تالفة، وتغيير المنطقة الزمنية', async () => {
+  // نص طويل فيه رموز وكود: ينحفظ مثل ما هو ويطلع نص (ما ينفّذ)
+  const long = 'مهمة ' + 'ط'.repeat(3000) + ' <img src=x onerror="window.__xss=1"> 😀 & " \' \\ ' + '٫٪'.repeat(50);
+  await setting('tab', 'schedule'); await setting('view', 'list');
+  await js(`import('/js/store.js').then((s) => { s.saveTask({ title: ${JSON.stringify(long)}, days: [0,1,2,3,4,5,6], start: '05:00', end: null, categoryId: null, color: '#0F9D8A', note: ${JSON.stringify(long)}, remind: null }); return s.flush(); })`);
+  kill(); launch(); await attach();
+  await until('النص الطويل بعد إعادة الفتح', async () => (await data()).tasks.some((t) => t.title === long && t.note === long));
+  await sleep(800);
+  assert.equal(await js(`!!window.__xss || !!document.querySelector('#view img[src="x"]')`), false, 'النص انفّذ كـ HTML');
+  // ملفات تالفة: normalize ما يطيح وما يرجّع شي ناقص
+  const bad = await js(`import('/js/store.js').then((s) => [null, 5, 'x', [], { tasks: 'x', meds: [null, 1, {}], medLog: {}, measures: [{ type: 'bp' }], settings: 7 }, { tasks: [{}], schedules: 'y' }]
+    .map((d) => { try { const n = s.normalize(d); return ['tasks', 'meds', 'medLog', 'measures', 'appointments', 'schedules'].every((k) => Array.isArray(n[k])) && typeof n.settings === 'object' ? 'ok' : 'ناقص'; } catch (e) { return 'طاح: ' + e.message; } }))`);
+  assert.deepEqual(bad, bad.map(() => 'ok'), JSON.stringify(bad));
+  const before = (await data()).tasks.length;
+  // تغيير المنطقة الزمنية: التطبيق يفتح والبيانات مثل ما هي
+  const tz = adb('shell', 'getprop', 'persist.sys.timezone') || 'UTC';
+  try {
+    adb('shell', 'service', 'call', 'alarm', '3', 's16', 'America/New_York');
+    kill(); launch(); await attach();
+    await until('بعد تغيير المنطقة', async () => (await data()).tasks.length === before);
+    await until('الجدول يطلع', () => js(`document.querySelectorAll('#days .day-btn').length === 7`));
+  } finally {
+    adb('shell', 'service', 'call', 'alarm', '3', 's16', tz);
+  }
+  await js(`import('/js/store.js').then((s) => { for (const t of s.getState().tasks.filter((x) => x.title.length > 2000)) s.deleteTask(t.id); return s.flush(); })`);
+  await setting('view', 'timeline');
+});
+
 await step('بدون أخطاء JavaScript', async () => assert.deepEqual(errors, []));
 
 ws.close();
