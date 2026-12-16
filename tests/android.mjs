@@ -295,6 +295,51 @@ await step('خط ثمانية: موجود في قائمة الخطوط ويتح�
   await setting(k, k === 'font' ? 'ibm' : 'auto');
 });
 
+// نصوص الشاشة (الشاشة الرئيسية مثلاً) من uiautomator
+function screenText() {
+  adb('shell', 'uiautomator', 'dump', '/sdcard/ui.xml');
+  return [...adb('shell', 'cat', '/sdcard/ui.xml').matchAll(/text="([^"]*)"/g)].map((m) => m[1]).join(' | ');
+}
+
+await step('الودجت: يتضاف من الإعدادات، ويعرض مهام اليوم والجرعة الجاية، ويتحدّث', async () => {
+  const t = await deviceTime(60);
+  const d = await deviceTime(30);
+  await js(`import('/js/store.js').then((s) => { s.saveTask({ title: 'مهمة الودجت', days: [new Date().getDay()], start: '${t.time}', end: null, categoryId: null, color: '#0F9D8A', note: '', remind: null }); return s.flush(); })`);
+  await saveMed('t1', [d.time]);
+  // اللي يعرضه الودجت: المهمة، والجرعة الجاية من محرّك التنبيهات
+  const p = await until('بيانات الودجت', async () => { const x = await js(`Capacitor.Plugins.Widget.preview()`); return x.rows.includes('مهمة الودجت') && x.dose?.includes('دواء t1') && x; });
+  assert.ok(p.dose.includes('5 مل'), JSON.stringify(p));
+
+  await click('#btn-settings');
+  await js(`[...document.querySelectorAll('.settings .section-title')].find((x) => x.textContent === 'الودجت').scrollIntoView()`);
+  await click('.settings .btn', 'أضف الودجت');
+  await shot('widget-pin-dialog');
+  await tapUi('إضافة الودجت', /text="(Add|ADD|Add automatically|إضافة)"/);
+  await until('انضاف', async () => (await js(`Capacitor.Plugins.Widget.getStatus()`)).count > 0);
+  while (await js(`!!document.querySelector('.sheet-wrap.open')`)) { back(); await sleep(500); }
+
+  adb('shell', 'input', 'keyevent', 'HOME');
+  await until('الودجت على الشاشة الرئيسية', () => { const x = screenText(); return x.includes('مهمة الودجت') && x.includes('دواء t1') && x; });
+  await shot('widget-home');
+
+  // تعديل من التطبيق يوصل للودجت، ويبقى بعد قتل التطبيق
+  launch(); await attach();
+  await js(`import('/js/store.js').then((s) => { const x = s.getState().tasks.find((y) => y.title === 'مهمة الودجت'); s.saveTask({ ...x, title: 'مهمة الودجت ٢' }); return s.flush(); })`);
+  await sleep(1500);
+  await killInBackground();
+  await until('تحدّث الودجت', () => screenText().includes('مهمة الودجت ٢'));
+
+  // الضغط على الجرعة في الودجت يفتح الجرعة في التطبيق
+  await tapUi('جرعة الودجت', /text="[^"]*دواء t1[^"]*"/);
+  await attach();
+  await until('انفتحت الجرعة', () => js(`!!document.querySelector('.sheet-wrap.open') && document.querySelector('.sheet-wrap.open').textContent.includes('دواء t1')`));
+  await shot('widget-dose-open');
+  while (await js(`!!document.querySelector('.sheet-wrap.open')`)) { back(); await sleep(500); }
+
+  await js(`import('/js/store.js').then((s) => { s.update((x) => { x.tasks = x.tasks.filter((y) => !y.title.startsWith('مهمة الودجت')); x.meds = x.meds.map((m) => ({ ...m, remind: false })); }); return s.flush(); })`);
+  await until('الودجت فضى', async () => !(await js(`Capacitor.Plugins.Widget.preview()`)).rows.some((r) => r.startsWith('مهمة الودجت')));
+});
+
 await step('قسم التنبيهات في الإعدادات والتنبيه التجريبي', async () => {
   await click('#btn-settings');
   await click('.settings .btn', 'جرّب تنبيه');

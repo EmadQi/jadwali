@@ -46,6 +46,8 @@ dependencies {
     implementation "androidx.appcompat:appcompat:$androidxAppCompatVersion"
     implementation "androidx.coordinatorlayout:coordinatorlayout:$androidxCoordinatorLayoutVersion"
     implementation "androidx.core:core-splashscreen:$coreSplashScreenVersion"
+    // قائمة مهام الودجت (RemoteCollectionItems) على كل نسخ أندرويد
+    implementation "androidx.core:core-remoteviews:1.1.0"
     implementation project(':capacitor-android')
 }
 

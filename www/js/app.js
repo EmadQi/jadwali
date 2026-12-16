@@ -14,6 +14,7 @@ import { renderHealth, healthTab } from './health/index.js';
 import { openDoseSheet, quickLog, medActions } from './health/meds.js';
 import { openMeasureForm } from './health/measures.js';
 import { setupReminders } from './reminders.js';
+import { setupWidget } from './widget.js';
 import { openAppointmentActions } from './health/appointments.js';
 import { openSearch } from './search.js';
 import { isDemo, loadDemo, clearDemo } from './demo.js';
@@ -246,6 +247,7 @@ setupReminders((r) => {
   }
 });
 addEventListener('jadwali:reminders', render);
+setupWidget();
 
 // تنبيه فشل الحفظ: شريط أحمر ثابت فوق يبقى لين يرجع الحفظ يشتغل
 function showSaveError(e) {

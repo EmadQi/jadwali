@@ -6,6 +6,7 @@ import { prayerTimes, locationOf, detectLocation } from './prayer.js';
 import { fmt } from './time.js';
 import { setBars, isNative } from './native.js';
 import { remindersSection } from './reminders.js';
+import { widgetSection } from './widget.js';
 import { openFeedback } from './feedback.js';
 import { exportBackup, importBackup } from './export/backup.js';
 import { isDemo, loadDemo, clearDemo } from './demo.js';
@@ -183,6 +184,8 @@ export function openSettings() {
       prayerSection(s.prayer),
 
       remindersSection(),
+
+      widgetSection(),
 
       h('h3', { class: 'section-title' }, 'التصنيفات'),
       h('ul', { class: 'cat-list' }, categories.map((c) => h('li', { class: 'cat-row', style: `--c:${c.color}` },

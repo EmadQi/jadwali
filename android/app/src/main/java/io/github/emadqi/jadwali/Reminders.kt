@@ -126,6 +126,7 @@ object Reminders {
         save(c, "extra", later)
         prefs(c).edit().putLong("last", now).commit()
         arm(c, now)
+        JadwaliWidget.refresh(c)
     }
 
     /** قواعد جديدة من الواجهة. logged: معرّفات الجرعات المسجّلة. */
@@ -145,6 +146,7 @@ object Reminders {
             if (tag in done || tag.substringBefore('|') !in keys) nm.cancel(tag, NOTIFICATION_ID)
         }
         arm(c, System.currentTimeMillis())
+        JadwaliWidget.refresh(c)
     }
 
     @Synchronized
@@ -156,6 +158,7 @@ object Reminders {
         save(c, "extra", list(c, "extra").filter { it.getString("id") != id })
         dismiss(c, id)
         arm(c, System.currentTimeMillis())
+        JadwaliWidget.refresh(c)
         onPending?.invoke()
     }
 
@@ -178,6 +181,16 @@ object Reminders {
 
     @Synchronized
     fun upcoming(c: Context) = next(c, System.currentTimeMillis())
+
+    /** الجرعة الجاية بس (للودجت): اللي ما تسجّلت، أو المؤجلة بـ«ذكّرني». */
+    @Synchronized
+    fun nextDose(c: Context): JSONObject? {
+        val now = System.currentTimeMillis()
+        val done = done(c)
+        val ok = { it: JSONObject -> it.optString("kind") == "dose" && it.getString("id") !in done }
+        val rules = each(c, day(now)) { s -> listOfNotNull(s.firstOrNull { it.getLong("due") > now && ok(it) }) }
+        return (rules + list(c, "extra").filter(ok)).minByOrNull { it.getLong("due") }
+    }
 
     private fun dismiss(c: Context, id: String) = NotificationManagerCompat.from(c).cancel(id, NOTIFICATION_ID)
 
