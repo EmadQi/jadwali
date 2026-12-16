@@ -45,7 +45,9 @@ async function attach() {
 }
 const send = (method, params = {}) => new Promise((ok) => { const id = ++seq; pending.set(id, ok); ws.send(JSON.stringify({ id, method, params })); });
 async function js(expression) {
-  const r = await send('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true });
+  let timer;
+  const r = await Promise.race([send('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true }),
+    new Promise((_, no) => { timer = setTimeout(() => no(new Error('js: ما رد خلال 60 ثانية')), 60_000); })]).finally(() => clearTimeout(timer));
   const x = r.result?.exceptionDetails;
   if (r.error || x) throw new Error(r.error?.message || x.exception?.description || x.text);
   return r.result.result.value;
@@ -303,9 +305,9 @@ function screenText() {
 }
 
 await step('الودجت: يتضاف من الإعدادات، ويعرض مهام اليوم والجرعة الجاية، ويتحدّث', async () => {
-  const t = await deviceTime(60);
+  // المهمة أول اليوم عشان تطلع أول سطر في الودجت (مهام الخطوات اللي قبل ممكن تدفها تحت الشاشة)
   const d = await deviceTime(30);
-  await js(`import('/js/store.js').then((s) => { s.saveTask({ title: 'مهمة الودجت', days: [new Date().getDay()], start: '${t.time}', end: null, categoryId: null, color: '#0F9D8A', note: '', remind: null }); return s.flush(); })`);
+  await js(`import('/js/store.js').then((s) => { s.saveTask({ title: 'مهمة الودجت', days: [new Date().getDay()], start: '00:05', end: null, categoryId: null, color: '#0F9D8A', note: '', remind: null }); return s.flush(); })`);
   await saveMed('t1', [d.time]);
   // اللي يعرضه الودجت: المهمة، والجرعة الجاية من محرّك التنبيهات
   const p = await until('بيانات الودجت', async () => { const x = await js(`Capacitor.Plugins.Widget.preview()`); return x.rows.includes('مهمة الودجت') && x.dose?.includes('دواء t1') && x; });
