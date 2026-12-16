@@ -774,3 +774,29 @@ select.input { appearance: none; background: var(--surface) url("data:image/svg+
 .hist-cline-main small { color: var(--muted); font-size: .78rem; }
 .hist-cline-days { flex: none; font-size: .8rem; font-weight: 700; padding: .1rem .55rem; border-radius: 99px; background: color-mix(in srgb, var(--c) 16%, transparent); color: var(--c); }
 .hist-cline.on .hist-cline-days { color: var(--ok); background: color-mix(in srgb, var(--ok) 14%, transparent); }
+
+/* ---------- الحركة بين الشاشات (motion.js) ----------
+   الصفحة كلها ثابتة، والمحتوى (#view) بس يتحرك. 200ms.
+   RTL: اليوم اللي بعده على اليسار في شريط الأيام، فيدخل من اليسار ويطلع القديم لليمين */
+#view { view-transition-name: jadwali-view; }
+::view-transition-old(root), ::view-transition-new(root) { animation: none; }
+::view-transition-group(jadwali-view) { animation-duration: 200ms; }
+::view-transition-old(jadwali-view), ::view-transition-new(jadwali-view) {
+  animation-duration: 200ms; animation-timing-function: cubic-bezier(.2, .7, .3, 1);
+  height: 100%; overflow: clip;
+}
+::view-transition-old(jadwali-view) { animation-name: vt-fade-out; }
+::view-transition-new(jadwali-view) { animation-name: vt-fade-in; }
+:root[data-vt="next"]::view-transition-old(jadwali-view) { animation-name: vt-out-right; }
+:root[data-vt="next"]::view-transition-new(jadwali-view) { animation-name: vt-in-left; }
+:root[data-vt="prev"]::view-transition-old(jadwali-view) { animation-name: vt-out-left; }
+:root[data-vt="prev"]::view-transition-new(jadwali-view) { animation-name: vt-in-right; }
+@keyframes vt-fade-out { to { opacity: 0; } }
+@keyframes vt-fade-in { from { opacity: 0; } }
+@keyframes vt-out-right { to { opacity: 0; transform: translateX(28px); } }
+@keyframes vt-in-left { from { opacity: 0; transform: translateX(-28px); } }
+@keyframes vt-out-left { to { opacity: 0; transform: translateX(-28px); } }
+@keyframes vt-in-right { from { opacity: 0; transform: translateX(28px); } }
+@media (prefers-reduced-motion: reduce) {
+  #view { view-transition-name: none; }
+}

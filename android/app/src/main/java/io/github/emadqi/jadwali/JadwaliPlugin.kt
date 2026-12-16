@@ -7,6 +7,10 @@ import android.os.Build
 import android.os.Environment
 import android.provider.MediaStore
 import android.util.Base64
+import android.os.VibrationEffect
+import android.os.Vibrator
+import android.os.VibratorManager
+import com.getcapacitor.JSObject
 import com.getcapacitor.Plugin
 import com.getcapacitor.PluginCall
 import com.getcapacitor.PluginMethod
@@ -77,5 +81,20 @@ class JadwaliPlugin : Plugin() {
         // SystemBars يرجّع لون الثيم مع كل تغيير (مثل الليلي)، فنحط لوننا بعده
         val decor = activity.window.decorView
         decor.post { decor.post { applyWindowColor() } }
+    }
+
+    /** اهتزاز خفيف للتأكيد («أخذتها»). vibrated = false لو الجهاز ما فيه هزاز (مثل المحاكي). */
+    @PluginMethod
+    fun haptic(call: PluginCall) {
+        val v = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            context.getSystemService(VibratorManager::class.java)?.defaultVibrator
+        } else {
+            @Suppress("DEPRECATION") context.getSystemService(Vibrator::class.java)
+        }
+        if (v == null || !v.hasVibrator()) return call.resolve(JSObject().put("vibrated", false))
+        val effect = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) VibrationEffect.createPredefined(VibrationEffect.EFFECT_CLICK)
+        else VibrationEffect.createOneShot(25, VibrationEffect.DEFAULT_AMPLITUDE)
+        v.vibrate(effect)
+        call.resolve(JSObject().put("vibrated", true))
     }
 }

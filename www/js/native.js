@@ -8,6 +8,14 @@ const plugins = isNative ? cap.Plugins : {};
 export const Reminders = plugins.Reminders;
 export const REMIND_HINT = isNative ? 'ينبهك حتى والتطبيق مقفل' : 'يشتغل في تطبيق أندرويد';
 
+// اهتزاز خفيف (تأكيد) من أندرويد. hapticLog للاختبار: كل مرة انطلب
+export const hapticLog = [];
+export function haptic() {
+  if (!isNative) return;
+  hapticLog.push(Date.now());
+  plugins.Jadwali.haptic().catch((e) => console.warn('تعذّر الاهتزاز', e));
+}
+
 // رقم النسخة (مثل 1.0.18)، أو «ويب» في المتصفح
 export const appVersion = async () => (isNative ? (await plugins.App.getInfo()).version : 'ويب');
 

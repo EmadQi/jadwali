@@ -485,6 +485,112 @@ await step('النسخة الاحتياطية تنكتب كاملة وتفتح �
   assert.equal((await data()).tasks.length, tasks);
 });
 
+const dayOn = () => js(`[...document.querySelectorAll('#days .day-btn')].findIndex((b) => b.classList.contains('on'))`);
+const motion = () => js(`import('/js/motion.js').then((m) => ({ ...m.motionStats, can: m.canAnimate() }))`);
+const reduceMotion = (on) => send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: on ? 'reduce' : 'no-preference' }] });
+
+await step('انتقالات ناعمة: تغيير اليوم وطريقة العرض والقسم، وفورية مع «تقليل الحركة»', async () => {
+  await setting('tab', 'schedule'); await setting('view', 'timeline');
+  await reduceMotion(false);
+  const m0 = await motion();
+  assert.ok(m0.can, 'View Transitions مو مدعومة في WebView');
+  // اليوم: الحركة تمشي، والاتجاه حسب ترتيب الأيام
+  const d0 = await dayOn();
+  const d1 = d0 === 6 ? 5 : d0 + 1;
+  const dir = await js(`(() => { document.querySelectorAll('#days .day-btn')[${d1}].click(); return document.documentElement.dataset.vt; })()`);
+  assert.equal(dir, d1 > d0 ? 'next' : 'prev');
+  await until('اليوم تغيّر', async () => (await dayOn()) === d1);
+  await shot('motion-day');
+  await click('#viewbar .view-btn', 'بطاقات');
+  await until('العرض تغيّر', async () => (await data()).settings.view === 'cards');
+  await click('#tabbar .tab-btn', 'صحتي');
+  await until('القسم تغيّر', async () => (await data()).settings.tab === 'health');
+  await click('#tabbar .tab-btn', 'الجدول');
+  await until('رجع للجدول', async () => (await data()).settings.tab === 'schedule');
+  const m1 = await motion();
+  assert.equal(m1.animated - m0.animated, 4, JSON.stringify([m0, m1]));
+  await until('خلصت الحركة', () => js(`!document.documentElement.dataset.vt`));
+  // تقليل الحركة: فوري (نفس اللحظة) وبدون View Transition
+  await reduceMotion(true);
+  assert.equal((await motion()).can, false);
+  const now = await js(`(() => { document.querySelectorAll('#days .day-btn')[${d0}].click(); return [...document.querySelectorAll('#days .day-btn')].findIndex((b) => b.classList.contains('on')); })()`);
+  assert.equal(now, d0, 'التغيير مو فوري');
+  const m2 = await motion();
+  assert.ok(m2.instant === m1.instant + 1 && m2.animated === m1.animated, JSON.stringify(m2));
+  // نرجّع إعداد المحاكي مثل ما كان
+  await send('Emulation.setEmulatedMedia', { features: [] });
+  await setting('view', 'timeline');
+});
+
+// سحب بأصابع وهمية (نفس أحداث اللمس)، للحالات اللي ما ينفع فيها سحب حقيقي (حافة الشاشة ترجع)
+const fakeSwipe = (x0, y0, x1, y1, target = '#view') => js(`(async () => {
+  const el = document.querySelector(${JSON.stringify(target)});
+  const t = (x, y) => new Touch({ identifier: 1, target: el, clientX: x, clientY: y });
+  const fire = (type, x, y) => el.dispatchEvent(new TouchEvent(type, { bubbles: true, touches: type === 'touchend' ? [] : [t(x, y)], changedTouches: [t(x, y)] }));
+  fire('touchstart', ${x0}, ${y0});
+  for (let i = 1; i <= 5; i++) { fire('touchmove', ${x0} + (${x1} - ${x0}) * i / 5, ${y0} + (${y1} - ${y0}) * i / 5); await new Promise((r) => setTimeout(r, 16)); }
+  fire('touchend', ${x1}, ${y1});
+  await new Promise((r) => setTimeout(r, 400));
+  return [...document.querySelectorAll('#days .day-btn')].findIndex((b) => b.classList.contains('on'));
+})()`);
+
+await step('السحب بين الأيام: باتجاه RTL، وما يتعارض مع التمرير والشبكة والنوافذ وحافة الشاشة', async () => {
+  await setting('tab', 'schedule'); await setting('view', 'timeline');
+  await js(`document.querySelectorAll('#days .day-btn')[2].click()`);
+  await until('الثلاثاء', async () => (await dayOn()) === 2);
+  // سحب حقيقي على الشاشة: لليمين = اليوم اللي بعده (مثل شريط الأيام)
+  const g = await js(`(() => { const r = document.getElementById('view').getBoundingClientRect(); return { w: innerWidth, y: Math.round(Math.min(r.top + 200, innerHeight - 150)), dpr: devicePixelRatio }; })()`);
+  const px = (v) => String(Math.round(v * g.dpr));
+  adb('shell', 'input', 'swipe', px(g.w * 0.25), px(g.y), px(g.w * 0.8), px(g.y), '180');
+  await until('السحب لليمين', async () => (await dayOn()) === 3);
+  adb('shell', 'input', 'swipe', px(g.w * 0.8), px(g.y), px(g.w * 0.25), px(g.y), '180');
+  await until('السحب لليسار', async () => (await dayOn()) === 2);
+  // التمرير العمودي يبقى تمرير ويوم ما يتغيّر
+  await js(`import('/js/store.js').then((s) => { for (let i = 0; i < 14; i++) s.saveTask({ title: 'تمرير ' + i, days: [2], start: String(6 + i).padStart(2, '0') + ':00', end: null, categoryId: null, color: '#0F9D8A', note: '', remind: null }); return s.flush(); })`);
+  await sleep(500);
+  adb('shell', 'input', 'swipe', px(g.w * 0.5), px(g.y + 250), px(g.w * 0.55), px(g.y - 100), '250');
+  await sleep(600);
+  assert.ok((await js(`scrollY`)) > 50, 'ما تمرر');
+  assert.equal(await dayOn(), 2, 'التمرير غيّر اليوم');
+  await js(`window.scrollTo({ top: 0 })`);
+  // الحالات: من حافة الشاشة، ونافذة مفتوحة، وعرض الشبكة، وآخر يوم
+  assert.equal(await fakeSwipe(8, g.y, g.w * 0.7, g.y), 2, 'سحب من الحافة غيّر اليوم');
+  assert.equal(await fakeSwipe(g.w * 0.3, g.y, g.w * 0.8, g.y), 3, 'السحب الوهمي ما يشتغل');
+  await js(`import('/js/form.js').then((f) => f.openTaskForm({ day: 3 }))`);
+  await until('النافذة', () => js(`!!document.querySelector('.sheet-wrap.open')`));
+  assert.equal(await fakeSwipe(g.w * 0.3, g.y, g.w * 0.8, g.y), 3, 'السحب والنافذة مفتوحة غيّر اليوم');
+  while (await js(`!!document.querySelector('.sheet-wrap.open')`)) { back(); await sleep(500); }
+  await setting('view', 'grid'); await sleep(400);
+  assert.equal(await fakeSwipe(g.w * 0.3, g.y, g.w * 0.8, g.y), 3, 'السحب في الشبكة غيّر اليوم');
+  await setting('view', 'timeline'); await sleep(400);
+  await js(`document.querySelectorAll('#days .day-btn')[6].click()`);
+  await until('السبت', async () => (await dayOn()) === 6);
+  assert.equal(await fakeSwipe(g.w * 0.3, g.y, g.w * 0.8, g.y), 6, 'بعد السبت');
+  await js(`import('/js/store.js').then((s) => { s.update((x) => { x.tasks = x.tasks.filter((t) => !t.title.startsWith('تمرير ')); }); return s.flush(); })`);
+});
+
+await step('اهتزاز خفيف لما تسجّل «أخذتها» داخل التطبيق، بعد الحفظ بس', async () => {
+  const t = await deviceTime(-2);
+  await saveMed('t2', [t.time], { remind: false });
+  await setting('tab', 'health'); await setting('healthTab', 'meds');
+  const n0 = await js(`import('/js/native.js').then((n) => n.hapticLog.length)`);
+  await click('.dose-check[aria-label="أخذت دواء t2"]');
+  await until('انسجلت', async () => (await data()).medLog.some((l) => l.medId === 't2' && l.date === t.date && l.time === t.time && l.status === 'taken'));
+  assert.equal(await js(`import('/js/native.js').then((n) => n.hapticLog.length)`), n0 + 1, 'ما اهتز');
+  assert.equal(typeof (await js(`Capacitor.Plugins.Jadwali.haptic()`)).vibrated, 'boolean');
+  // لو الحفظ فشل: ما يهتز
+  await js(`import('/js/store.js').then((s) => { const m = s.getState().meds.find((x) => x.id === 't2'); s.logDose(m, '${t.date}', '${t.time}', null); return s.flush(); })`);
+  await sleep(500);
+  await js(`(() => { window.__set = Storage.prototype.setItem; Storage.prototype.setItem = () => { throw new Error('x'); }; })()`);
+  await click('.dose-check[aria-label="أخذت دواء t2"]');
+  await sleep(500);
+  await js(`(() => { Storage.prototype.setItem = window.__set; })()`);
+  assert.equal(await js(`import('/js/native.js').then((n) => n.hapticLog.length)`), n0 + 1, 'اهتز والحفظ فاشل');
+  await js(`import('/js/store.js').then((s) => s.flush())`);
+  await until('رجع الحفظ', () => js(`!document.getElementById('save-alert')`));
+  await setting('tab', 'schedule');
+});
+
 await step('تنبيه فشل الحفظ يظهر ويختفي لما يرجع الحفظ', async () => {
   await js(`(() => { window.__set = Storage.prototype.setItem; Storage.prototype.setItem = () => { throw new Error('x'); }; })()`);
   await js(`import('/js/store.js').then((s) => s.flush())`);

@@ -2,7 +2,7 @@
 import * as store from '../store.js';
 import { h, icon, openSheet, choose, toast, swatches, field, segmented } from '../ui.js';
 import { dayPicker } from '../form.js';
-import { REMIND_HINT } from '../native.js';
+import { REMIND_HINT, haptic } from '../native.js';
 import { openScan } from '../scan/review.js';
 import { norm } from '../search.js';
 import { TASK_COLORS } from '../constants.js';
@@ -158,8 +158,12 @@ export function openMedForm(med = null, { template = null } = {}) {
 
 const canLog = (dose) => dose.date <= todayIso();
 
+// «أخذتها» من داخل التطبيق: اهتزاز خفيف بس بعد ما ينكتب التسجيل في التخزين
+const takenFeedback = (status) => { if (status === 'taken' && store.flush()) haptic(); };
+
 export function quickLog(dose, status) {
   store.logDose(dose.med, dose.date, dose.time, status, dose.log?.note || '');
+  takenFeedback(status);
   toast(status === 'taken' ? `تم تسجيل ${dose.med.name}` : status ? 'تم تسجيل التخطي' : 'تم إلغاء التسجيل');
 }
 
@@ -168,6 +172,7 @@ export function openDoseSheet(dose) {
   const note = h('textarea', { class: 'input', rows: '2', maxlength: '300', placeholder: 'مثال: حسيت بدوخة بعدها' }, dose.log?.note || '');
   const doLog = (status) => {
     store.logDose(med, dose.date, dose.time, status, note.value.trim());
+    takenFeedback(status);
     sheet.close();
     toast(status === 'taken' ? 'تم التسجيل: أخذته' : status === 'skipped' ? 'تم التسجيل: تخطيت' : 'تم إلغاء التسجيل');
   };

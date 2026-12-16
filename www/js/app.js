@@ -15,6 +15,7 @@ import { openDoseSheet, quickLog, medActions } from './health/meds.js';
 import { openMeasureForm } from './health/measures.js';
 import { setupReminders } from './reminders.js';
 import { setupWidget } from './widget.js';
+import { transition } from './motion.js';
 import { openAppointmentActions } from './health/appointments.js';
 import { openSearch } from './search.js';
 import { isDemo, loadDemo, clearDemo } from './demo.js';
@@ -62,7 +63,7 @@ function renderDays() {
     return h('button', {
       type: 'button', class: `day-btn${d === ui.day ? ' on' : ''}${d === t ? ' is-today' : ''}`,
       'aria-pressed': String(d === ui.day), 'aria-label': `${DAY_NAMES[d]}${d === t ? '، اليوم' : ''}`,
-      onclick: () => { ui.day = d; window.scrollTo({ top: 0 }); render(); },
+      onclick: () => goDay(d),
     },
       h('span', { class: 'day-name' }, DAY_SHORT[d]),
       h('span', { class: 'day-num' }, dateOf(d).getDate()),
@@ -70,10 +71,17 @@ function renderDays() {
   }));
 }
 
+// تغيير اليوم بحركة باتجاهه (الأيام بترتيب شريط الأيام)
+function goDay(d) {
+  if (d === ui.day) return;
+  const dir = d > ui.day ? 'next' : 'prev';
+  transition(() => { ui.day = d; window.scrollTo({ top: 0 }); render(); }, dir);
+}
+
 function renderViewbar(current) {
   $viewbar.replaceChildren(...VIEWS.map((v) => h('button', {
     type: 'button', class: `view-btn${v.id === current ? ' on' : ''}`, 'aria-pressed': String(v.id === current),
-    onclick: () => store.setSetting('view', v.id),
+    onclick: () => { if (v.id !== current) transition(() => store.setSetting('view', v.id)); },
   }, icon(v.icon), h('span', null, v.label))));
 }
 
@@ -187,7 +195,7 @@ function render() {
 
   $tabbar.replaceChildren(...TABS.map((t) => h('button', {
     type: 'button', class: `tab-btn${t.id === tab ? ' on' : ''}`, 'aria-pressed': String(t.id === tab),
-    onclick: () => { if (t.id !== tab) { store.setSetting('tab', t.id); window.scrollTo({ top: 0 }); } },
+    onclick: () => { if (t.id !== tab) transition(() => { store.setSetting('tab', t.id); window.scrollTo({ top: 0 }); }); },
   }, icon(t.icon), h('span', null, t.label))));
 
   const wide = VIEWS.find((v) => v.id === settings.view)?.wide;
@@ -215,6 +223,43 @@ document.getElementById('btn-settings').addEventListener('click', openSettings);
 document.getElementById('btn-theme').addEventListener('click', () => store.setSetting('theme', isDark() ? 'light' : 'dark'));
 
 store.subscribe(render);
+
+/* ---------- السحب بين الأيام ----------
+   سحب أفقي على الجدول: لليمين = اليوم اللي بعده، لليسار = اللي قبله (RTL، نفس ترتيب شريط الأيام).
+   ما يشتغل في الشبكة (فيها تمرير أفقي) ولا «اليوم»، ولا والنوافذ مفتوحة، ولا من حافة الشاشة (سحب الرجوع)،
+   ولا لو بدأ على شي يتمرر أفقياً. السحب العمودي يبقى تمرير عادي. */
+const EDGE = 28, MIN_DX = 60;
+let swipe = null;
+const scrollsX = (el) => {
+  for (; el && el !== $view; el = el.parentElement) {
+    if (el.scrollWidth > el.clientWidth + 2 && /auto|scroll/.test(getComputedStyle(el).overflowX)) return true;
+  }
+  return false;
+};
+const swipeAllowed = (e) => {
+  const { settings } = store.getState();
+  if (settings.tab === 'health' || settings.view === 'grid' || settings.view === 'today') return false;
+  if (document.querySelector('.sheet-wrap.open, .dialog-wrap.open, dialog[open]')) return false;
+  const x = e.touches[0].clientX;
+  return e.touches.length === 1 && x > EDGE && x < innerWidth - EDGE && !scrollsX(e.target);
+};
+$view.addEventListener('touchstart', (e) => {
+  swipe = swipeAllowed(e) ? { x: e.touches[0].clientX, y: e.touches[0].clientY, t: Date.now(), axis: null } : null;
+}, { passive: true });
+$view.addEventListener('touchmove', (e) => {
+  if (!swipe || swipe.axis) return;
+  const dx = e.touches[0].clientX - swipe.x, dy = e.touches[0].clientY - swipe.y;
+  if (Math.abs(dx) > 10 || Math.abs(dy) > 10) swipe.axis = Math.abs(dx) > Math.abs(dy) * 1.5 ? 'x' : 'y';
+}, { passive: true });
+$view.addEventListener('touchend', (e) => {
+  const s = swipe; swipe = null;
+  if (!s || s.axis !== 'x' || Date.now() - s.t > 700) return;
+  const dx = e.changedTouches[0].clientX - s.x, dy = e.changedTouches[0].clientY - s.y;
+  if (Math.abs(dx) < MIN_DX || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+  const d = ui.day + (dx > 0 ? 1 : -1);
+  if (d >= 0 && d <= 6) goDay(d);
+}, { passive: true });
+$view.addEventListener('touchcancel', () => { swipe = null; }, { passive: true });
 
 // زر الرجوع في أندرويد: يقفل اللوحة المفتوحة، ثم يرجع للجدول، ثم يطلع من التطبيق
 setupBack(() => {
