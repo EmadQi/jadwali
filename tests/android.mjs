@@ -145,6 +145,8 @@ async function killInBackground() {
 }
 
 await step('أول دواء: نشرح ثم نطلب إذن التنبيهات', async () => {
+  // المهام اللي انضافت من النموذج قبل لها تنبيه افتراضي: نقفله عشان نختبر الأدوية لحالها
+  await js(`import('/js/store.js').then((s) => s.update((x) => { x.tasks = x.tasks.map((t) => ({ ...t, remind: null })); }))`);
   // upsert يعطي معرّف جديد لو ما لقاه، فنضيف الأدوية أول بالمعرّفات اللي نبيها
   await js(`import('/js/store.js').then((s) => s.update((x) => { for (const id of ['t1', 't2', 't3']) x.meds.push({ id, name: id, dose: '', form: 'tablet', days: [], times: [], food: 'any', remind: false, color: '#DB2777', note: '' }); }))`);
   await saveMed('t1', [(await deviceTime(-5)).time]);
