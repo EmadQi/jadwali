@@ -247,16 +247,23 @@ const swipeAllowed = (e) => {
 };
 // آخر نتيجة للسحب (تساعد في الاختبار): start, y, slow, short, edge-day, go, off
 const swipeState = (v) => { $view.dataset.swipe = v; };
+// أثر قصير لأحداث اللمس (يساعد في الاختبار لو انرفض السحب)
+const trail = [];
+const mark = (e) => { trail.push(e.type[5] + (e.target?.isConnected === false ? '!' : '')); if (trail.length > 30) trail.shift(); $view.dataset.swipeTrail = trail.join(''); };
 $view.addEventListener('touchstart', (e) => {
+  trail.length = 0; mark(e);
   swipe = swipeAllowed(e) ? { x: e.touches[0].clientX, y: e.touches[0].clientY, t: Date.now(), axis: null } : null;
   swipeState(swipe ? 'start' : 'off');
 }, { passive: true });
-$view.addEventListener('touchmove', (e) => {
+// الحركة والرفع نسمعها على النافذة كلها: لو انرسم الجدول من جديد وسط السحب ما تضيع
+addEventListener('touchmove', (e) => {
+  mark(e);
   if (!swipe || swipe.axis) return;
   const dx = e.touches[0].clientX - swipe.x, dy = e.touches[0].clientY - swipe.y;
   if (Math.abs(dx) > 10 || Math.abs(dy) > 10) swipe.axis = Math.abs(dx) > Math.abs(dy) * 1.5 ? 'x' : 'y';
-}, { passive: true });
-$view.addEventListener('touchend', (e) => {
+}, { passive: true, capture: true });
+addEventListener('touchend', (e) => {
+  mark(e);
   const s = swipe; swipe = null;
   if (!s) return;
   if (s.axis !== 'x') return swipeState('y');
@@ -266,8 +273,9 @@ $view.addEventListener('touchend', (e) => {
   const d = ui.day + (dx > 0 ? 1 : -1);
   swipeState(d >= 0 && d <= 6 ? 'go' : 'edge-day');
   if (d >= 0 && d <= 6) goDay(d);
-}, { passive: true });
-$view.addEventListener('touchcancel', () => { if (swipe) swipeState('cancel'); swipe = null; }, { passive: true });
+}, { passive: true, capture: true });
+addEventListener('touchcancel', (e) => { mark(e); if (swipe) swipeState('cancel'); swipe = null; }, { passive: true, capture: true });
+for (const t of ['pointercancel', 'pointerup']) addEventListener(t, (e) => { if (e.pointerType === 'touch') { trail.push(t === 'pointerup' ? 'U' : 'C'); $view.dataset.swipeTrail = trail.join(''); } }, { passive: true, capture: true });
 
 // زر الرجوع في أندرويد: يقفل اللوحة المفتوحة، ثم يرجع للجدول، ثم يطلع من التطبيق
 setupBack(() => {

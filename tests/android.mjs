@@ -548,7 +548,7 @@ await step('السحب بين الأيام: باتجاه RTL، وما يتعار
   const px = (v) => String(Math.round(v * g.dpr));
   adb('shell', 'input', 'swipe', px(g.w * 0.25), px(g.y), px(g.w * 0.8), px(g.y), '180');
   try { await until('السحب لليمين', async () => (await dayOn()) === 3, 10_000); } catch (e) {
-    throw new Error(`${e.message} | السحب: ${await js(`document.getElementById('view').dataset.swipe`)} | ${JSON.stringify(g)}`);
+    throw new Error(`${e.message} | السحب: ${await js(`(({ swipe, swipeTrail }) => swipe + ' ' + swipeTrail)(document.getElementById('view').dataset)`)} | ${JSON.stringify(g)}`);
   }
   adb('shell', 'input', 'swipe', px(g.w * 0.8), px(g.y), px(g.w * 0.25), px(g.y), '180');
   await until('السحب لليسار', async () => (await dayOn()) === 2);
