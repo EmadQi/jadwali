@@ -804,3 +804,4 @@ select.input { appearance: none; background: var(--surface) url("data:image/svg+
 }
 .watch-card { display: grid; gap: 10px; }
 .watch-card p { margin: 0; }
+.pass-form .input { margin-bottom: .6rem; }

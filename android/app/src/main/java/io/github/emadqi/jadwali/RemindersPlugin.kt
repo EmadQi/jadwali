@@ -40,7 +40,11 @@ class RemindersPlugin : Plugin() {
     /** ضغط على التنبيه نفسه: الواجهة تفتح الجرعة أو الموعد أو القياس. */
     private fun opened(intent: Intent?) {
         val item = intent?.getStringExtra(Reminders.EXTRA_ITEM) ?: return
+        val token = intent.getStringExtra(Reminders.EXTRA_TOKEN)
         intent.removeExtra(Reminders.EXTRA_ITEM)
+        intent.removeExtra(Reminders.EXTRA_TOKEN)
+        // جاي من تطبيق ثاني (مو من تنبيهاتنا أو الودجت): نتجاهله
+        if (token != Reminders.token(context)) return
         // فتح من «التطبيقات الأخيرة» يعيد نفس الطلب القديم
         if (intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0) return
         notifyListeners("open", JSObject(item), true)
@@ -89,6 +93,14 @@ class RemindersPlugin : Plugin() {
         val item = JSONObject().put("key", "test").put("id", "test|").put("kind", "test")
             .put("title", call.getString("title")).put("body", call.getString("body"))
         Reminders.addExtra(context, item, 10_000)
+        call.resolve()
+    }
+
+    /** الخصوصية من الإعدادات: تفاصيل شاشة القفل، واسم الدواء في الودجت */
+    @PluginMethod
+    fun setPrivacy(call: PluginCall) {
+        Reminders.setPrivacy(context, call.getBoolean("lock", false) == true, call.getBoolean("widget", true) != false)
+        JadwaliWidget.refresh(context)
         call.resolve()
     }
 

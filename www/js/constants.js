@@ -64,6 +64,8 @@ export const DEFAULT_SETTINGS = {
   healthTab: 'meds',    // meds | measures | appts
   // الساعة الذكية (Health Connect): on = السحب شغّال، at = آخر مزامنة
   watch: { on: false, at: null },
+  // الخصوصية: تفاصيل التنبيه على شاشة القفل، واسم الدواء في الودجت
+  privacy: { lockDetails: false, widgetMedName: true },
   // أوقات الصلاة: city = مدينة من القائمة، gps = موقع الجهاز
   prayer: { on: true, mode: 'city', city: 'riyadh', lat: null, lng: null, tz: null, label: '' },
 };

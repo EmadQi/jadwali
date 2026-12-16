@@ -75,6 +75,12 @@ object JadwaliWidget {
         return "$name · $day${time(t.hour * 60 + t.minute)}"
     }
 
+    /** نفس doseText، بدون اسم الدواء لو المستخدم اختار يخفيه */
+    fun doseLabel(c: Context, next: JSONObject, today: LocalDate): String {
+        val full = doseText(next, today)
+        return if (Reminders.widgetMedName(c)) full else "جرعة · " + full.substringAfter(" · ")
+    }
+
     // بدون @Synchronized: ينادى من داخل Reminders (وهو ماسك قفله)، وهنا نطلب قفل Reminders، فقفلين = تعليق
     fun refresh(c: Context) {
         val ids = ids(c)
@@ -98,10 +104,10 @@ object JadwaliWidget {
 
             if (next != null) {
                 v.setViewVisibility(R.id.w_dose, android.view.View.VISIBLE)
-                v.setTextViewText(R.id.w_dose_text, doseText(next, today))
+                v.setTextViewText(R.id.w_dose_text, doseLabel(c, next, today))
                 // نفس طريق الضغط على التنبيه: يفتح الجرعة
                 val item = Intent(c, MainActivity::class.java).setAction("widget-dose:${next.getString("id")}")
-                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK).putExtra(Reminders.EXTRA_ITEM, next.toString())
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK).putExtra(Reminders.EXTRA_ITEM, next.toString()).putExtra(Reminders.EXTRA_TOKEN, Reminders.token(c))
                 v.setOnClickPendingIntent(R.id.w_dose, PendingIntent.getActivity(c, 2, item, flags))
             } else {
                 v.setViewVisibility(R.id.w_dose, android.view.View.GONE)

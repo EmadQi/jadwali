@@ -139,6 +139,7 @@ export function setupReminders(onOpen) {
   durable = new Set(realData().medLog.map((l) => doseId(l.medId, l.date, l.time)));
   Reminders.addListener('open', (r) => { if (!isDemo()) onOpen(r); });
   Reminders.addListener('pending', refresh);
+  sendPrivacy();
   store.subscribe(() => { clearTimeout(timer); timer = setTimeout(sync, 400); });
   document.addEventListener('visibilitychange', () => {
     // وقت الخروج كمان: عشان لو شال المستخدم جرعة جت من التنبيه، ما ترجع الفتحة الجاية
@@ -168,6 +169,31 @@ async function test() {
     await Reminders.test({ title: 'تنبيه تجريبي من جدولي', body: 'التنبيهات شغّالة على جوالك' });
     toast('اقفل الشاشة، يوصلك تنبيه بعد 10 ثواني');
   } catch (e) { console.error(e); toast('ما قدرت أرسل التنبيه', { error: true }); }
+}
+
+// خيارات الخصوصية تنحفظ في الإعدادات، وأندرويد ياخذ نسخة (التنبيهات والودجت تشتغل والتطبيق مقفل)
+const privacy = () => ({ lockDetails: false, widgetMedName: true, ...(store.getState().settings.privacy || {}) });
+function sendPrivacy() {
+  const p = privacy();
+  Reminders.setPrivacy({ lock: p.lockDetails, widget: p.widgetMedName }).catch((e) => console.warn('privacy', e));
+}
+export function setPrivacy(patch) {
+  store.setSetting('privacy', { ...privacy(), ...patch });
+  sendPrivacy();
+}
+
+export function privacySection() {
+  if (!isNative) return null;
+  const p = privacy();
+  return [
+    h('h3', { class: 'section-title' }, 'الخصوصية'),
+    h('label', { class: 'switch-row' },
+      h('span', null, 'تفاصيل التنبيه على شاشة القفل', h('small', null, p.lockDetails ? 'اسم الدواء والموعد يطلع والجوال مقفل' : 'مقفلة: يطلع «تذكير جرعة» بس، والتفاصيل بعد فتح القفل')),
+      h('input', { type: 'checkbox', class: 'switch', checked: p.lockDetails, onchange: (e) => setPrivacy({ lockDetails: e.target.checked }) })),
+    h('label', { class: 'switch-row' },
+      h('span', null, 'اسم الدواء في الودجت', h('small', null, p.widgetMedName ? 'يطلع اسم الدواء وجرعته' : 'يطلع «جرعة» ووقتها بس')),
+      h('input', { type: 'checkbox', class: 'switch', checked: p.widgetMedName, onchange: (e) => setPrivacy({ widgetMedName: e.target.checked }) })),
+  ];
 }
 
 export function remindersSection() {

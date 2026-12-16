@@ -56,6 +56,11 @@ dependencies {
     implementation "androidx.health.connect:connect-client:1.1.0"
     implementation "org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2"
     implementation project(':capacitor-android')
+
+    constraints {
+        // ثغرة GHSA-xxph-c9ww-hj94 في Guava 32 (جاية مع مكتبات قوقل): نجبر نسخة مصلّحة
+        implementation("com.google.guava:guava:33.7.2-android") { because "GHSA-xxph-c9ww-hj94" }
+    }
 }
 
 apply from: 'capacitor.build.gradle'

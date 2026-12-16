@@ -37,6 +37,9 @@ object Reminders {
     const val ACTION_TAKEN = "io.github.emadqi.jadwali.TAKEN"
     const val ACTION_SNOOZE = "io.github.emadqi.jadwali.SNOOZE"
     const val EXTRA_ITEM = "reminder"
+    /** رمز سري داخل طلبات الفتح من تنبيهاتنا والودجت: أي تطبيق ثاني يفتح جدولي بـ EXTRA_ITEM بدونه يتجاهل */
+    const val EXTRA_TOKEN = "jadwali-token"
+    private val PUBLIC_TITLES = mapOf("dose" to "تذكير جرعة", "appt" to "تذكير موعد", "measure" to "تذكير قياس", "task" to "تذكير مهمة")
     private const val TAG = "JadwaliReminders"
     private const val NOTIFICATION_ID = 1
     // لو الجوال كان مقفل وقت التنبيه، نعرضه بعد التشغيل إذا ما فات عليه أكثر من كذا
@@ -47,6 +50,16 @@ object Reminders {
     var onPending: (() -> Unit)? = null
 
     private fun prefs(c: Context) = c.getSharedPreferences("reminders", Context.MODE_PRIVATE)
+
+    fun token(c: Context): String = prefs(c).getString("token", null)
+        ?: java.util.UUID.randomUUID().toString().also { prefs(c).edit().putString("token", it).commit() }
+
+    /** الخصوصية: تفاصيل التنبيه على شاشة القفل (الافتراضي مخفية)، واسم الدواء في الودجت (الافتراضي ظاهر) */
+    fun lockDetails(c: Context) = prefs(c).getBoolean("lockDetails", false)
+    fun widgetMedName(c: Context) = prefs(c).getBoolean("widgetMedName", true)
+    fun setPrivacy(c: Context, lock: Boolean, widget: Boolean) {
+        prefs(c).edit().putBoolean("lockDetails", lock).putBoolean("widgetMedName", widget).apply()
+    }
     private fun list(c: Context, key: String): List<JSONObject> {
         val a = JSONArray(prefs(c).getString(key, "[]"))
         return List(a.length()) { a.getJSONObject(it) }
@@ -232,7 +245,7 @@ object Reminders {
         val uri = Uri.parse("jadwali://reminder/${Uri.encode(id)}")
         val flags = PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         val open = Intent(c, MainActivity::class.java).setAction("reminder:$id")
-            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK).putExtra(EXTRA_ITEM, item.toString())
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK).putExtra(EXTRA_ITEM, item.toString()).putExtra(EXTRA_TOKEN, token(c))
         fun button(action: String) = PendingIntent.getBroadcast(
             c, 0, Intent(c, ReminderReceiver::class.java).setAction(action).setData(uri).putExtra(EXTRA_ITEM, item.toString()), flags
         )
@@ -246,10 +259,19 @@ object Reminders {
             .setWhen(item.getLong("due")).setShowWhen(true)
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setCategory(NotificationCompat.CATEGORY_REMINDER)
-            .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
+            .setVisibility(if (lockDetails(c)) NotificationCompat.VISIBILITY_PUBLIC else NotificationCompat.VISIBILITY_PRIVATE)
             .setContentIntent(PendingIntent.getActivity(c, 0, open, flags))
             .setAutoCancel(true)
             .setSilent(silent)
+        // شاشة القفل: بدون اسم الدواء أو الموعد، إلا لو المستخدم اختار يظهره
+        if (!lockDetails(c)) b.setPublicVersion(
+            NotificationCompat.Builder(c, if (kind in CHANNELS) kind else "dose")
+                .setSmallIcon(R.drawable.ic_notify).setColor(c.getColor(R.color.notify))
+                .setContentTitle(PUBLIC_TITLES[kind] ?: "تذكير من جدولي")
+                .setContentText("افتح القفل عشان تشوف التفاصيل")
+                .setWhen(item.getLong("due")).setShowWhen(true)
+                .build()
+        )
         if (kind == "dose") b.addAction(0, "أخذتها", button(ACTION_TAKEN))
         if (kind == "dose" || kind == "measure") b.addAction(0, "ذكّرني بعد 10 دقايق", button(ACTION_SNOOZE))
         try {

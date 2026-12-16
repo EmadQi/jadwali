@@ -322,6 +322,8 @@ setupReminders((r) => {
 addEventListener('jadwali:reminders', render);
 setupWidget();
 setupWatch();
+// لو انقفل التطبيق بالقوة قبل ما يوصل آخر حفظ للقرص، نرجّعه من النسخة الفورية
+store.restoreMirror().then((r) => r && render());
 
 // تنبيه فشل الحفظ: شريط أحمر ثابت فوق يبقى لين يرجع الحفظ يشتغل
 function showSaveError(e) {

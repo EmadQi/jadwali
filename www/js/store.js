@@ -115,9 +115,12 @@ function writeNow() {
   let error = null;
   try {
     const json = JSON.stringify(state);
+    const t = Date.now();
+    localStorage.setItem(SAVED_AT, String(t));
     localStorage.setItem(KEY, json);
     // نتأكد إن اللي انكتب هو نفسه اللي في الذاكرة
     if (localStorage.getItem(KEY) !== json) throw new Error('readback mismatch');
+    mirror(json, t);
   } catch (e) {
     console.error('تعذّر الحفظ', e);
     error = e;
@@ -127,6 +130,34 @@ function writeNow() {
   else if (!lastSaveOk) dispatchEvent(new CustomEvent('jadwali:save-ok'));
   lastSaveOk = ok;
   return ok;
+}
+
+/* ---------- النسخة الفورية (أندرويد) ----------
+   WebView يكتب localStorage على القرص بعد ثانية تقريباً، فلو انقفل التطبيق بالقوة قبلها يضيع آخر تعديل.
+   مع كل حفظ نكتب نفس البيانات فوراً في ملف خاص بالتطبيق (JadwaliPlugin.mirrorSave)، ووقت الفتح
+   لو الملف أحدث من localStorage نرجع له (restoreMirror). */
+const SAVED_AT = 'jadwali:saved-at';
+const nativeJadwali = () => (window.Capacitor?.isNativePlatform?.() ? window.Capacitor.Plugins?.Jadwali : null);
+function mirror(json, t) {
+  const J = nativeJadwali();
+  if (J?.mirrorSave) J.mirrorSave({ json, t }).catch((e) => console.warn('تعذّرت النسخة الفورية', e));
+}
+// ترجع true لو رجّعنا بيانات أحدث من الملف
+export async function restoreMirror() {
+  const J = nativeJadwali();
+  if (!J?.mirrorLoad) return false;
+  try {
+    const m = await J.mirrorLoad();
+    if (!m?.json || !(Number(m.t) > Number(localStorage.getItem(SAVED_AT) || 0))) return false;
+    if (m.json === localStorage.getItem(KEY)) return false;
+    state = normalize(JSON.parse(m.json));
+    const ok = writeNow();
+    listeners.forEach((fn) => fn(state));
+    return ok;
+  } catch (e) {
+    console.warn('تعذّر استرجاع النسخة الفورية', e);
+    return false;
+  }
 }
 
 // يحفظ الحين (بدون انتظار) ويرجع true لو وصل للتخزين

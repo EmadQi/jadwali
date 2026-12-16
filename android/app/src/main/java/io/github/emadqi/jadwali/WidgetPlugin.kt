@@ -31,7 +31,7 @@ class WidgetPlugin : Plugin() {
         val rows = JadwaliWidget.rows(context, today)
         val dose = Reminders.nextDose(context)
         call.resolve(JSObject().put("rows", org.json.JSONArray(rows.map { it.optString("title") }))
-            .put("dose", dose?.let { JadwaliWidget.doseText(it, today) }))
+            .put("dose", dose?.let { JadwaliWidget.doseLabel(context, it, today) }))
     }
 
     private fun status() = JSObject().put("count", JadwaliWidget.ids(context).size).put("canPin", JadwaliWidget.canPin(context))

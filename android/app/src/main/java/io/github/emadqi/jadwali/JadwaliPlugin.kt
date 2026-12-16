@@ -19,6 +19,46 @@ import com.getcapacitor.annotation.CapacitorPlugin
 /** أشياء صغيرة تحتاجها الواجهة من أندرويد: الحفظ في «التنزيلات»، ولون خلفية النافذة. */
 @CapacitorPlugin(name = "Jadwali")
 class JadwaliPlugin : Plugin() {
+    private companion object { val MIRROR_LOCK = Any() }
+
+    /** نسخة فورية من البيانات في ملف خاص بالتطبيق (localStorage يكتب على القرص متأخر). */
+    @PluginMethod
+    fun mirrorSave(call: PluginCall) {
+        val json = call.getString("json") ?: return call.reject("json missing")
+        val t = call.getLong("t") ?: System.currentTimeMillis()
+        try {
+            synchronized(MIRROR_LOCK) {
+                val dir = context.filesDir
+                val tmp = java.io.File(dir, "save-mirror.tmp")
+                java.io.FileOutputStream(tmp).use { out ->
+                    out.write("$t\n".toByteArray())
+                    out.write(json.toByteArray(Charsets.UTF_8))
+                    out.fd.sync()
+                }
+                if (!tmp.renameTo(java.io.File(dir, "save-mirror.json"))) throw java.io.IOException("rename failed")
+            }
+            call.resolve()
+        } catch (e: Exception) {
+            call.reject("mirror failed", e)
+        }
+    }
+
+    @PluginMethod
+    fun mirrorLoad(call: PluginCall) {
+        val ret = JSObject()
+        try {
+            val f = java.io.File(context.filesDir, "save-mirror.json")
+            if (f.exists()) {
+                val text = f.readText(Charsets.UTF_8)
+                val nl = text.indexOf('\n')
+                if (nl > 0) {
+                    ret.put("t", text.substring(0, nl).toLong())
+                    ret.put("json", text.substring(nl + 1))
+                }
+            }
+        } catch (e: Exception) { /* ملف تالف: نتجاهله */ }
+        call.resolve(ret)
+    }
 
     /** يحفظ ملف في مجلد «التنزيلات» بدون أي إذن (أندرويد 10 وأعلى). */
     @PluginMethod

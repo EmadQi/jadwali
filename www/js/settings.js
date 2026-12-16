@@ -5,7 +5,7 @@ import { ACCENTS, FONTS, SCALES, TABLE_SIZES, TASK_COLORS, CITIES, DESIGNS } fro
 import { prayerTimes, locationOf, detectLocation } from './prayer.js';
 import { fmt } from './time.js';
 import { setBars, isNative } from './native.js';
-import { remindersSection } from './reminders.js';
+import { remindersSection, privacySection } from './reminders.js';
 import { widgetSection } from './widget.js';
 import { openFeedback } from './feedback.js';
 import { exportBackup, importBackup } from './export/backup.js';
@@ -184,6 +184,7 @@ export function openSettings() {
       prayerSection(s.prayer),
 
       remindersSection(),
+      privacySection(),
 
       widgetSection(),
 

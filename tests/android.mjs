@@ -120,6 +120,29 @@ await step('قتل التطبيق فجأة بعد الحفظ مباشرة (بد�
   assert.ok((await data()).tasks.some((t) => t.title === 'حفظ مفاجئ'), 'ضاع آخر تعديل');
 });
 
+await step('قتل التطبيق فوراً بعد الحفظ (بدون أي انتظار): النسخة الفورية ترجّع آخر تعديل', async () => {
+  await js(`import('/js/store.js').then((s) => s.saveTask({ title: 'حفظ فوري', days: [0,1,2,3,4,5,6], start: '10:30', end: null, categoryId: null, color: '#0F9D8A', note: '' }))`);
+  // ننتظر النسخة الفورية في ملف التطبيق بس (مو localStorage)، ونقتله على طول
+  await until('النسخة الفورية', () => { try { return adb('shell', 'run-as', PKG, 'cat', 'files/save-mirror.json').includes('حفظ فوري'); } catch { return false; } }, 10_000);
+  kill();
+  launch();
+  await attach();
+  await until('رجع آخر تعديل', async () => (await data()).tasks.some((t) => t.title === 'حفظ فوري'), 15_000);
+  // وانكتب في localStorage نفسه: يبقى بعد فتحة ثانية حتى لو انمسح الملف
+  await sleep(1500);
+  kill();
+  adb('shell', 'run-as', PKG, 'rm', '-f', 'files/save-mirror.json');
+  launch();
+  await attach();
+  assert.ok((await data()).tasks.some((t) => t.title === 'حفظ فوري'), 'ما انكتب في التخزين بعد الاسترجاع');
+  // ملف تالف ما يطيّح التطبيق ولا يمسح شي
+  kill();
+  adb('shell', 'run-as', PKG, 'sh', '-c', `'echo garbage > files/save-mirror.json'`);
+  launch();
+  await attach();
+  assert.ok((await data()).tasks.some((t) => t.title === 'حفظ فوري'));
+});
+
 await step('تثبيت تحديث فوق النسخة الحالية ما يمسح شي', async () => {
   kill();
   adb('install', '-r', APK);
@@ -128,6 +151,9 @@ await step('تثبيت تحديث فوق النسخة الحالية ما يمس
   const s = await data();
   assert.ok(s.tasks.some((t) => t.id === before[0]) && s.tasks.some((t) => t.title === 'حفظ مفاجئ'));
 });
+
+// يضغط زر في النافذة المفتوحة بنصه
+const pickOption = (label) => until(`زر ${label}`, () => js(`(() => { const b = [...document.querySelectorAll('.sheet-wrap.open button')].find((x) => x.textContent.trim() === ${JSON.stringify(label)}); if (b) b.click(); return !!b; })()`));
 
 /* ---------- التنبيهات ---------- */
 // ساعة الجوال نفسه بعد عدد دقايق
@@ -368,6 +394,45 @@ await step('قسم التنبيهات في الإعدادات والتنبيه �
   while (await js(`!!document.querySelector('.sheet-wrap.open')`)) { back(); await sleep(500); }
 });
 
+const record = (id) => adb('shell', 'dumpsys', 'notification', '--noredact').split('NotificationRecord(').find((r) => r.includes(`pkg=${PKG}`) && r.includes(id)) || '';
+await step('الخصوصية: شاشة القفل بدون تفاصيل (إلا لو اخترتها)، والفتح من تطبيق ثاني ينتجاهل، واسم الدواء في الودجت', async () => {
+  // الافتراضي: مخفية في شاشة القفل، ومعها نسخة عامة بدون الاسم
+  await js(`Capacitor.Plugins.Reminders.test({ title: 'تنبيه تجريبي', body: 'تجربة الخصوصية' })`);
+  await until('التجريبي', () => shown('test|'), 60_000);
+  let r = record('test|');
+  assert.match(r, /vis=PRIVATE/, r.slice(0, 600));
+  console.log('   شاشة القفل:', (r.match(/publicVersion=.{0,160}/) || [''])[0]);
+  assert.match(r, /publicVersion=/, 'ما فيه نسخة لشاشة القفل');
+  // من الإعدادات: نظهرها
+  await click('#btn-settings');
+  await until('قسم الخصوصية', () => js(`[...document.querySelectorAll('.settings .section-title')].some((x) => x.textContent === 'الخصوصية')`));
+  await js(`[...document.querySelectorAll('.settings .section-title')].find((x) => x.textContent === 'الخصوصية').scrollIntoView()`);
+  await shot('settings-privacy');
+  await js(`import('/js/reminders.js').then((m) => m.setPrivacy({ lockDetails: true }))`);
+  await until('انحفظ', async () => (await data()).settings.privacy?.lockDetails === true);
+  await js(`Capacitor.Plugins.Reminders.test({ title: 'تنبيه تجريبي', body: 'تجربة الخصوصية' })`);
+  r = await until('ظاهر في شاشة القفل', () => /vis=PUBLIC/.test(record('test|')) && record('test|'), 60_000);
+  await js(`import('/js/reminders.js').then((m) => m.setPrivacy({ lockDetails: false }))`);
+  while (await js(`!!document.querySelector('.sheet-wrap.open')`)) { back(); await sleep(500); }
+
+  // تطبيق ثاني يفتح جدولي بطلب «تنبيه» مزوّر: ما تنفتح أي نافذة
+  const t1 = (await data()).meds.find((m) => m.id === 't1');
+  const fake = JSON.stringify({ key: 'med:t1', id: 'med:t1|2030-01-01|09:00', kind: 'dose', date: '2030-01-01', time: '09:00' });
+  adb('shell', 'am', 'start', '-n', `${PKG}/.MainActivity`, '-a', 'reminder:fake', '--es', 'reminder', `'${fake}'`, '--es', 'jadwali-token', 'wrong');
+  await sleep(3000);
+  await attach();
+  assert.equal(await js(`!!document.querySelector('.sheet-wrap.open')`), false, 'انفتحت نافذة من طلب مزوّر');
+  if (t1) {
+    // الودجت: الاسم ظاهر افتراضياً، ويختفي لما نقفله
+    await until('الاسم ظاهر', async () => (await js(`Capacitor.Plugins.Widget.preview()`)).dose?.includes('دواء'));
+    await js(`import('/js/reminders.js').then((m) => m.setPrivacy({ widgetMedName: false }))`);
+    const d = await until('الاسم مخفي', async () => { const x = (await js(`Capacitor.Plugins.Widget.preview()`)).dose; return x?.startsWith('جرعة ·') && !x.includes('دواء') && x; });
+    console.log('   ودجت:', d);
+    await js(`import('/js/reminders.js').then((m) => m.setPrivacy({ widgetMedName: true }))`);
+    await until('رجع الاسم', async () => (await js(`Capacitor.Plugins.Widget.preview()`)).dose?.includes('دواء'));
+  }
+});
+
 await step('لو انقفلت التنبيهات من الجوال يطلع شريط واضح', async () => {
   await setting('tab', 'health');
   await sleep(1000);
@@ -490,6 +555,7 @@ await step('التصدير صورة وPDF والحفظ في التنزيلات',
 await step('النسخة الاحتياطية تنكتب كاملة وتفتح قائمة المشاركة، والاسترجاع يرجّعها', async () => {
   const tasks = (await data()).tasks.length;
   js(`import('/js/export/backup.js').then((b) => b.exportBackup())`).catch(() => {});
+  await pickOption('بدون كلمة سر');
   await until('قائمة المشاركة', () => /chooser|resolver/i.test(adb('shell', 'dumpsys', 'activity', 'activities').match(/topResumedActivity=.*/)?.[0] || ''));
   await shot('share');
   back();
@@ -501,6 +567,33 @@ await step('النسخة الاحتياطية تنكتب كاملة وتفتح �
   assert.equal((await data()).tasks.length, 0);
   await js(`import('/js/store.js').then((s) => s.replaceAll(${JSON.stringify(backup)}))`);
   assert.equal((await data()).tasks.length, tasks);
+});
+
+await step('النسخة الاحتياطية بكلمة سر: الملف مقفول، وكلمة السر الغلط ترفض، والصحيحة ترجّع كل شي', async () => {
+  const tasks = (await data()).tasks.length;
+  adb('shell', 'run-as', PKG, 'sh', '-c', `'rm -f cache/jadwali-backup*'`);
+  js(`import('/js/export/backup.js').then((b) => b.exportBackup())`).catch(() => {});
+  await pickOption('بكلمة سر');
+  await until('خانة كلمة السر', () => js(`document.querySelectorAll('.pass-form input[type=password]').length === 2`));
+  await js(`(() => { const [a, b] = document.querySelectorAll('.pass-form input'); a.value = 'سر-1234'; b.value = 'سر-1234'; })()`);
+  await shot('backup-password');
+  await pickOption('تمام');
+  await until('قائمة المشاركة', () => /chooser|resolver/i.test(adb('shell', 'dumpsys', 'activity', 'activities').match(/topResumedActivity=.*/)?.[0] || ''));
+  back();
+  await until('الرجوع للتطبيق', () => /topResumedActivity=.*jadwali/.test(adb('shell', 'dumpsys', 'activity', 'activities')));
+  const name = adb('shell', 'run-as', PKG, 'ls', 'cache').split(/\s+/).find((f) => f.startsWith('jadwali-backup'));
+  const raw = adb('shell', 'run-as', PKG, 'cat', `cache/${name}`);
+  const box = JSON.parse(raw);
+  assert.equal(box.enc, 'aes-gcm');
+  assert.ok(!raw.includes('اختبار الحفظ') && !raw.includes('دواء t1') && !('tasks' in box), 'البيانات مكشوفة في الملف');
+  const res = await js(`import('/js/export/backup.js').then(async (b) => {
+    const box = ${raw};
+    const bad = await b.decrypt(box, 'غلط');
+    const good = JSON.parse(await b.decrypt(box, 'سر-1234'));
+    return { bad, tasks: good.tasks.length };
+  })`);
+  assert.equal(res.bad, null, 'كلمة السر الغلط فتحت الملف');
+  assert.equal(res.tasks, tasks);
 });
 
 const dayOn = () => js(`[...document.querySelectorAll('#days .day-btn')].findIndex((b) => b.classList.contains('on'))`);
