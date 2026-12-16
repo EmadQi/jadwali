@@ -96,6 +96,7 @@ jobs:
     name: اختبار على أندرويد (${{ matrix.api }})
     needs: build
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:
