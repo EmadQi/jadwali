@@ -48,9 +48,10 @@ dependencies {
     implementation "androidx.core:core-splashscreen:$coreSplashScreenVersion"
     // قائمة مهام الودجت (RemoteCollectionItems) على كل نسخ أندرويد
     implementation "androidx.core:core-remoteviews:1.1.0"
-    // قراءة علبة الدواء داخل الجوال بدون إنترنت (النماذج داخل التطبيق)
-    implementation "com.google.mlkit:barcode-scanning:17.3.0"
-    implementation "com.google.mlkit:text-recognition:16.0.1"
+    // قراءة علبة الدواء داخل الجوال: النماذج من خدمات قوقل (تنزل مرة وحدة)، عشان حجم التطبيق يبقى صغير.
+    // النسخ اللي فيها النماذج داخل التطبيق كبّرته من 4 إلى 68 ميقا
+    implementation "com.google.android.gms:play-services-mlkit-barcode-scanning:18.3.1"
+    implementation "com.google.android.gms:play-services-mlkit-text-recognition:19.0.1"
     // قراءات الساعة الذكية (Health Connect)
     implementation "androidx.health.connect:connect-client:1.1.0"
     implementation "org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2"

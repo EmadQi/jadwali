@@ -638,7 +638,9 @@ await step('تصوير العلبة: يقرأ الاسم والتركيز وال
   const r = await js(`(async () => {
     const { code, blob } = await ${boxImage};
     const e = await import('/js/scan/engine.js');
-    const t = Date.now(); const raw = await e.analyzeImage(blob);
+    // أول مرة ممكن النموذج للحين ينزل من خدمات قوقل: نعيد لين دقيقتين
+    let raw, t;
+    for (let i = 0; ; i++) { t = Date.now(); try { raw = await e.analyzeImage(blob); break; } catch (err) { if (err.code !== 'NOT_READY' || i > 24) throw err; await new Promise((r) => setTimeout(r, 5000)); } }
     return { code, caps: e.capabilities(), raw, ms: Date.now() - t };
   })()`);
   console.log(`   القراءة خلال ${r.ms}ms: ${r.raw.blocks.map((b) => b.text).join(' / ')} | ${r.raw.barcodes.map((b) => b.format + ':' + b.raw).join(' ')}`);

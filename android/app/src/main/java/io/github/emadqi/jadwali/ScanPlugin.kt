@@ -18,7 +18,7 @@ import com.google.mlkit.vision.text.latin.TextRecognizerOptions
 import java.util.concurrent.Executors
 
 /**
- * قراءة صورة علبة الدواء داخل الجوال (ML Kit، بدون إنترنت).
+ * قراءة صورة علبة الدواء داخل الجوال (ML Kit من خدمات قوقل: النماذج تنزل مرة وحدة، والقراءة بعدها بدون إنترنت).
  * يرجّع نفس شكل www/js/scan/engine.js: { barcodes: [{ raw, format }], blocks: [{ text, height }] }
  */
 @CapacitorPlugin(name = "Scan")
@@ -58,7 +58,10 @@ class ScanPlugin : Plugin() {
                 }
                 call.resolve(JSObject().put("barcodes", outCodes).put("blocks", outBlocks))
             } catch (e: Exception) {
-                call.reject("صار خطأ في قراءة الصورة", e)
+                // النموذج للحين ينزل من خدمات قوقل (أول مرة بس)
+                val waiting = generateSequence(e as Throwable) { it.cause }.any { it is com.google.mlkit.common.MlKitException && it.errorCode == com.google.mlkit.common.MlKitException.UNAVAILABLE }
+                if (waiting) call.reject("القارئ يتجهّز (ينزل أول مرة). جرّب بعد دقيقة.", "NOT_READY", e)
+                else call.reject("صار خطأ في قراءة الصورة", e)
             }
         }
     }

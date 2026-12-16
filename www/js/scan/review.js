@@ -67,7 +67,7 @@ export function openScan({ onApply }) {
       await feed(await analyzeImage(file));
     } catch (e) {
       console.error(e);
-      message = 'صار خطأ في قراءة الصورة. جرّب مرة ثانية.';
+      message = e?.code === 'NOT_READY' ? 'القارئ يتجهّز أول مرة (ينزل من خدمات قوقل). جرّب بعد دقيقة.' : 'صار خطأ في قراءة الصورة. جرّب مرة ثانية.';
     }
     busy = false; render();
   }

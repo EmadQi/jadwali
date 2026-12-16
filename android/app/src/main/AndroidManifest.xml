@@ -43,6 +43,11 @@
             </intent-filter>
         </activity-alias>
 
+        <!-- نماذج قراءة العلبة تنزل مع تثبيت التطبيق بدل أول تصوير -->
+        <meta-data
+            android:name="com.google.mlkit.vision.DEPENDENCIES"
+            android:value="barcode,ocr" />
+
         <!-- التنبيهات: المنبّه وأزراره، وترجع بعد تشغيل الجوال أو تغيير الوقت أو تحديث التطبيق -->
         <receiver
             android:name=".ReminderReceiver"
