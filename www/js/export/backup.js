@@ -8,7 +8,13 @@ import { isNative } from '../native.js';
 /* ---------- التشفير بكلمة سر (اختياري) ----------
    AES-GCM بمفتاح من كلمة السر (PBKDF2-SHA256). كلمة السر ما تنحفظ في أي مكان */
 const ITER = 250000;
-const b64 = (buf) => btoa(String.fromCharCode(...new Uint8Array(buf)));
+// على دفعات: String.fromCharCode(...كل البايتات) يطيّح مع البيانات الكبيرة (Maximum call stack)
+function b64(buf) {
+  const a = new Uint8Array(buf);
+  let s = '';
+  for (let i = 0; i < a.length; i += 0x8000) s += String.fromCharCode.apply(null, a.subarray(i, i + 0x8000));
+  return btoa(s);
+}
 const unb64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
 async function keyFrom(pass, salt, iter) {
   const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pass), 'PBKDF2', false, ['deriveKey']);

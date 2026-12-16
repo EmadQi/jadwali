@@ -90,3 +90,4 @@
 - (16 ديسمبر، فحص الأمان) آخر تعديل يضيع لو انقتل التطبيق قبل ما يكتب WebView على القرص: كل حفظ ينكتب فوراً في files/save-mirror.json (JadwaliPlugin.mirrorSave)، ووقت الفتح لو أحدث من jadwali:saved-at نرجع له (store.restoreMirror).
 - (16 ديسمبر، فحص الأمان) أي تطبيق كان يقدر يفتح MainActivity بـ extra «reminder» ويفتح نافذة: طلبات الفتح من تنبيهاتنا والودجت فيها رمز سري (Reminders.token)، واللي بدونه ينتجاهل. أي PendingIntent جديد يفتح شاشة لازم يحط EXTRA_TOKEN.
 - (16 ديسمبر) صلاحية INTERNET تبقى: WebView يحتاجها يفتح ملفاته الداخلية (https://localhost)، والتطبيق ما يتصل بأي سيرفر.
+- (16 ديسمبر) `String.fromCharCode(...bytes)` يطيّح مع البيانات الكبيرة (Maximum call stack) والخطأ ينمسك بصمت: أي تحويل base64 يكون على دفعات (b64 في backup.js).
