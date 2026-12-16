@@ -44,10 +44,21 @@ async function attach() {
   await until('رسم الواجهة', () => js(`document.querySelectorAll('.tab-btn').length === 2`));
 }
 const send = (method, params = {}) => new Promise((ok) => { const id = ++seq; pending.set(id, ok); ws.send(JSON.stringify({ id, method, params })); });
-async function js(expression) {
+async function evaluate(expression) {
   let timer;
-  const r = await Promise.race([send('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true }),
-    new Promise((_, no) => { timer = setTimeout(() => no(new Error('js: ما رد خلال 60 ثانية')), 60_000); })]).finally(() => clearTimeout(timer));
+  try {
+    return await Promise.race([send('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true }),
+      new Promise((_, no) => { timer = setTimeout(() => no(new Error('js: ما رد خلال 30 ثانية')), 30_000); })]);
+  } finally { clearTimeout(timer); }
+}
+async function js(expression) {
+  let r;
+  try { r = await evaluate(expression); } catch (e) {
+    // الصفحة ما ردّت (التطبيق في الخلفية أو انقطع الاتصال): نرجّع التطبيق للواجهة ونتصل من جديد ونعيد مرة
+    console.log(`   ↻ ${e.message}: نعيد الاتصال`);
+    ws?.close(); launch(); await attach();
+    r = await evaluate(expression);
+  }
   const x = r.result?.exceptionDetails;
   if (r.error || x) throw new Error(r.error?.message || x.exception?.description || x.text);
   return r.result.result.value;
