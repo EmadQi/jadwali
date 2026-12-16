@@ -315,8 +315,8 @@ await step('الودجت: يتضاف من الإعدادات، ويعرض مها
   await click('.settings .btn', 'أضف الودجت');
   await sleep(2000);
   await shot('widget-pin-dialog');
-  console.log('   نافذة الإضافة:', screenText().slice(0, 400));
-  await tapUi('إضافة الودجت', /text="(Add|ADD|Add automatically|Add to home screen|إضافة)"[^>]*clickable="true"|clickable="true"[^>]*text="(Add|ADD|Add automatically|Add to home screen|إضافة)"/);
+  // الزر «Add to home screen» (أندرويد 15 و17)، ونضغط على وسطه
+  await tapUi('إضافة الودجت', /text="(Add to home screen|Add|ADD|Add automatically|إضافة)"/);
   await until('انضاف', async () => (await js(`Capacitor.Plugins.Widget.getStatus()`)).count > 0);
   while (await js(`!!document.querySelector('.sheet-wrap.open')`)) { back(); await sleep(500); }
 
@@ -338,7 +338,7 @@ await step('الودجت: يتضاف من الإعدادات، ويعرض مها
   await shot('widget-dose-open');
   while (await js(`!!document.querySelector('.sheet-wrap.open')`)) { back(); await sleep(500); }
 
-  await js(`import('/js/store.js').then((s) => { s.update((x) => { x.tasks = x.tasks.filter((y) => !y.title.startsWith('مهمة الودجت')); x.meds = x.meds.map((m) => ({ ...m, remind: false })); }); return s.flush(); })`);
+  await js(`import('/js/store.js').then((s) => { s.update((x) => { x.tasks = x.tasks.filter((y) => !y.title.startsWith('مهمة الودجت')); x.meds = x.meds.map((m) => (m.id === 't1' ? { ...m, remind: false } : m)); }); return s.flush(); })`);
   await until('الودجت فضى', async () => !(await js(`Capacitor.Plugins.Widget.preview()`)).rows.some((r) => r.startsWith('مهمة الودجت')));
 });
 
