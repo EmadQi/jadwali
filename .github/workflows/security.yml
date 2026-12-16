@@ -1,0 +1,75 @@
+# فحص الأمان والخصوصية (يدوي): الأسرار، والمكتبات المعرّضة، وفحص APK الثابت.
+# كل شي داخل Actions، وما يرسل الكود ولا الـ APK لأي موقع خارجي. النتائج تنطبع في السجل.
+name: فحص الأمان
+
+on:
+  workflow_dispatch:
+  push:
+    branches-ignore: [main]
+    paths: ['.github/workflows/security.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  secrets:
+    name: الأسرار (gitleaks)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with: { fetch-depth: 0 }
+      - name: gitleaks على كامل التاريخ (القيم مخفية)
+        run: |
+          docker run --rm -v "$PWD:/repo" -w /repo ghcr.io/gitleaks/gitleaks:latest \
+            detect --source /repo --redact --no-banner --report-format json --report-path /repo/gitleaks.json --exit-code 0 --log-opts="--all"
+          echo "عدد النتائج: $(jq length gitleaks.json)"
+          jq -r '.[] | "- \(.RuleID) | \(.File):\(.StartLine) | commit \(.Commit[0:7])"' gitleaks.json
+
+  deps:
+    name: المكتبات المعرّضة (osv-scanner)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 22 }
+      - uses: actions/setup-java@v5
+        with: { distribution: temurin, java-version: 21 }
+      - name: npm و Capacitor
+        run: npm ci --ignore-scripts && npx cap sync android
+      - name: قفل نسخ Gradle (gradle.lockfile) عشان osv-scanner يقرأها
+        working-directory: android
+        run: |
+          cat > /tmp/lock.gradle <<'EOF'
+          allprojects { dependencyLocking { lockAllConfigurations() } }
+          EOF
+          ./gradlew --no-daemon -q --init-script /tmp/lock.gradle :app:dependencies --configuration releaseRuntimeClasspath --write-locks > /dev/null
+          ls -la app/gradle.lockfile
+      - name: osv-scanner
+        run: |
+          docker run --rm -v "$PWD:/src" ghcr.io/google/osv-scanner:latest scan source \
+            -L /src/package-lock.json -L /src/android/app/gradle.lockfile --format table || true
+
+  apk:
+    name: فحص APK (MobSF ثابت)
+    runs-on: ubuntu-latest
+    steps:
+      - name: آخر APK من Releases
+        run: curl -sL -o jadwali.apk https://github.com/${{ github.repository }}/releases/latest/download/jadwali.apk && ls -la jadwali.apk
+      - name: MobSF
+        run: |
+          docker run -d --name mobsf -p 8000:8000 -e MOBSF_API_KEY=local-only-key opensecurity/mobile-security-framework-mobsf:latest
+          for i in $(seq 1 60); do curl -sf localhost:8000/api/v1/scans -H 'Authorization: local-only-key' >/dev/null && break; sleep 5; done
+          H=$(curl -s -F file=@jadwali.apk localhost:8000/api/v1/upload -H 'Authorization: local-only-key' | jq -r .hash)
+          curl -s -X POST --data "hash=$H" localhost:8000/api/v1/scan -H 'Authorization: local-only-key' > /dev/null
+          curl -s -X POST --data "hash=$H" localhost:8000/api/v1/report_json -H 'Authorization: local-only-key' > report.json
+          curl -s -X POST --data "hash=$H" localhost:8000/api/v1/scorecard -H 'Authorization: local-only-key' > score.json || true
+          echo "== النتيجة"; jq -c '{security_score: .security_score, grade: .grade}' score.json || true
+          jq -r '.high[]?, .warning[]? | "- [\(.section // "")] \(.title)"' score.json || true
+          echo "== الصلاحيات"; jq -r '.permissions | to_entries[] | "- \(.key) (\(.value.status))"' report.json
+          echo "== تحليل المانيفست"; jq -r '.manifest_analysis.manifest_findings[]? | "- [\(.severity)] \(.title // .rule) | \(.component // [] | join(","))"' report.json
+          echo "== الشبكة"; jq -c '.network_security' report.json | head -c 3000; echo
+          echo "== الكود (عالي ومتوسط)"; jq -r '.code_analysis.findings | to_entries[] | select(.value.metadata.severity=="high" or .value.metadata.severity=="warning") | "- [\(.value.metadata.severity)] \(.key): \(.value.metadata.description[0:160]) | \(.value.files | keys | .[0:4] | join(", "))"' report.json
+          echo "== الأسرار المحتملة"; jq -r '.secrets[]?' report.json | head -20
+          echo "== الروابط"; jq -r '.urls[]?.urls[]?' report.json | sort -u | head -40
+          echo "== المكتبات المتتبّعة"; jq -r '.trackers.trackers[]?.name' report.json
+          echo "== debuggable / backup"; jq -r '.manifest_analysis.manifest_findings[]? | select((.title // "") | test("ebug|ackup|leartext")) | .title' report.json
