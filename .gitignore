@@ -8,3 +8,5 @@ test-output/
 *.p12
 *.keystore
 *.jks
+# خط ثمانية: ينزل وقت بناء APK بس (رخصته تمنع رفعه في مكان عام)
+www/fonts/thmanyah-*

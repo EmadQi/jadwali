@@ -4,7 +4,7 @@ import { h, icon, openSheet, choose, toast, segmented, swatches, field } from '.
 import { ACCENTS, FONTS, SCALES, TABLE_SIZES, TASK_COLORS, CITIES, DESIGNS } from './constants.js';
 import { prayerTimes, locationOf, detectLocation } from './prayer.js';
 import { fmt } from './time.js';
-import { setBars } from './native.js';
+import { setBars, isNative } from './native.js';
 import { remindersSection } from './reminders.js';
 import { openFeedback } from './feedback.js';
 import { exportBackup, importBackup } from './export/backup.js';
@@ -145,7 +145,8 @@ export function openSettings() {
     // مع رمل وزجاج المعاينة تاخذ لون التصميم نفسه
     const accent = original ? s.accent : 'var(--accent)';
     const fontKey = original ? 'font' : 'designFont';
-    const fontChoices = original ? FONTS : [{ id: 'auto', name: 'خط التصميم', family: 'inherit' }, ...FONTS];
+    const fonts = FONTS.filter((f) => isNative || !f.native);
+    const fontChoices = original ? fonts : [{ id: 'auto', name: 'خط التصميم', family: 'inherit' }, ...fonts];
 
     sheet.setBody(h('div', { class: 'form settings' },
       h('div', { class: 'preview' },

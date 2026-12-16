@@ -277,6 +277,22 @@ await step('كورس قديم انضاف بعد ما خلص: جرعاته كام
   await js(`import('/js/store.js').then((s) => { s.update((x) => { x.meds = x.meds.filter((m) => m.id !== 'old1' && m.name !== 'جديد قديم'); }); return s.flush(); })`);
 });
 
+await step('خط ثمانية: موجود في قائمة الخطوط ويتحمّل، ويبقى بعد إعادة الفتح', async () => {
+  await click('#btn-settings');
+  await click('.settings .font-option', 'ثمانية');
+  await until('الخط تغيّر', () => js(`getComputedStyle(document.documentElement).getPropertyValue('--font').includes('Thmanyah')`));
+  await js(`document.querySelector('.settings .font-option[aria-checked="true"]').scrollIntoView({ block: 'center' })`);
+  await shot('font-thmanyah');
+  while (await js(`!!document.querySelector('.sheet-wrap.open')`)) { back(); await sleep(500); }
+  await sleep(1500);
+  kill(); launch(); await attach();
+  await until('الخط تحمّل بعد الفتح', () => js(`Promise.all(['400', '700'].map((w) => document.fonts.load(w + " 16px 'Thmanyah Sans'", 'جدولي'))).then((r) => r.every((f) => f.some((x) => x.status === 'loaded'))).catch(() => false)`));
+  assert.ok(await js(`getComputedStyle(document.documentElement).getPropertyValue('--font').includes('Thmanyah')`), 'الخط ما انحفظ');
+  await shot('app-thmanyah');
+  const k = (await data()).settings.design === 'original' ? 'font' : 'designFont';
+  await setting(k, k === 'font' ? 'ibm' : 'auto');
+});
+
 await step('قسم التنبيهات في الإعدادات والتنبيه التجريبي', async () => {
   await click('#btn-settings');
   await click('.settings .btn', 'جرّب تنبيه');

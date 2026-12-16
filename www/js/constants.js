@@ -15,6 +15,8 @@ export const FONTS = [
   { id: 'tajawal', name: 'تجوّل', family: "'Tajawal'" },
   { id: 'cairo', name: 'القاهرة', family: "'Cairo'" },
   { id: 'kufi', name: 'نوتو كوفي', family: "'Noto Kufi Arabic'" },
+  // native: في تطبيق أندرويد بس (ملفه ينزل وقت البناء)
+  { id: 'thmanyah', name: 'ثمانية', family: "'Thmanyah Sans'", native: true },
 ];
 
 // تصاميم الواجهة: id يروح لـ data-design (الأصلي بدون)، bar = لون شريط المتصفح نهاري/ليلي
