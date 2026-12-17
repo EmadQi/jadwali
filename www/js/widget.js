@@ -61,15 +61,15 @@ export function setupWidget() {
 /* ---------- قسم الإعدادات ---------- */
 
 // زر «أضف الودجت»: الجوال يسأل المستخدم وين يحطه. لو الشاشة الرئيسية ما تدعم الطلب، نشرح الطريقة اليدوية
-const MANUAL = 'اضغط مطولاً على مكان فاضي في الشاشة الرئيسية، ثم «الأدوات» (Widgets)، وابحث عن «جدولي».';
+const MANUAL = 'اضغط مطولاً على مكان فارغ في الشاشة الرئيسية، ثم «الأدوات» (Widgets)، وابحث عن «جدولي».';
 export function widgetSection() {
   if (!Widget) return null;
   const box = h('div');
   const fill = (st) => box.replaceChildren(
-    h('p', { class: 'field-hint' }, st.count ? 'مضاف على الشاشة الرئيسية ✓ يعرض مهام اليوم والجرعة الجاية.' : 'مهام اليوم والجرعة الجاية على الشاشة الرئيسية، بدون ما تفتح التطبيق.'),
+    h('p', { class: 'field-hint' }, st.count ? 'مضاف إلى الشاشة الرئيسية ✓ يعرض مهام اليوم والجرعة القادمة.' : 'مهام اليوم والجرعة القادمة على الشاشة الرئيسية، بدون فتح التطبيق.'),
     st.canPin ? h('button', { type: 'button', class: 'btn btn-ghost btn-block', onclick: async () => {
       try { const r = await pinWidget(); if (!r.asked) toast(MANUAL); } catch (e) { console.error(e); toast(MANUAL); }
-    } }, icon('plus'), st.count ? 'أضف ودجت ثاني' : 'أضف الودجت للشاشة الرئيسية') : h('p', { class: 'field-hint' }, MANUAL),
+    } }, icon('plus'), st.count ? 'أضف ودجت آخر' : 'أضف الودجت للشاشة الرئيسية') : h('p', { class: 'field-hint' }, MANUAL),
   );
   widgetStatus().then(fill).catch(() => fill({ count: 0, canPin: false }));
   return [h('h3', { class: 'section-title' }, 'الودجت'), box];

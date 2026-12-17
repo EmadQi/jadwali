@@ -141,7 +141,7 @@ export function buildDemo() {
 export async function loadDemo() {
   const ok = await choose({
     title: 'بيانات تجريبية',
-    message: 'نعبّي التطبيق بجدول وأدوية وقياسات لسنتين عشان تجرّب كل شي. بياناتك الحالية تنحفظ وترجع لما تمسح التجريبية.',
+    message: 'سيُملأ التطبيق بجدول وأدوية وقياسات لسنتين لتجرّب كل الخصائص. بياناتك الحالية تُحفظ وتعود عند مسح البيانات التجريبية.',
     options: [{ label: 'تحميل', value: true, kind: 'primary' }, { label: 'إلغاء', value: false }],
   });
   if (!ok) return;
@@ -149,7 +149,7 @@ export async function loadDemo() {
     if (!isDemo()) localStorage.setItem(SAVED, JSON.stringify(store.getState()));
     localStorage.setItem(FLAG, '1');
   } catch {
-    toast('ما قدرت أحفظ بياناتك قبل التجربة، فما حمّلت التجريبية. ما تغيّر شي.', { error: true });
+    toast('تعذّر حفظ بياناتك قبل التجربة، فلم تُحمَّل البيانات التجريبية. لم يتغيّر شيء.', { error: true });
     return;
   }
   store.replaceAll(buildDemo());
@@ -159,7 +159,7 @@ export async function loadDemo() {
 export async function clearDemo() {
   const ok = await choose({
     title: 'مسح البيانات التجريبية',
-    message: 'تنمسح كل البيانات التجريبية (حتى اللي عدّلته عليها)، وترجع بياناتك اللي كانت قبل.',
+    message: 'ستُمسح كل البيانات التجريبية (حتى ما عدّلته فيها)، وتعود بياناتك السابقة.',
     options: [{ label: 'مسح', value: true, kind: 'danger' }, { label: 'إلغاء', value: false }],
   });
   if (!ok) return;

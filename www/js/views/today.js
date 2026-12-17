@@ -5,7 +5,7 @@ import { cardFor, statusMap } from './timeline.js';
 
 // «بعد ساعة و10 دقائق»
 export function inText(mins) {
-  if (mins < 1) return 'الحين';
+  if (mins < 1) return 'الآن';
   const hh = Math.floor(mins / 60), mm = mins % 60;
   const hs = hh === 0 ? '' : hh === 1 ? 'ساعة' : hh === 2 ? 'ساعتين' : hh <= 10 ? `${hh} ساعات` : `${hh} ساعة`;
   const ms = mm === 0 ? '' : mm === 1 ? 'دقيقة' : mm === 2 ? 'دقيقتين' : mm <= 10 ? `${mm} دقائق` : `${mm} دقيقة`;
@@ -41,15 +41,15 @@ export function renderToday(ctx) {
   return h('div', { class: 'today-view' },
     h('div', { class: 'today-hero' }, ring,
       h('div', { class: 'hero-text' },
-        h('b', null, checkable.length ? `أنجزت ${done} من ${checkable.length}` : 'يومك فاضي'),
-        h('span', null, !checkable.length ? 'أضف مهمة من زر +' : done === checkable.length ? 'خلصت كل شي، بالعافية 🎉' : next ? `التالي ${inText(toMin(next.start) - now)}` : 'ما بقي شي بوقت محدد'),
+        h('b', null, checkable.length ? `أنجزت ${done} من ${checkable.length}` : 'يومك فارغ'),
+        h('span', null, !checkable.length ? 'أضف مهمة من زر +' : done === checkable.length ? 'أنجزت كل شيء، أحسنت 🎉' : next ? `التالي ${inText(toMin(next.start) - now)}` : 'لم يبقَ شيء بوقت محدد'),
         nextPrayer ? h('span', { class: 'hero-prayer' }, icon('mosque'), `${nextPrayer.name} ${inText(toMin(nextPrayer.time) - now)}`) : null)),
     block('فاتتك', missed, 'is-missed'),
     block('الآن', nowItems, 'is-now'),
     block('التالي', next ? [next] : []),
     block('الباقي', rest),
     finished.length ? h('details', { class: 'today-done' },
-      h('summary', null, `خلصت (${finished.length})`),
+      h('summary', null, `المنجزة (${finished.length})`),
       h('div', { class: 'today-list' }, finished.map((it) => cardFor(it, { ...ctx, status: '' })))) : null,
   );
 }

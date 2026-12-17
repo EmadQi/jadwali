@@ -43,7 +43,7 @@ export function openSearch({ onPick }) {
     const q = input.value;
     const list = searchAll(q);
     results.replaceChildren(!q.trim() ? h('p', { class: 'muted search-hint' }, 'اكتب كلمة من العنوان أو الملاحظة أو التصنيف.')
-      : !list.length ? h('p', { class: 'muted search-hint' }, `ما لقيت شي عن «${q.trim()}».`)
+      : !list.length ? h('p', { class: 'muted search-hint' }, `لا توجد نتائج عن «${q.trim()}».`)
         : h('ul', { class: 'search-list' }, list.map((r) => h('li', null, h('button', {
           type: 'button', class: 'search-item', style: `--c:${r.color}`,
           onclick: () => { sheet.close(); setTimeout(() => onPick(r), 180); },

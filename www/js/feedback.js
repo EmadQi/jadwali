@@ -13,7 +13,7 @@ const FORM = {
 const TYPES = [
   { id: 'اقتراح', label: 'عندي اقتراح', icon: 'note' },
   { id: 'شكوى', label: 'عندي شكوى أو مشكلة', icon: 'warn' },
-  { id: 'إعجاب', label: 'عجبني التطبيق', icon: 'heart' },
+  { id: 'إعجاب', label: 'أعجبني التطبيق', icon: 'heart' },
 ];
 
 export const formUrl = (type, version) =>
@@ -22,7 +22,7 @@ export const formUrl = (type, version) =>
 export async function openFeedback() {
   const version = await appVersion();
   const pick = (t) => {
-    if (!navigator.onLine) { toast('يحتاج إنترنت. جرّب لما تتصل.', { error: true }); return; }
+    if (!navigator.onLine) { toast('يلزم الاتصال بالإنترنت. حاول بعد الاتصال.', { error: true }); return; }
     // رابط عادي: في أندرويد يفتح في متصفح الجوال، والتطبيق يبقى مكانه
     h('a', { href: formUrl(t.id, version), target: '_blank', rel: 'noopener noreferrer' }).click();
     sheet.close();
@@ -30,7 +30,7 @@ export async function openFeedback() {
   const sheet = openSheet({
     title: 'راسل المبرمج', size: 'small',
     body: h('div', null,
-      h('p', { class: 'dialog-msg' }, 'اختر نوع رسالتك، ويفتح لك نموذج قصير تكتبها فيه. ما ينرسل معها أي شي من أدويتك أو جدولك.'),
+      h('p', { class: 'dialog-msg' }, 'اختر نوع رسالتك، وسيُفتح لك نموذج قصير لكتابتها. لا يُرسل معها أي شيء من أدويتك أو جدولك.'),
       h('div', { class: 'actions' }, TYPES.map((t) => h('button', { type: 'button', class: 'action', onclick: () => pick(t) }, icon(t.icon), t.label)))),
   });
 }

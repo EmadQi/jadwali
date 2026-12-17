@@ -47,15 +47,15 @@ function askPassword({ title, message, confirm = false }) {
     const err = h('p', { class: 'dialog-msg', style: 'color:var(--danger,#c0392b);min-height:1.2em' });
     const ok = () => {
       const v = p1.value;
-      if (v.length < 4) { err.textContent = 'كلمة السر لازم تكون 4 خانات أو أكثر'; return; }
-      if (p2 && p2.value !== v) { err.textContent = 'كلمتين السر مو متطابقة'; return; }
+      if (v.length < 4) { err.textContent = 'يجب أن تكون كلمة السر 4 خانات أو أكثر'; return; }
+      if (p2 && p2.value !== v) { err.textContent = 'كلمتا السر غير متطابقتين'; return; }
       done = true; sheet.close(); resolve(v);
     };
     const sheet = openSheet({
       title, size: 'small',
       body: h('div', { class: 'pass-form' }, h('p', { class: 'dialog-msg' }, message), p1, p2, err,
         h('div', { class: 'dialog-actions' },
-          h('button', { type: 'button', class: 'btn btn-primary', onclick: ok }, 'تمام'),
+          h('button', { type: 'button', class: 'btn btn-primary', onclick: ok }, 'موافق'),
           h('button', { type: 'button', class: 'btn btn-ghost', onclick: () => sheet.close() }, 'إلغاء'))),
       onClose: () => { if (!done) resolve(null); },
     });
@@ -67,21 +67,21 @@ export async function exportBackup() {
   const data = { app: 'jadwali', exportedAt: new Date().toISOString(), ...store.getState() };
   const mode = await choose({
     title: 'حفظ نسخة',
-    message: 'تبغى تقفل الملف بكلمة سر؟ لو انقفل، محد يقدر يقرأ بياناتك الصحية من الملف بدونها.\nلو نسيت كلمة السر ما نقدر نرجّع الملف.',
+    message: 'هل تريد قفل الملف بكلمة سر؟ إذا قُفل فلن يستطيع أحد قراءة بياناتك الصحية من الملف بدونها.\nإذا نسيت كلمة السر فلا يمكن استرجاع الملف.',
     options: [{ label: 'بكلمة سر', value: 'pass', kind: 'primary' }, { label: 'بدون كلمة سر', value: 'plain' }],
   });
   if (!mode) return;
   let text = JSON.stringify(data, null, 1);
   if (mode === 'pass') {
-    const pass = await askPassword({ title: 'كلمة سر النسخة', message: 'اكتب كلمة سر واحفظها عندك. بتحتاجها وقت الاسترجاع.', confirm: true });
+    const pass = await askPassword({ title: 'كلمة سر النسخة', message: 'اكتب كلمة سر واحفظها لديك. ستحتاجها عند الاسترجاع.', confirm: true });
     if (!pass) return;
     try { text = JSON.stringify(await encrypt(text, pass)); }
-    catch (e) { console.error(e); toast('ما قدرت أقفل الملف بكلمة السر', { error: true }); return; }
+    catch (e) { console.error(e); toast('تعذّر قفل الملف بكلمة السر', { error: true }); return; }
   }
   const blob = new Blob([text], { type: 'application/json' });
   let r;
   try { r = await shareFile(blob, `jadwali-backup-${todayIso()}.json`, 'نسخة احتياطية من جدولي'); }
-  catch (e) { console.error(e); toast('ما قدرت أحفظ النسخة الاحتياطية', { error: true }); return; }
+  catch (e) { console.error(e); toast('تعذّر حفظ النسخة الاحتياطية', { error: true }); return; }
   if (r !== 'cancelled') toast(r === 'shared' ? 'تمت مشاركة النسخة' : 'تم حفظ النسخة في التنزيلات');
 }
 
@@ -102,28 +102,28 @@ export async function importBackup() {
   if (data && data.enc === 'aes-gcm') {
     let text = null;
     while (text === null) {
-      const pass = await askPassword({ title: 'الملف مقفول', message: 'هذي النسخة مقفولة بكلمة سر. اكتبها عشان نفتحها.' });
+      const pass = await askPassword({ title: 'الملف مقفل', message: 'هذه النسخة مقفلة بكلمة سر. اكتبها لفتحها.' });
       if (!pass) return;
       text = await decrypt(data, pass);
-      if (text === null) toast('كلمة السر غلط', { error: true });
+      if (text === null) toast('كلمة السر غير صحيحة', { error: true });
     }
     try { data = JSON.parse(text); } catch { data = null; }
   }
   try {
     if (!data || typeof data !== 'object' || !Array.isArray(data.tasks)) throw new Error('bad');
   } catch {
-    toast('الملف هذا مو نسخة احتياطية من جدولي');
+    toast('هذا الملف ليس نسخة احتياطية من جدولي');
     return;
   }
   const ok = await choose({
     title: 'استرجاع النسخة',
-    message: `النسخة فيها: ${count(data)}.\nبتستبدل كل بياناتك الحالية (${count(store.getState())}).`,
+    message: `النسخة فيها: ${count(data)}.\nستحل محل كل بياناتك الحالية (${count(store.getState())}).`,
     options: [{ label: 'استرجاع', value: true, kind: 'danger' }, { label: 'إلغاء', value: false }],
   });
   if (!ok) return;
   // نحتفظ بالبيانات الحالية احتياطاً قبل الاستبدال
   try { localStorage.setItem('jadwali:before-import', JSON.stringify(store.getState())); }
-  catch { toast('ما قدرت أحفظ نسخة من بياناتك الحالية قبل الاسترجاع، فوقفت. ما تغيّر شي.', { error: true }); return; }
+  catch { toast('تعذّر حفظ نسخة من بياناتك الحالية قبل الاسترجاع، فتوقّف الاسترجاع. لم يتغيّر شيء.', { error: true }); return; }
   store.replaceAll(data);
   toast('تم استرجاع النسخة');
 }

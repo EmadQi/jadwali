@@ -23,7 +23,7 @@ export function dayPicker(selected, onChange, { disabled = [] } = {}) {
 
 /* ---------- نموذج إضافة / تعديل ---------- */
 
-const REMIND_OPTIONS = [[0, 'وقتها'], [5, 'قبل 5 دقايق'], [10, 'قبل 10 دقايق'], [15, 'قبل ربع ساعة'], [30, 'قبل نص ساعة'], [60, 'قبل ساعة']];
+const REMIND_OPTIONS = [[0, 'في وقتها'], [5, 'قبل 5 دقائق'], [10, 'قبل 10 دقائق'], [15, 'قبل ربع ساعة'], [30, 'قبل نصف ساعة'], [60, 'قبل ساعة']];
 
 export function openTaskForm({ task = null, day }) {
   const { categories } = store.getState();
@@ -112,7 +112,7 @@ export function openTaskForm({ task = null, day }) {
       )),
       isNative && !noTime ? field('التنبيه', h('div', null,
         h('label', { class: 'switch-row' },
-          h('span', null, 'نبّهني', h('small', null, 'تنبيه على الجوال حتى لو التطبيق مقفل')),
+          h('span', null, 'نبّهني', h('small', null, 'تنبيه على الجوال حتى لو كان التطبيق مغلقًا')),
           h('input', { type: 'checkbox', class: 'switch', checked: d.remind !== null, onchange: (e) => { d.remind = e.target.checked ? lastRemind : null; render(); } })),
         d.remind === null ? null : h('div', { class: 'cat-chips remind-chips' }, REMIND_OPTIONS.map(([min, label]) => h('button', {
           type: 'button', class: 'chip', 'aria-pressed': String(d.remind === min), onclick: () => { d.remind = lastRemind = min; render(); },
@@ -133,7 +133,7 @@ export function openTaskForm({ task = null, day }) {
     if (!d.title.trim()) error = 'اكتب عنوان المهمة.';
     else if (!d.days.length) error = 'اختر يوماً واحداً على الأقل.';
     else if (!noTime && !d.start) error = 'حدّد وقت البداية، أو اختر «بدون وقت محدد».';
-    else if (!noTime && d.end && d.end === d.start) error = 'وقت النهاية لازم يختلف عن وقت البداية.';
+    else if (!noTime && d.end && d.end === d.start) error = 'يجب أن يختلف وقت النهاية عن وقت البداية.';
     if (error) { render(); sheet.body.scrollTo({ top: sheet.body.scrollHeight, behavior: 'smooth' }); return; }
 
     store.saveTask({
@@ -159,7 +159,7 @@ export function openCopy(task) {
   const render = () => {
     btn.disabled = !days.length;
     sheet.setBody(h('div', { class: 'form' },
-      h('p', { class: 'dialog-msg' }, `«${task.title}» — ينسخ نسخة مستقلة لكل يوم تختاره.`),
+      h('p', { class: 'dialog-msg' }, `«${task.title}» — تُنسخ نسخة مستقلة لكل يوم تختاره.`),
       dayPicker(days, (v) => { days = v; render(); }, { disabled: task.days }),
     ));
   };
@@ -179,7 +179,7 @@ export async function confirmDelete(task, day) {
   if (task.days.length > 1) {
     result = await choose({
       title: 'حذف المهمة',
-      message: `«${task.title}» موجودة في ${task.days.length} أيام. تحذفها من وين؟`,
+      message: `«${task.title}» موجودة في ${task.days.length} أيام. من أين تريد حذفها؟`,
       options: [
         { label: `من ${DAY_NAMES[day]} فقط`, value: 'one', kind: 'danger' },
         { label: 'من كل الأيام', value: 'all', kind: 'danger-soft' },
@@ -189,7 +189,7 @@ export async function confirmDelete(task, day) {
   } else {
     result = await choose({
       title: 'حذف المهمة',
-      message: `متأكد تبغى تحذف «${task.title}»؟ ما تقدر تتراجع بعد الحذف.`,
+      message: `هل تريد حذف «${task.title}»؟ لا يمكن التراجع بعد الحذف.`,
       options: [{ label: 'حذف', value: 'all', kind: 'danger' }, { label: 'إلغاء', value: null }],
     });
   }

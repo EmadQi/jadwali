@@ -268,12 +268,12 @@ object Reminders {
             NotificationCompat.Builder(c, if (kind in CHANNELS) kind else "dose")
                 .setSmallIcon(R.drawable.ic_notify).setColor(c.getColor(R.color.notify))
                 .setContentTitle(PUBLIC_TITLES[kind] ?: "تذكير من جدولي")
-                .setContentText("افتح القفل عشان تشوف التفاصيل")
+                .setContentText("افتح القفل لعرض التفاصيل")
                 .setWhen(item.getLong("due")).setShowWhen(true)
                 .build()
         )
         if (kind == "dose") b.addAction(0, "أخذتها", button(ACTION_TAKEN))
-        if (kind == "dose" || kind == "measure") b.addAction(0, "ذكّرني بعد 10 دقايق", button(ACTION_SNOOZE))
+        if (kind == "dose" || kind == "measure") b.addAction(0, "ذكّرني بعد 10 دقائق", button(ACTION_SNOOZE))
         try {
             NotificationManagerCompat.from(c).notify(id, NOTIFICATION_ID, b.build())
         } catch (e: Exception) {

@@ -40,7 +40,7 @@ const brand = (title, sub) => {
 
 const foot = () => h('footer', { class: 'x-foot' }, `جدولي · ${fmtDate(new Date())}`);
 
-const empty = (day) => h('p', { class: 'x-empty' }, `ما فيه شي يوم ${DAY_NAMES[day]}.`);
+const empty = (day) => h('p', { class: 'x-empty' }, `لا يوجد شيء يوم ${DAY_NAMES[day]}.`);
 
 // يبني محتوى التصدير داخل الحاوية
 function build(host, opts) {
@@ -128,10 +128,10 @@ export function openExport({ day, view }) {
         return;
       }
       const r = await shareFile(result.blob, result.name, title);
-      if (r === 'saved') toast('المشاركة غير متاحة هنا، فحفظت الملف');
+      if (r === 'saved') toast('المشاركة غير متاحة هنا، فتم حفظ الملف');
     } catch (e) {
       console.error(e);
-      toast('ما قدرت أحفظ الملف', { error: true });
+      toast('تعذّر حفظ الملف', { error: true });
     }
   }
 

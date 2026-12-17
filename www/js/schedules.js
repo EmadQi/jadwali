@@ -4,7 +4,7 @@ import * as store from './store.js';
 import { h, icon, openSheet, choose, toast, field } from './ui.js';
 
 const SUGGEST = ['الدراسة', 'النادي', 'الاختبارات', 'رمضان'];
-const countText = (n) => (n === 0 ? 'فاضي' : n === 1 ? 'مهمة' : n === 2 ? 'مهمتان' : n <= 10 ? `${n} مهام` : `${n} مهمة`);
+const countText = (n) => (n === 0 ? 'فارغ' : n === 1 ? 'مهمة' : n === 2 ? 'مهمتان' : n <= 10 ? `${n} مهام` : `${n} مهمة`);
 
 function scheduleForm(existing = null) {
   const { schedules } = store.getState();
@@ -22,10 +22,10 @@ function scheduleForm(existing = null) {
         type: 'button', class: 'chip chip-sm', onclick: () => { name.value = s; if (s === 'رمضان') { replace = true; render(); } },
       }, s))),
       h('label', { class: 'switch-row' },
-        h('span', null, 'بديل عن باقي الجداول', h('small', null, 'لما تشغّله يخفي الجداول الثانية، مثل جدول رمضان أو الإجازة')),
+        h('span', null, 'بديل عن باقي الجداول', h('small', null, 'عند تشغيله يُخفي الجداول الأخرى، مثل جدول رمضان أو الإجازة')),
         h('input', { type: 'checkbox', class: 'switch', checked: replace, onchange: (e) => { replace = e.target.checked; } })),
       existing ? null : field('يبدأ', h('div', { class: 'option-list' },
-        [{ id: null, name: 'فاضي' }, ...schedules.map((s) => ({ id: s.id, name: `نسخة من «${s.name}»` }))].map((o) => h('button', {
+        [{ id: null, name: 'فارغ' }, ...schedules.map((s) => ({ id: s.id, name: `نسخة من «${s.name}»` }))].map((o) => h('button', {
           type: 'button', class: 'option-row', 'aria-pressed': String(copy === o.id), onclick: () => { copy = o.id; render(); },
         }, h('span', { class: 'radio-dot' }), o.name)))),
       err));
@@ -51,7 +51,7 @@ export function openSchedules() {
     const { schedules, tasks } = store.getState();
     const shown = store.visibleIds();
     sheet.setBody(h('div', { class: 'form' },
-      h('p', { class: 'muted' }, 'شغّل الجداول اللي تبغى تشوفها مع بعض. الأدوية والمواعيد تظهر دائماً.'),
+      h('p', { class: 'muted' }, 'شغّل الجداول التي تريد عرضها معًا. الأدوية والمواعيد تظهر دائماً.'),
       h('div', { class: 'option-list' }, schedules.map((s) => {
         const n = tasks.filter((t) => t.scheduleId === s.id).length;
         const on = s.visible !== false;
@@ -75,7 +75,7 @@ export function openSchedules() {
 async function remove(s, n) {
   const ok = await choose({
     title: 'حذف الجدول',
-    message: n ? `«${s.name}» فيه ${countText(n)} وبتنحذف معه. ما تقدر ترجعها.` : `متأكد تبغى تحذف «${s.name}»؟`,
+    message: n ? `«${s.name}» فيه ${countText(n)} وستُحذف معه. لا يمكن استرجاعها.` : `هل تريد حذف «${s.name}»؟`,
     options: [{ label: 'حذف', value: true, kind: 'danger' }, { label: 'إلغاء', value: false }],
   });
   if (ok) { store.deleteSchedule(s.id); toast('تم حذف الجدول'); }

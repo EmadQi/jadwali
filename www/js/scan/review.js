@@ -53,7 +53,7 @@ export function openScan({ onApply }) {
     if (result.expiry) pick.expiry = result.expiry;
     pick.batch ||= result.batch || '';
     const got = codes.length || text.names.length || text.strengths.length || text.expiry;
-    message = got ? '' : 'ما قدرت أقرأ شي واضح من الصورة. قرّب الكاميرا، وخل الإضاءة قوية، وصوّر الوجه اللي فيه الاسم.';
+    message = got ? '' : 'تعذّرت قراءة شيء واضح من الصورة. قرّب الكاميرا، واجعل الإضاءة قوية، وصوّر الوجه الذي فيه الاسم.';
     render();
   }
 
@@ -67,7 +67,7 @@ export function openScan({ onApply }) {
       await feed(await analyzeImage(file));
     } catch (e) {
       console.error(e);
-      message = e?.code === 'NOT_READY' ? 'القارئ يتجهّز أول مرة (ينزل من خدمات قوقل). جرّب بعد دقيقة.' : 'صار خطأ في قراءة الصورة. جرّب مرة ثانية.';
+      message = e?.code === 'NOT_READY' ? 'القارئ قيد التجهيز أول مرة (يُحمَّل من خدمات قوقل). حاول بعد دقيقة.' : 'حدث خطأ في قراءة الصورة. حاول مرة أخرى.';
     }
     busy = false; render();
   }
@@ -107,16 +107,16 @@ export function openScan({ onApply }) {
 
     sheet.setBody(h('div', { class: 'form' },
       !caps.barcode && !caps.text ? h('p', { class: 'info-note' }, icon('bell'),
-        isNative ? 'قراءة الصور ما وصلت لهذي النسخة، بتنضاف في تحديث جاي. تقدر تجرّب الشاشة.'
-          : 'قراءة الصور تشتغل في تطبيق أندرويد. المتصفح هذا ما يدعمها، لكن تقدر تجرّب الشاشة.') : null,
+        isNative ? 'قراءة الصور غير متوفرة في هذه النسخة، وستُضاف في تحديث قادم. يمكنك تجربة الشاشة.'
+          : 'قراءة الصور تعمل في تطبيق أندرويد. هذا المتصفح لا يدعمها، لكن يمكنك تجربة الشاشة.') : null,
 
       !shots ? h('ul', { class: 'scan-tips' },
-        h('li', null, 'صوّر الوجه اللي فيه ', h('b', null, 'اسم الدواء'), ' بخط كبير.'),
+        h('li', null, 'صوّر الوجه الذي فيه ', h('b', null, 'اسم الدواء'), ' بخط كبير.'),
         h('li', null, 'صوّر ', h('b', null, 'الرمز المربع'), ' على جنب العلبة لقراءة تاريخ الانتهاء ورقم التشغيلة.'),
-        h('li', null, 'تقدر تصوّر أكثر من صورة، والنتائج تنجمع.')) : null,
+        h('li', null, 'يمكنك التقاط أكثر من صورة، وتُجمع النتائج.')) : null,
 
       h('div', { class: 'scan-buttons' },
-        h('button', { type: 'button', class: 'btn btn-primary', disabled: busy, onclick: () => shoot(true) }, icon('camera'), shots ? 'صورة ثانية' : 'الكاميرا'),
+        h('button', { type: 'button', class: 'btn btn-primary', disabled: busy, onclick: () => shoot(true) }, icon('camera'), shots ? 'صورة أخرى' : 'الكاميرا'),
         h('button', { type: 'button', class: 'btn btn-ghost', disabled: busy, onclick: () => shoot(false) }, icon('image'), 'من الصور')),
 
       busy ? h('div', { class: 'scan-busy', role: 'status' }, h('span', { class: 'spinner' }), 'جاري قراءة الصورة…') : null,
@@ -124,7 +124,7 @@ export function openScan({ onApply }) {
       message ? h('div', { class: 'form-error', role: 'alert' }, message) : null,
 
       existing && pick.expiry ? h('div', { class: 'panel scan-existing' },
-        h('p', null, h('b', null, `هذا الدواء عندك: ${existing.name}`), h('br'), 'تبغى تحدّث تاريخ الصلاحية فقط؟'),
+        h('p', null, h('b', null, `هذا الدواء موجود لديك: ${existing.name}`), h('br'), 'هل تريد تحديث تاريخ الصلاحية فقط؟'),
         h('button', { type: 'button', class: 'btn btn-ghost btn-block', onclick: () => updateExpiryOnly(existing) }, icon('check'), 'تحديث الصلاحية فقط')) : null,
 
       shots ? h('div', { class: 'form' },
@@ -136,7 +136,7 @@ export function openScan({ onApply }) {
           h('label', { class: 'time-field' }, h('span', null, 'رقم التشغيلة'), batchInput)),
         expDays !== null && expDays < 0 ? h('div', { class: 'form-error' }, `⚠️ هذا الدواء منتهي الصلاحية منذ ${fmtDateLong(fromIso(pick.expiry))}.`) : null,
         expDays !== null && expDays >= 0 && expDays <= 30 ? h('p', { class: 'field-hint warn-text' }, `ينتهي ${relDays(expDays)}.`) : null,
-        h('p', { class: 'info-note' }, icon('note'), 'راجع المعلومات قبل الحفظ، القراءة الآلية ممكن تخطئ. بعدها تكمّل الأوقات في نموذج الدواء.'),
+        h('p', { class: 'info-note' }, icon('note'), 'راجع المعلومات قبل الحفظ، فالقراءة الآلية قد تخطئ. بعدها أكمل الأوقات في نموذج الدواء.'),
       ) : null,
     ));
   }

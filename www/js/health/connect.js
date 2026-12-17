@@ -77,18 +77,18 @@ async function connect(rerender) {
   if (st?.available !== 'ok') { await plugin.openSettings(); return; }
   const after = await plugin.request();
   status = after;
-  if (!after.granted.length) { toast('ما انسمح لجدولي يقرأ من Health Connect'); rerender(); return; }
+  if (!after.granted.length) { toast('لم يُسمح لجدولي بالقراءة من Health Connect'); rerender(); return; }
   setWatch({ on: true });
   try {
     const n = await syncWatch();
-    toast(n ? `انسحبت ${n} قراءة من الساعة` : 'انربطت. ما لقيت قراءات للحين');
-  } catch { toast('انربطت، بس ما قدرت أسحب القراءات. جرّب «زامن الحين»'); }
+    toast(n ? `تم جلب ${n} قراءة من الساعة` : 'تم الربط. لا توجد قراءات حتى الآن');
+  } catch { toast('تم الربط، لكن تعذّر جلب القراءات. جرّب «مزامنة الآن»'); }
   rerender();
 }
 
 // بطاقة «الساعة الذكية» في صفحة القياسات
 export function watchCard(rerender) {
-  if (!plugin) return h('p', { class: 'info-note' }, icon('pulse'), 'قراءات الساعة الذكية تنسحب في تطبيق أندرويد.');
+  if (!plugin) return h('p', { class: 'info-note' }, icon('pulse'), 'قراءات الساعة الذكية تُجلب في تطبيق أندرويد.');
   if (!status) { refreshStatus().then(rerender); }
   const w = watchSettings();
   const st = status || { available: 'ok', granted: [] };
@@ -98,14 +98,14 @@ export function watchCard(rerender) {
     h('p', null, h('b', null, 'الساعة الذكية'), h('br'),
       linked ? h('small', { class: 'muted' }, `مربوطة عن طريق Health Connect${w.at ? ` · آخر مزامنة ${iso(new Date(w.at)) === iso(new Date()) ? 'اليوم' : fmtDate(new Date(w.at))} ${fmt(hhmm(new Date(w.at)))}` : ''}`)
         : h('small', { class: 'muted' }, st.available === 'ok'
-          ? 'اربطها وتنسحب قراءات الضغط والسكر والوزن والحرارة والأكسجين والنبض لحالها. تشتغل مع سامسونج وقوقل وأي ساعة تطبيقها يكتب في Health Connect.'
-          : 'تحتاج تطبيق Health Connect من قوقل. اضغط وينفتح لك في المتجر.')),
+          ? 'اربطها لتُجلب قراءات الضغط والسكر والوزن والحرارة والأكسجين والنبض تلقائيًا. تعمل مع سامسونج وقوقل وأي ساعة يكتب تطبيقها في Health Connect.'
+          : 'تحتاج إلى تطبيق Health Connect من قوقل. اضغط لفتحه في المتجر.')),
     linked
       ? h('div', { class: 'row-btns' },
-        btn('زامن الحين', 'history', async () => {
-          try { const n = await syncWatch(); toast(n ? `انسحبت ${n} قراءة` : 'ما فيه قراءات جديدة'); } catch { toast('ما قدرت أسحب القراءات'); }
+        btn('مزامنة الآن', 'history', async () => {
+          try { const n = await syncWatch(); toast(n ? `تم جلب ${n} قراءة` : 'لا توجد قراءات جديدة'); } catch { toast('تعذّر جلب القراءات'); }
           rerender();
         }),
-        btn('إيقاف الربط', 'x', () => { setWatch({ on: false }); plugin.openSettings(); toast('وقّفنا السحب. تقدر تشيل الإذن من Health Connect'); rerender(); }))
+        btn('إيقاف الربط', 'x', () => { setWatch({ on: false }); plugin.openSettings(); toast('تم إيقاف الجلب. يمكنك إزالة الإذن من Health Connect'); rerender(); }))
       : btn(st.available === 'ok' ? 'اربط الساعة' : 'تثبيت Health Connect', 'pulse', () => connect(rerender), 'btn btn-primary btn-block'));
 }

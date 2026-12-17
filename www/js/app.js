@@ -86,7 +86,7 @@ function renderViewbar(current) {
   }, icon(v.icon), h('span', null, v.label))));
 }
 
-const countText = (n) => (n === 0 ? 'لا يوجد شي' : n === 1 ? 'عنصر واحد' : n === 2 ? 'عنصران' : n <= 10 ? `${n} عناصر` : `${n} عنصراً`);
+const countText = (n) => (n === 0 ? 'لا يوجد شيء' : n === 1 ? 'عنصر واحد' : n === 2 ? 'عنصران' : n <= 10 ? `${n} عناصر` : `${n} عنصراً`);
 
 function openItem(item, day = ui.day) {
   if (item.kind === 'dose') openDoseSheet(item.ref);
@@ -137,7 +137,7 @@ function renderSchedule(viewId) {
   let body;
   if (!items.length && view.id !== 'grid') {
     body = h('div', { class: 'empty' }, icon('calendar', 'empty-ic'),
-      h('p', null, `ما فيه شي ${isToday ? 'اليوم' : `يوم ${DAY_NAMES[day]}`}.`),
+      h('p', null, `لا يوجد شيء ${isToday ? 'اليوم' : `يوم ${DAY_NAMES[day]}`}.`),
       !store.getState().tasks.length && !isDemo() ? h('button', { type: 'button', class: 'link-btn', onclick: loadDemo }, 'جرّب ببيانات تجريبية') : null,
       h('button', { type: 'button', class: 'btn btn-primary', onclick: () => openTaskForm({ day }) }, icon('plus'), 'أضف مهمة'));
   } else {
@@ -187,7 +187,7 @@ function renderMain() {
   }
   // شريط يذكّر إن البيانات تجريبية، مع زر المسح
   if (isDemo()) $view.prepend(h('div', { class: 'demo-bar' }, h('span', null, 'بيانات تجريبية'),
-    h('button', { type: 'button', class: 'link-btn', onclick: clearDemo }, 'مسحها')));
+    h('button', { type: 'button', class: 'link-btn', onclick: clearDemo }, 'امسحها')));
 }
 
 function render() {
@@ -332,12 +332,12 @@ function showSaveError(e) {
   const bar = h('div', { class: 'save-alert', id: 'save-alert', role: 'alert' },
     icon('warn'),
     h('div', { class: 'save-alert-text' },
-      h('b', null, 'ما انحفظ آخر تعديل'),
+      h('b', null, 'لم يُحفظ آخر تعديل'),
       h('span', null, quota
-        ? 'مساحة التخزين في جهازك ممتلية. احفظ نسخة احتياطية الحين عشان ما تضيع بياناتك.'
-        : `${isNative ? 'الجهاز رفض الحفظ' : 'المتصفح رفض الحفظ (ممكن التصفح الخاص)'}. لا تقفل التطبيق قبل ما تحفظ نسخة.`)),
+        ? 'مساحة التخزين في جهازك ممتلئة. احفظ نسخة احتياطية الآن حتى لا تضيع بياناتك.'
+        : `${isNative ? 'الجهاز رفض الحفظ' : 'المتصفح رفض الحفظ (ربما بسبب التصفح الخاص)'}. لا تغلق التطبيق قبل أن تحفظ نسخة.`)),
     h('div', { class: 'save-alert-actions' },
-      h('button', { type: 'button', class: 'btn btn-ghost', onclick: () => { if (store.flush()) toast('تم الحفظ'); else toast('لسا ما قدرت أحفظ', { error: true }); } }, 'حاول مرة ثانية'),
+      h('button', { type: 'button', class: 'btn btn-ghost', onclick: () => { if (store.flush()) toast('تم الحفظ'); else toast('ما زال الحفظ متعذرًا', { error: true }); } }, 'حاول مرة أخرى'),
       h('button', { type: 'button', class: 'btn btn-ghost', onclick: exportBackup }, icon('download'), 'حفظ نسخة')));
   document.body.append(bar);
 }

@@ -19,6 +19,6 @@ export function renderGrid(ctx) {
           type: 'button', class: `wchip kind-${it.kind}${isDoneOn(d, it) ? ' done' : ''}`, style: `--c:${it.color}`,
           onclick: () => onOpenDay(it, d),
         }, h('span', { class: 'wchip-time' }, p ? `${p.time} ${p.period}` : 'خلال اليوم'), h('span', { class: 'wchip-title' }, title));
-      }) : h('p', { class: 'wcol-empty' }, 'فاضي'));
+      }) : h('p', { class: 'wcol-empty' }, 'فارغ'));
   })));
 }

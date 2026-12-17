@@ -68,7 +68,7 @@ object JadwaliWidget {
         val t = LocalTime.parse(next.getString("time"))
         val day = when (date) {
             today -> ""
-            today.plusDays(1) -> "بكرة "
+            today.plusDays(1) -> "غدًا "
             else -> "${DAYS[date.dayOfWeek.value % 7]} "
         }
         val name = listOf(next.optString("name"), next.optString("dose")).filter { it.isNotBlank() }.joinToString(" ")
@@ -114,7 +114,7 @@ object JadwaliWidget {
             }
 
             v.setViewVisibility(R.id.w_empty, if (rows.isEmpty()) android.view.View.VISIBLE else android.view.View.GONE)
-            v.setTextViewText(R.id.w_empty, if (hasData(c)) "ما فيه مهام اليوم" else "افتح جدولي مرة عشان تطلع مهامك هنا")
+            v.setTextViewText(R.id.w_empty, if (hasData(c)) "لا توجد مهام اليوم" else "افتح جدولي مرة واحدة لتظهر مهامك هنا")
             val items = RemoteViewsCompat.RemoteCollectionItems.Builder().setHasStableIds(false)
             rows.forEachIndexed { i, r -> items.addItem(i.toLong(), row(c, r, nowMin)) }
             RemoteViewsCompat.setRemoteAdapter(c, v, id, R.id.w_list, items.setViewTypeCount(1).build())
@@ -141,7 +141,7 @@ object JadwaliWidget {
         // اللي خلص أو انعلّم «تم» يطلع باهت، والحالية بلون التطبيق
         v.setTextViewText(R.id.wr_title, if (done) "✓ ${r.optString("title")}" else r.optString("title"))
         v.setTextColor(R.id.wr_title, c.getColor(if (done || past) R.color.widget_muted else R.color.widget_text))
-        v.setTextViewText(R.id.wr_time, if (now) "الحين · ${r.optString("label")}" else r.optString("label"))
+        v.setTextViewText(R.id.wr_time, if (now) "الآن · ${r.optString("label")}" else r.optString("label"))
         v.setTextColor(R.id.wr_time, c.getColor(if (now) R.color.widget_accent else R.color.widget_muted))
         v.setOnClickFillInIntent(R.id.wr_root, Intent())
         return v

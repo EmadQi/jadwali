@@ -31,7 +31,7 @@ export function buildRules(s) {
   for (const a of s.appointments) {
     if (a.date < yesterday) continue;
     const body = [a.time ? fmt(a.time) : '', a.place, a.note].filter(Boolean).join(' · ');
-    if (a.remindDay) rules.push({ key: `appt:${a.id}:day`, kind: 'appt', title: `بكرة: ${a.title}`, body: body || fmtDateLong(fromIso(a.date)), at: `${addDays(a.date, -1)}T20:00` });
+    if (a.remindDay) rules.push({ key: `appt:${a.id}:day`, kind: 'appt', title: `غدًا: ${a.title}`, body: body || fmtDateLong(fromIso(a.date)), at: `${addDays(a.date, -1)}T20:00` });
     if (a.remindHour && a.time) {
       const min = toMin(a.time) - 60;
       rules.push({ key: `appt:${a.id}:hour`, kind: 'appt', title: `بعد ساعة: ${a.title}`, body, at: min < 0 ? `${addDays(a.date, -1)}T${clock(min + 1440)}` : `${a.date}T${clock(min)}` });
@@ -46,7 +46,7 @@ export function buildRules(s) {
     const min = toMin(t.start) - t.remind;
     // لو التنبيه قبل نص الليل، يصير في اليوم اللي قبله
     const days = min < 0 ? t.days.map((d) => (d + 6) % 7) : t.days;
-    const when = { 0: 'الحين', 15: 'بعد ربع ساعة', 30: 'بعد نص ساعة', 60: 'بعد ساعة' }[t.remind] || `بعد ${t.remind} دقايق`;
+    const when = { 0: 'الآن', 15: 'بعد ربع ساعة', 30: 'بعد نصف ساعة', 60: 'بعد ساعة' }[t.remind] || `بعد ${t.remind} دقائق`;
     rules.push({
       key: `task:${t.id}`, kind: 'task', title: `${when}: ${t.title}`, body: [fmtRange(t), t.note].filter(Boolean).join(' · '),
       times: [clock((min + 1440) % 1440)], days,
@@ -119,9 +119,9 @@ async function ask() {
   if (asking || document.hidden || localStorage.getItem(ASKED)) return;
   asking = true;
   const ok = await choose({
-    title: 'تبغى جدولي ينبّهك؟',
-    message: 'ينبّهك وقت الجرعات والمواعيد والقياسات والمهام حتى والتطبيق مقفل. بعدها يطلع لك طلب من الجوال، اضغط «سماح».',
-    options: [{ label: 'نعم، نبّهني', value: true, kind: 'primary' }, { label: 'مو الحين', value: false }],
+    title: 'هل تريد أن ينبّهك جدولي؟',
+    message: 'ينبّهك في وقت الجرعات والمواعيد والقياسات والمهام حتى لو كان التطبيق مغلقًا. بعدها سيظهر طلب من الجوال، اضغط «سماح».',
+    options: [{ label: 'نعم، نبّهني', value: true, kind: 'primary' }, { label: 'ليس الآن', value: false }],
   });
   localStorage.setItem(ASKED, '1');
   asking = false;
@@ -129,7 +129,7 @@ async function ask() {
 }
 
 async function enable() {
-  try { status = await Reminders.enable(); } catch (e) { console.error(e); toast('ما قدرت أفتح إعدادات التنبيهات', { error: true }); }
+  try { status = await Reminders.enable(); } catch (e) { console.error(e); toast('تعذّر فتح إعدادات التنبيهات', { error: true }); }
   changed();
 }
 
@@ -154,21 +154,21 @@ export function setupReminders(onOpen) {
 export function remindersBar() {
   if (!isNative || !hasRules || (!failed && status?.enabled !== false)) return null;
   return h('div', { class: 'demo-bar', id: 'reminders-bar' },
-    h('span', null, failed ? 'ما قدرت أجدول التنبيهات' : 'التنبيهات مقفلة، ما راح يوصلك تذكير'),
-    h('button', { type: 'button', class: 'link-btn', onclick: failed ? refresh : enable }, failed ? 'حاول مرة ثانية' : 'تشغيل'));
+    h('span', null, failed ? 'تعذّرت جدولة التنبيهات' : 'التنبيهات متوقفة، لن تصلك تذكيرات'),
+    h('button', { type: 'button', class: 'link-btn', onclick: failed ? refresh : enable }, failed ? 'حاول مرة أخرى' : 'تشغيل'));
 }
 
 function nextText(n) {
   const d = new Date(n.due);
   const date = `${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}`;
-  return `الجاي: ${n.title}، ${relDays(daysUntil(date))} ${fmt(clock(d.getHours() * 60 + d.getMinutes()))}`;
+  return `القادم: ${n.title}، ${relDays(daysUntil(date))} ${fmt(clock(d.getHours() * 60 + d.getMinutes()))}`;
 }
 
 async function test() {
   try {
-    await Reminders.test({ title: 'تنبيه تجريبي من جدولي', body: 'التنبيهات شغّالة على جوالك' });
-    toast('اقفل الشاشة، يوصلك تنبيه بعد 10 ثواني');
-  } catch (e) { console.error(e); toast('ما قدرت أرسل التنبيه', { error: true }); }
+    await Reminders.test({ title: 'تنبيه تجريبي من جدولي', body: 'التنبيهات تعمل على جوالك' });
+    toast('اقفل الشاشة، وسيصلك تنبيه بعد 10 ثوانٍ');
+  } catch (e) { console.error(e); toast('تعذّر إرسال التنبيه', { error: true }); }
 }
 
 // خيارات الخصوصية تنحفظ في الإعدادات، وأندرويد ياخذ نسخة (التنبيهات والودجت تشتغل والتطبيق مقفل)
@@ -188,10 +188,10 @@ export function privacySection() {
   return [
     h('h3', { class: 'section-title' }, 'الخصوصية'),
     h('label', { class: 'switch-row' },
-      h('span', null, 'تفاصيل التنبيه على شاشة القفل', h('small', null, p.lockDetails ? 'اسم الدواء والموعد يطلع والجوال مقفل' : 'مقفلة: يطلع «تذكير جرعة» بس، والتفاصيل بعد فتح القفل')),
+      h('span', null, 'تفاصيل التنبيه على شاشة القفل', h('small', null, p.lockDetails ? 'يظهر اسم الدواء والموعد والجوال مقفل' : 'مخفية: يظهر «تذكير جرعة» فقط، والتفاصيل بعد فتح القفل')),
       h('input', { type: 'checkbox', class: 'switch', checked: p.lockDetails, onchange: (e) => setPrivacy({ lockDetails: e.target.checked }) })),
     h('label', { class: 'switch-row' },
-      h('span', null, 'اسم الدواء في الودجت', h('small', null, p.widgetMedName ? 'يطلع اسم الدواء وجرعته' : 'يطلع «جرعة» ووقتها بس')),
+      h('span', null, 'اسم الدواء في الودجت', h('small', null, p.widgetMedName ? 'يظهر اسم الدواء وجرعته' : 'يظهر «جرعة» ووقتها فقط')),
       h('input', { type: 'checkbox', class: 'switch', checked: p.widgetMedName, onchange: (e) => setPrivacy({ widgetMedName: e.target.checked }) })),
   ];
 }
@@ -201,11 +201,11 @@ export function remindersSection() {
   const on = status?.enabled;
   return [
     h('h3', { class: 'section-title' }, 'التنبيهات'),
-    h('p', { class: 'field-hint' }, failed ? 'ما قدرت أجدول التنبيهات. اقفل التطبيق وافتحه مرة ثانية.'
-      : !on ? 'مقفلة. شغّلها عشان ينبهك وقت الجرعات والمواعيد والقياسات والمهام.'
-        : status.next ? nextText(status.next) : 'شغّالة، وما فيه تذكيرات جاية.'),
-    isDemo() ? h('p', { class: 'field-hint' }, 'البيانات التجريبية ما لها تنبيهات. تنبيهات بياناتك الأصلية مستمرة.') : null,
-    h('button', { type: 'button', class: 'btn btn-ghost btn-block', onclick: on ? test : enable }, icon('bell'), on ? 'جرّب تنبيه' : 'تشغيل التنبيهات'),
-    on ? h('p', { class: 'field-hint' }, 'لو تأخرت التنبيهات: من إعدادات الجوال > البطارية، خل «جدولي» بدون قيود. و«إيقاف إجباري» للتطبيق يوقفها لين تفتحه.') : null,
+    h('p', { class: 'field-hint' }, failed ? 'تعذّرت جدولة التنبيهات. أغلق التطبيق وافتحه مرة أخرى.'
+      : !on ? 'متوقفة. شغّلها لتصلك تنبيهات الجرعات والمواعيد والقياسات والمهام.'
+        : status.next ? nextText(status.next) : 'تعمل، ولا توجد تذكيرات قادمة.'),
+    isDemo() ? h('p', { class: 'field-hint' }, 'البيانات التجريبية ليس لها تنبيهات. تنبيهات بياناتك الأصلية مستمرة.') : null,
+    h('button', { type: 'button', class: 'btn btn-ghost btn-block', onclick: on ? test : enable }, icon('bell'), on ? 'تجربة التنبيه' : 'تشغيل التنبيهات'),
+    on ? h('p', { class: 'field-hint' }, 'إذا تأخرت التنبيهات: من إعدادات الجوال > البطارية، اجعل «جدولي» بدون قيود. و«إيقاف إجباري» للتطبيق يوقفها حتى تفتحه.') : null,
   ];
 }

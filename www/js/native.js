@@ -6,7 +6,7 @@ const plugins = isNative ? cap.Plugins : {};
 
 // التنبيهات تحتاج تطبيق أندرويد (المحرّك في Reminders.kt)
 export const Reminders = plugins.Reminders;
-export const REMIND_HINT = isNative ? 'ينبهك حتى والتطبيق مقفل' : 'يشتغل في تطبيق أندرويد';
+export const REMIND_HINT = isNative ? 'ينبّهك حتى لو كان التطبيق مغلقًا' : 'يعمل في تطبيق أندرويد';
 
 // اهتزاز خفيف (تأكيد) من أندرويد. hapticLog للاختبار: كل مرة انطلب
 export const hapticLog = [];

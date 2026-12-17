@@ -8,7 +8,7 @@ import { fmt, hhmm, iso, fromIso, todayIso, fmtDate, fmtDateLong, toMin } from '
 export const MEASURES = {
   bp: {
     name: 'الضغط', unit: 'mmHg', icon: 'heart', color: '#DC2626',
-    fields: [{ k: 'sys', label: 'الانقباضي (العالي)', min: 50, max: 260 }, { k: 'dia', label: 'الانبساطي (الواطي)', min: 30, max: 160 }],
+    fields: [{ k: 'sys', label: 'الانقباضي (الرقم الأعلى)', min: 50, max: 260 }, { k: 'dia', label: 'الانبساطي (الرقم الأدنى)', min: 30, max: 160 }],
     series: [{ k: 'sys', name: 'الانقباضي', color: '#DC2626' }, { k: 'dia', name: 'الانبساطي', color: '#2563EB' }],
   },
   glucose: {
@@ -75,9 +75,9 @@ export function openMeasureForm(type, existing = null) {
     for (const f of cfg.fields) {
       const v = d.value[f.k];
       if (v === undefined) { error = `اكتب قيمة ${f.label}.`; break; }
-      if (v < f.min || v > f.max) { error = `قيمة ${f.label} لازم تكون بين ${f.min} و ${f.max}.`; break; }
+      if (v < f.min || v > f.max) { error = `يجب أن تكون قيمة ${f.label} بين ${f.min} و ${f.max}.`; break; }
     }
-    if (!error && type === 'bp' && d.value.dia >= d.value.sys) error = 'الانبساطي لازم يكون أقل من الانقباضي.';
+    if (!error && type === 'bp' && d.value.dia >= d.value.sys) error = 'يجب أن يكون الانبساطي أقل من الانقباضي.';
     if (error) { render(); return; }
     store.saveMeasure({ ...d, id: existing?.id, note: d.note.trim() });
     sheet.close();
@@ -171,7 +171,7 @@ function reminderBox(type) {
 
   return h('section', { class: 'panel' },
     h('label', { class: 'switch-row switch-flat' },
-      h('span', null, h('b', null, icon('bell'), ' ذكّرني أقيس'), h('small', null, REMIND_HINT)),
+      h('span', null, h('b', null, icon('bell'), ' ذكّرني بالقياس'), h('small', null, REMIND_HINT)),
       h('input', { type: 'checkbox', class: 'switch', checked: cfg.on, onchange: (e) => set({ on: e.target.checked }) })),
     cfg.on ? h('div', { class: 'form' },
       field('كل', h('div', { class: 'cat-chips' }, EVERY.map((n) => h('button', {
@@ -207,7 +207,7 @@ export function openMeasureDetail(type) {
             h('span', { class: 'reading-meta' },
               h('span', null, atLabel(r.at)),
               [r.context, r.note, r.source === 'watch' ? 'من الساعة' : null].filter(Boolean).length
-                ? h('small', null, [r.context, r.note, r.source === 'watch' ? 'من الساعة' : null].filter(Boolean).join(' · ')) : null))))) : h('p', { class: 'muted' }, 'ما فيه قراءات بعد.')),
+                ? h('small', null, [r.context, r.note, r.source === 'watch' ? 'من الساعة' : null].filter(Boolean).join(' · ')) : null))))) : h('p', { class: 'muted' }, 'لا توجد قراءات بعد.')),
     ));
     sheet.body.scrollTop = top;
   }
@@ -223,7 +223,7 @@ async function readingActions(r) {
   });
   if (res === 'edit') openMeasureForm(r.type, r);
   if (res === 'delete') {
-    const ok = await choose({ title: 'حذف القراءة', message: 'متأكد تبغى تحذف هذه القراءة؟', options: [{ label: 'حذف', value: true, kind: 'danger' }, { label: 'إلغاء', value: false }] });
+    const ok = await choose({ title: 'حذف القراءة', message: 'هل تريد حذف هذه القراءة؟', options: [{ label: 'حذف', value: true, kind: 'danger' }, { label: 'إلغاء', value: false }] });
     if (ok) { store.deleteMeasure(r.id); toast('تم حذف القراءة'); }
   }
 }
@@ -254,7 +254,7 @@ export function renderMeasures() {
             rem?.on ? h('span', { class: 'measure-bell', title: `تذكير كل ${rem.every} ساعات` }, icon('bell')) : null),
           last ? h('span', { class: 'measure-val' }, h('b', null, fmtValue(t, last.value)), h('small', null, cfg.unit))
             : h('span', { class: 'measure-val muted' }, '—'),
-          h('small', { class: 'muted' }, last ? (iso(new Date(last.at)) === today ? `اليوم ${fmt(hhmm(new Date(last.at)))}` : fmtDate(new Date(last.at))) : 'ما فيه قراءة')),
+          h('small', { class: 'muted' }, last ? (iso(new Date(last.at)) === today ? `اليوم ${fmt(hhmm(new Date(last.at)))}` : fmtDate(new Date(last.at))) : 'لا توجد قراءة')),
         h('button', { type: 'button', class: 'measure-add', 'aria-label': `تسجيل ${cfg.name}`, onclick: () => openMeasureForm(t) }, icon('plus')));
     })),
     // إعادة الرسم بعد ما تتغيّر حالة الربط (تحديث فاضي للبيانات يرسم الصفحة)

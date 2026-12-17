@@ -284,7 +284,7 @@ await step('المهام: «نبّهني» من نموذج المهمة يوصل
   assert.ok(await js(`[...document.querySelectorAll('.switch-row')].find((r) => r.textContent.includes('نبّهني'))?.querySelector('input').checked`), 'التنبيه مو مفعّل افتراضياً');
   await js(`(() => { const t = document.querySelector('.sheet-wrap.open .input-lg'); t.value = 'اجتماع الفريق'; t.dispatchEvent(new Event('input'));
     const s = document.querySelector('.sheet-wrap.open .time-row input[type=time]'); s.value = '${start.time}'; s.dispatchEvent(new Event('change')); })()`);
-  await click('.sheet-wrap.open .remind-chips .chip', 'قبل 5 دقايق');
+  await click('.sheet-wrap.open .remind-chips .chip', 'قبل 5 دقائق');
   await shot('task-remind');
   await click('.sheet-wrap.open .btn-primary', 'إضافة المهمة');
   const task = await until('انحفظت', async () => (await data()).tasks.find((t) => t.title === 'اجتماع الفريق'));
@@ -387,7 +387,7 @@ await step('الودجت: يتضاف من الإعدادات، ويعرض مها
 
 await step('قسم التنبيهات في الإعدادات والتنبيه التجريبي', async () => {
   await click('#btn-settings');
-  await click('.settings .btn', 'جرّب تنبيه');
+  await click('.settings .btn', 'تجربة التنبيه');
   await js(`[...document.querySelectorAll('.settings .section-title')].find((x) => x.textContent === 'التنبيهات').scrollIntoView()`);
   await shot('settings-reminders');
   await until('التجريبي', () => shown('test|'), 60_000);
@@ -582,7 +582,7 @@ await step('النسخة الاحتياطية بكلمة سر: الملف مقف
   await until('خانة كلمة السر', () => js(`document.querySelectorAll('.pass-form input[type=password]').length === 2`));
   await js(`(() => { const [a, b] = document.querySelectorAll('.pass-form input'); a.value = 'سر-1234'; b.value = 'سر-1234'; })()`);
   await shot('backup-password');
-  await pickOption('تمام');
+  await pickOption('موافق');
   await until('قائمة المشاركة', () => /chooser|resolver/i.test(adb('shell', 'dumpsys', 'activity', 'activities').match(/topResumedActivity=.*/)?.[0] || ''));
   back();
   await until('الرجوع للتطبيق', () => /topResumedActivity=.*jadwali/.test(adb('shell', 'dumpsys', 'activity', 'activities')));

@@ -87,7 +87,7 @@ export const daysUntil = (isoStr) => Math.round((fromIso(isoStr) - fromIso(today
 
 export function relDays(n) {
   if (n === 0) return 'اليوم';
-  if (n === 1) return 'بكرة';
+  if (n === 1) return 'غدًا';
   if (n === 2) return 'بعد يومين';
   if (n === -1) return 'أمس';
   if (n === -2) return 'قبل يومين';

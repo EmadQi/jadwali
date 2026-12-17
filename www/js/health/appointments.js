@@ -34,7 +34,7 @@ export function openAppointmentForm(appt = null, { date } = {}) {
       field('المكان (اختياري)', input('place', { type: 'text', maxlength: '80', placeholder: 'مثال: مستشفى الملك فهد – عيادة 12' })),
       field('التذكير', h('div', { class: 'stack-8' },
         sw('remindDay', 'قبلها بيوم', 'تنبيه الساعة 8 مساءً في اليوم السابق'),
-        sw('remindHour', 'قبلها بساعة', 'لو حدّدت وقت الموعد'))),
+        sw('remindHour', 'قبلها بساعة', 'إذا حدّدت وقت الموعد'))),
       field('اللون', swatches(TASK_COLORS, d.color, (c) => { d.color = c; render(); })),
       field('ملاحظة', note),
       error ? h('div', { class: 'form-error', role: 'alert' }, error) : null,
@@ -63,7 +63,7 @@ export async function openAppointmentActions(a) {
   if (r === 'edit') openAppointmentForm(a);
   if (r === 'delete') {
     const ok = await choose({
-      title: 'حذف الموعد', message: `متأكد تبغى تحذف «${a.title}»؟`,
+      title: 'حذف الموعد', message: `هل تريد حذف «${a.title}»؟`,
       options: [{ label: 'حذف', value: true, kind: 'danger' }, { label: 'إلغاء', value: false }],
     });
     if (ok) { store.deleteAppointment(a.id); toast('تم حذف الموعد'); }
@@ -94,13 +94,13 @@ export function renderAppointments() {
 
   if (!all.length) {
     return h('div', { class: 'empty' }, icon('calendar', 'empty-ic'),
-      h('p', null, 'أضف مواعيدك القادمة (المستشفى، التحاليل، المراجعات) وتذكّرك قبلها.'),
+      h('p', null, 'أضف مواعيدك القادمة (المستشفى، التحاليل، المراجعات) ليذكّرك التطبيق بها قبل موعدها.'),
       h('button', { type: 'button', class: 'btn btn-primary', onclick: () => openAppointmentForm() }, icon('plus'), 'أضف موعد'));
   }
   return h('div', { class: 'health-stack' },
     h('section', { class: 'panel' },
       h('div', { class: 'panel-head' }, h('h3', null, 'القادمة'), h('span', { class: 'pill' }, upcoming.length)),
-      upcoming.length ? h('div', { class: 'appt-list' }, upcoming.map(apptCard)) : h('p', { class: 'muted' }, 'ما فيه مواعيد قادمة.')),
+      upcoming.length ? h('div', { class: 'appt-list' }, upcoming.map(apptCard)) : h('p', { class: 'muted' }, 'لا توجد مواعيد قادمة.')),
     past.length ? h('details', { class: 'panel' },
       h('summary', { class: 'panel-head' }, h('h3', null, 'السابقة'), h('span', { class: 'pill' }, past.length)),
       h('div', { class: 'appt-list' }, past.map(apptCard))) : null,

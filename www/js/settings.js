@@ -29,7 +29,7 @@ function prayerSection(cfg) {
     } catch {
       btn.disabled = false;
       btn.lastChild.textContent = 'استخدم موقعي';
-      toast('ما قدرت أحدد موقعك. اسمح بالوصول للموقع، أو اختر مدينتك.');
+      toast('تعذّر تحديد موقعك. اسمح بالوصول إلى الموقع، أو اختر مدينتك.');
     }
   }
 
@@ -39,7 +39,7 @@ function prayerSection(cfg) {
       h('span', null, 'إظهار الصلاة في الجدول', h('small', null, 'فواصل بين المهام بطريقة أم القرى')),
       h('input', { type: 'checkbox', class: 'switch', checked: cfg.on, onchange: (e) => setP({ on: e.target.checked }) })),
     cfg.on ? [
-      field('المدينة', select, cfg.mode === 'gps' ? `الأوقات الحين حسب موقعك (${cfg.lat}, ${cfg.lng}). اختيار مدينة يلغي الموقع.` : null),
+      field('المدينة', select, cfg.mode === 'gps' ? `الأوقات الآن حسب موقعك (${cfg.lat}, ${cfg.lng}). اختيار مدينة يلغي الموقع.` : null),
       h('button', { type: 'button', class: 'btn btn-ghost btn-block', onclick: (e) => useGps(e.currentTarget) }, icon('pin'), h('span', null, cfg.mode === 'gps' ? 'تحديث موقعي' : 'استخدم موقعي')),
       h('div', { class: 'prayer-preview', 'aria-label': `أوقات اليوم في ${loc.name}` },
         times.map((t) => h('div', { class: 'pp-cell' }, h('small', null, t.name), h('b', null, fmt(t.time))))),
@@ -103,7 +103,7 @@ async function removeCategory(cat) {
     title: 'حذف التصنيف',
     message: used
       ? `«${cat.name}» مستخدم في ${used} ${used === 1 ? 'مهمة' : 'مهام'}. المهام تبقى، لكن بدون تصنيف.`
-      : `متأكد تبغى تحذف تصنيف «${cat.name}»؟`,
+      : `هل تريد حذف تصنيف «${cat.name}»؟`,
     options: [{ label: 'حذف', value: true, kind: 'danger' }, { label: 'إلغاء', value: false }],
   });
   if (ok) { store.deleteCategory(cat.id); toast('تم حذف التصنيف'); }
@@ -197,19 +197,19 @@ export function openSettings() {
       h('button', { type: 'button', class: 'btn btn-ghost btn-block', onclick: () => categoryEditor(null) }, icon('plus'), 'إضافة تصنيف'),
 
       h('h3', { class: 'section-title' }, 'بيانات تجريبية'),
-      h('p', { class: 'field-hint' }, isDemo() ? 'تشوف الحين بيانات تجريبية. امسحها ترجع بياناتك.' : 'جدول وأدوية وقياسات لسنتين، تجرّب عليها كل الخصائص وتمسحها بعدين.'),
+      h('p', { class: 'field-hint' }, isDemo() ? 'تعرض الآن بيانات تجريبية. امسحها لتعود بياناتك.' : 'جدول وأدوية وقياسات لسنتين، تجرّب عليها كل الخصائص ثم تمسحها.'),
       isDemo()
         ? h('button', { type: 'button', class: 'btn btn-ghost btn-block danger', onclick: clearDemo }, icon('trash'), 'مسح البيانات التجريبية')
         : h('button', { type: 'button', class: 'btn btn-ghost btn-block', onclick: loadDemo }, icon('layers'), 'تحميل بيانات تجريبية'),
 
       h('h3', { class: 'section-title' }, 'النسخ الاحتياطي'),
-      h('p', { class: 'field-hint' }, 'بياناتك محفوظة في جهازك فقط. احفظ نسخة قبل ما تغيّر جوالك أو تحذف التطبيق.'),
+      h('p', { class: 'field-hint' }, 'بياناتك محفوظة في جهازك فقط. احفظ نسخة قبل أن تغيّر جوالك أو تحذف التطبيق.'),
       h('div', { class: 'foot-row' },
         h('button', { type: 'button', class: 'btn btn-ghost', onclick: exportBackup }, icon('download'), 'حفظ نسخة'),
         h('button', { type: 'button', class: 'btn btn-ghost', onclick: importBackup }, icon('undo'), 'استرجاع')),
 
       h('h3', { class: 'section-title' }, 'رأيك في جدولي'),
-      h('p', { class: 'field-hint' }, 'اقتراح، شكوى، أو شي عجبك؟ رسالتك توصل للمبرمج مباشرة.'),
+      h('p', { class: 'field-hint' }, 'اقتراح أو شكوى أو شيء أعجبك؟ رسالتك تصل إلى المبرمج مباشرة.'),
       h('button', { type: 'button', class: 'btn btn-ghost btn-block', onclick: openFeedback }, icon('note'), 'راسل المبرمج'),
     ));
     sheet.body.scrollTop = top;

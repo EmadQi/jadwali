@@ -136,7 +136,7 @@ export function openMedForm(med = null, { template = null } = {}) {
     if (r.batch) d.batch = r.batch;
     if (r.gtin) d.gtin = r.gtin;
     render();
-    toast('تمت التعبئة من الصورة، راجعها وكمّل الأوقات');
+    toast('تمت التعبئة من الصورة، راجعها وأكمل الأوقات');
   }
 
   function submit() {
@@ -169,7 +169,7 @@ export function quickLog(dose, status) {
 
 export function openDoseSheet(dose) {
   const { med } = dose;
-  const note = h('textarea', { class: 'input', rows: '2', maxlength: '300', placeholder: 'مثال: حسيت بدوخة بعدها' }, dose.log?.note || '');
+  const note = h('textarea', { class: 'input', rows: '2', maxlength: '300', placeholder: 'مثال: شعرت بدوخة بعدها' }, dose.log?.note || '');
   const doLog = (status) => {
     store.logDose(med, dose.date, dose.time, status, note.value.trim());
     takenFeedback(status);
@@ -193,7 +193,7 @@ export function openDoseSheet(dose) {
           h('button', { type: 'button', class: 'btn btn-ok', onclick: () => doLog('taken') }, icon('check'), 'أخذته'),
           h('button', { type: 'button', class: 'btn btn-ghost', onclick: () => doLog('skipped') }, icon('skip'), 'تخطيت')),
         log ? h('button', { type: 'button', class: 'btn btn-ghost btn-block', onclick: () => doLog(null) }, icon('undo'), 'إلغاء التسجيل') : null,
-      ) : h('p', { class: 'dialog-msg' }, 'ما تقدر تسجّل جرعة في تاريخ قادم.'),
+      ) : h('p', { class: 'dialog-msg' }, 'لا يمكن تسجيل جرعة في تاريخ قادم.'),
     ),
   });
 }
@@ -265,7 +265,7 @@ let histQuery = '';
 function historyBody() {
   const rows = historyRows();
   if (!rows.length) {
-    return h('div', { class: 'empty' }, icon('history', 'empty-ic'), h('p', null, 'ما فيه أدوية بعد. أضف أدويتك أو كورساتك السابقة وتطلع هنا.'));
+    return h('div', { class: 'empty' }, icon('history', 'empty-ic'), h('p', null, 'لا توجد أدوية بعد. أضف أدويتك أو كورساتك السابقة لتظهر هنا.'));
   }
   const input = h('input', { class: 'input', type: 'search', value: histQuery, placeholder: 'ابحث باسم الدواء', 'aria-label': 'ابحث باسم الدواء', enterkeyhint: 'search' });
   const list = h('div', { class: 'form', 'aria-live': 'polite' });
@@ -285,14 +285,14 @@ function historyBody() {
     }
     // نتائج البحث: الدواء المتكرر بكرت واحد فيه كل كورساته
     const hits = rows.filter((r) => norm(r.name).includes(q));
-    if (!hits.length) { list.replaceChildren(h('p', { class: 'muted search-hint' }, `ما لقيت دواء اسمه «${histQuery.trim()}».`)); return; }
+    if (!hits.length) { list.replaceChildren(h('p', { class: 'muted search-hint' }, `لا يوجد دواء باسم «${histQuery.trim()}».`)); return; }
     const items = groupItems(hits);
     list.replaceChildren(...(items.length > 1 ? [searchTotal(hits)] : []), ...items.map(itemView));
   }
   input.addEventListener('input', () => { histQuery = input.value; fill(); });
   fill();
   return h('div', { class: 'form' },
-    h('p', { class: 'field-hint' }, 'مرجع لتاريخ جرعاتك. الدواء اللي تكرر يطلع مرة وحدة بعدد كورساته، وكل كورس بتاريخه وأيامه. اضغط على أي كورس تشوف الجرعات الناقصة بتواريخها.'),
+    h('p', { class: 'field-hint' }, 'مرجع لتاريخ جرعاتك. الدواء الذي تكرر يظهر مرة واحدة بعدد كورساته، وكل كورس بتاريخه وأيامه. اضغط على أي كورس لعرض الجرعات الناقصة بتواريخها.'),
     h('div', { class: 'search-box' }, icon('search'), input),
     list);
 }
@@ -367,7 +367,7 @@ function groupCard(courses) {
 function courseLine(r, showDose) {
   const st = r.stats;
   const when = !st?.from ? '' : st.upcoming ? `يبدأ ${fmtDateY(fromIso(st.from))}`
-    : `${fmtDateY(fromIso(st.from))} ← ${st.ongoing ? 'مستمر لين اليوم' : fmtDateY(fromIso(st.to))}`;
+    : `${fmtDateY(fromIso(st.from))} ← ${st.ongoing ? 'مستمر حتى اليوم' : fmtDateY(fromIso(st.to))}`;
   const days = st && !st.upcoming ? durText(st.days) : '—';
   return h('button', { type: 'button', class: `hist-cline${st?.missing ? ' has-gap' : ''}${isActive(r) ? ' on' : ''}`, onclick: () => openHistoryDetail(r),
     'aria-label': `الكورس ${r.courseNo} من ${r.courseOf}: ${when}، ${days}` },
@@ -379,7 +379,7 @@ function courseLine(r, showDose) {
 
 function historyRow(r) {
   const st = r.stats;
-  const tag = r.deleted ? 'محذوف' : r.med?.past ? 'كورس سابق' : r.med?.stopped ? 'موقوف' : st?.upcoming ? 'يبدأ قريب' : st?.ongoing ? 'مستمر' : 'انتهى';
+  const tag = r.deleted ? 'محذوف' : r.med?.past ? 'كورس سابق' : r.med?.stopped ? 'موقوف' : st?.upcoming ? 'يبدأ قريبًا' : st?.ongoing ? 'مستمر' : 'انتهى';
   return h('button', { type: 'button', class: `med-card hist-row${st?.missing ? ' has-gap' : ''}`, style: `--c:${r.color}`, onclick: () => openHistoryDetail(r) },
     h('span', { class: 'med-ic' }, icon('pill')),
     h('span', { class: 'med-body' },
@@ -396,7 +396,7 @@ function rangeText(st) {
   const from = fmtDateY(fromIso(st.from));
   if (st.ongoing) {
     const end = st.plannedEnd ? ` (ينتهي ${fmtDateY(fromIso(st.plannedEnd))})` : '';
-    return `من ${from} · مستمر${end} · ${durText(st.days)} لين اليوم`;
+    return `من ${from} · مستمر${end} · ${durText(st.days)} حتى اليوم`;
   }
   return `من ${from} إلى ${fmtDateY(fromIso(st.to))} · ${durText(st.days)}`;
 }
@@ -405,13 +405,13 @@ function rangeText(st) {
 function doseLine(st, { full = false } = {}) {
   if (!st || st.upcoming) return null;
   if (st.expected === null) {
-    if (st.taken === null) return h('small', { class: 'muted' }, 'ما فيه عدد جرعات مسجّل');
+    if (st.taken === null) return h('small', { class: 'muted' }, 'لا يوجد عدد جرعات مسجّل');
     return h('small', { class: 'hist-doses' }, `أخذت ${doseCount(st.taken)}`, st.skipped ? ` · تخطيت ${doseCount(st.skipped)}` : '');
   }
-  if (!st.expected) return h('small', { class: 'muted' }, 'ما فيه جرعات مستحقة بعد');
+  if (!st.expected) return h('small', { class: 'muted' }, 'لا توجد جرعات مستحقة بعد');
   const parts = [];
   if (st.skipped) parts.push(`تخطيت ${st.skipped}`);
-  if (st.unrecorded) parts.push(`${st.past ? 'فاتتك' : 'ما تسجّلت'} ${st.unrecorded}`);
+  if (st.unrecorded) parts.push(`${st.past ? 'فاتتك' : 'لم تُسجَّل'} ${st.unrecorded}`);
   return h('span', { class: 'hist-doses-wrap' },
     h('small', { class: 'hist-doses' },
       h('b', null, `الجرعات ${st.taken} من ${st.expected}`),
@@ -438,14 +438,14 @@ function openHistoryDetail(r) {
         st?.from ? h('div', null, icon('history'), rangeText(st)) : null,
         doseLine(st, { full: true }),
         r.med?.note ? h('div', { class: 'action-note' }, icon('note'), r.med.note) : null),
-      r.deleted ? h('p', { class: 'field-hint' }, 'الدواء انحذف من القائمة، والسجل باقي. عدد الجرعات المفروضة ما يتحسب لأن مواعيده انحذفت معه.') : null,
+      r.deleted ? h('p', { class: 'field-hint' }, 'حُذف الدواء من القائمة، وبقي سجله. لا يُحسب عدد الجرعات المفروضة لأن مواعيده حُذفت معه.') : null,
       gaps.length ? h('section', { class: 'log-day' },
         h('h3', { class: 'log-date' }, 'الجرعات الناقصة', h('small', null, gaps.length)),
         gaps.map((g) => h('div', { class: `log-item ${g.status || 'missed'}` },
           icon(g.status === 'skipped' ? 'skip' : 'warn', 'log-ic'),
           h('div', { class: 'log-body' },
             h('div', null, h('b', null, fmtDateLong(fromIso(g.date))), ` ${fromIso(g.date).getFullYear()}`),
-            h('small', null, `موعدها ${fmt(g.time)} · ${g.status === 'skipped' ? 'تخطيت' : 'ما تسجّلت'}`),
+            h('small', null, `موعدها ${fmt(g.time)} · ${g.status === 'skipped' ? 'تخطيت' : 'لم تُسجَّل'}`),
             g.note ? h('p', { class: 'log-note' }, icon('note'), g.note) : null)))) : null,
       notes.length ? h('section', { class: 'log-day' },
         h('h3', { class: 'log-date' }, 'ملاحظاتك على الجرعات', h('small', null, notes.length)),
@@ -466,7 +466,7 @@ function dayLogBody() {
     a.pct !== null ? h('div', { class: 'stat-tile' },
       h('div', { class: 'stat-num' }, `${a.pct}%`),
       h('div', null, h('b', null, 'الالتزام آخر 7 أيام'), h('small', null, `أخذت ${a.taken} من ${a.due} جرعة`))) : null,
-    !logs.length ? h('div', { class: 'empty' }, icon('history', 'empty-ic'), h('p', null, 'ما فيه تسجيلات بعد. سجّل جرعاتك من صفحة الصحة أو من الجدول.')) : null,
+    !logs.length ? h('div', { class: 'empty' }, icon('history', 'empty-ic'), h('p', null, 'لا توجد تسجيلات بعد. سجّل جرعاتك من صفحة الصحة أو من الجدول.')) : null,
     [...groups].map(([date, items]) => h('section', { class: 'log-day' },
       h('h3', { class: 'log-date' }, fmtDateLong(fromIso(date)), h('small', null, relDays(daysUntil(date)))),
       items.map((l) => h('div', { class: `log-item ${l.status}` },
@@ -592,7 +592,7 @@ export function openPastCourse(existing = null) {
     const note = h('textarea', { class: 'input', rows: '2', maxlength: '300', placeholder: 'مثال: التهاب حلق، وصفه د. خالد' }, d.note);
     note.addEventListener('input', () => { d.note = note.value; });
     sheet.setBody(h('div', { class: 'form' },
-      h('p', { class: 'field-hint' }, 'لتسجيل دواء أخذته قبل. ما يظهر في الجدول ولا له تنبيهات.'),
+      h('p', { class: 'field-hint' }, 'لتسجيل دواء أخذته سابقًا. لا يظهر في الجدول وليس له تنبيهات.'),
       field('اسم الدواء', input('name', { type: 'text', maxlength: '60', dir: 'auto', placeholder: 'مثال: أوجمنتين' })),
       field('الجرعة (اختياري)', input('dose', { type: 'text', maxlength: '40', dir: 'auto', placeholder: 'مثال: 1 جرام مرتين يومياً' })),
       field('الشكل', h('div', { class: 'cat-chips' }, FORMS.map(([id, label]) => h('button', {
@@ -602,19 +602,19 @@ export function openPastCourse(existing = null) {
         h('label', { class: 'time-field' }, h('span', null, 'من'), input('startDate', { type: 'date', max: todayIso() })),
         h('label', { class: 'time-field' }, h('span', null, 'إلى'), input('endDate', { type: 'date', max: todayIso() }))),
       h('div', { class: 'time-row' },
-        h('label', { class: 'time-field' }, h('span', null, 'كم مرة في اليوم (اختياري)'), input('perDay', { type: 'number', min: '1', max: '24', inputmode: 'numeric', dir: 'ltr', placeholder: 'مثال: 2' })),
+        h('label', { class: 'time-field' }, h('span', null, 'عدد المرات في اليوم (اختياري)'), input('perDay', { type: 'number', min: '1', max: '24', inputmode: 'numeric', dir: 'ltr', placeholder: 'مثال: 2' })),
         h('label', { class: 'time-field' }, h('span', null, 'جرعات فاتتك (اختياري)'), input('missed', { type: 'number', min: '0', inputmode: 'numeric', dir: 'ltr', placeholder: '0' }))),
-      h('p', { class: 'field-hint' }, 'لو كتبت كم مرة في اليوم، يحسب السجل عدد الجرعات المفروضة والناقصة.'),
+      h('p', { class: 'field-hint' }, 'إذا كتبت عدد المرات في اليوم، يحسب السجل عدد الجرعات المفروضة والناقصة.'),
       field('ملاحظة', note),
       error ? h('div', { class: 'form-error', role: 'alert' }, error) : null));
   }
   function submit() {
     error = !d.name.trim() ? 'اكتب اسم الدواء.' : !d.startDate || !d.endDate ? 'حدد تاريخ البداية والنهاية.'
-      : d.endDate < d.startDate ? 'تاريخ النهاية قبل البداية.' : d.endDate > todayIso() ? 'الكورس السابق لازم يكون منتهي.'
-        : d.perDay && !(+d.perDay >= 1 && +d.perDay <= 24 && Number.isInteger(+d.perDay)) ? 'عدد المرات في اليوم لازم يكون رقم من 1 إلى 24.'
-          : d.missed && !(+d.missed >= 0 && Number.isInteger(+d.missed)) ? 'عدد الجرعات اللي فاتتك لازم يكون رقم.'
-            : d.missed && +d.missed > 0 && !d.perDay ? 'اكتب كم مرة في اليوم عشان نحسب الجرعات اللي فاتتك.'
-              : d.perDay && +d.missed > daysBetween(d.startDate, d.endDate) * +d.perDay ? 'الجرعات اللي فاتتك أكثر من جرعات الكورس كله.' : '';
+      : d.endDate < d.startDate ? 'تاريخ النهاية قبل البداية.' : d.endDate > todayIso() ? 'يجب أن يكون الكورس السابق منتهيًا.'
+        : d.perDay && !(+d.perDay >= 1 && +d.perDay <= 24 && Number.isInteger(+d.perDay)) ? 'يجب أن يكون عدد المرات في اليوم رقمًا من 1 إلى 24.'
+          : d.missed && !(+d.missed >= 0 && Number.isInteger(+d.missed)) ? 'يجب أن يكون عدد الجرعات التي فاتتك رقمًا.'
+            : d.missed && +d.missed > 0 && !d.perDay ? 'اكتب عدد المرات في اليوم لحساب الجرعات التي فاتتك.'
+              : d.perDay && +d.missed > daysBetween(d.startDate, d.endDate) * +d.perDay ? 'الجرعات التي فاتتك أكثر من جرعات الكورس كله.' : '';
     if (error) { render(); return; }
     store.saveMed({ ...d, id: existing?.id, past: true, name: d.name.trim(), dose: d.dose.trim(), note: d.note.trim(), times: [], days: [...WEEK], food: 'any', remind: false,
       perDay: d.perDay ? +d.perDay : 0, missed: d.perDay && d.missed ? +d.missed : 0 });
@@ -644,7 +644,7 @@ async function archiveActions(m) {
   if (r === 'repeat') repeatCourse(m);
   if (r === 'edit') (m.past ? openPastCourse(m) : openMedForm(m));
   if (r === 'delete') {
-    const ok = await choose({ title: 'حذف من الأرشيف', message: `متأكد تبغى تحذف «${m.name}» من الأرشيف؟`, options: [{ label: 'حذف', value: true, kind: 'danger' }, { label: 'إلغاء', value: false }] });
+    const ok = await choose({ title: 'حذف من الأرشيف', message: `هل تريد حذف «${m.name}» من الأرشيف؟`, options: [{ label: 'حذف', value: true, kind: 'danger' }, { label: 'إلغاء', value: false }] });
     if (ok) { store.deleteMed(m.id); toast('تم الحذف'); }
   }
 }
@@ -659,14 +659,14 @@ export async function medActions(m) {
   if (r === 'edit') openMedForm(m);
   if (r === 'stop') {
     const ok = await choose({
-      title: 'إيقاف الدواء', message: `«${m.name}» يوقف من اليوم وينتقل للأرشيف، وسجل جرعاته يبقى. تقدر تكرره من الأرشيف بعدين.`,
+      title: 'إيقاف الدواء', message: `سيتوقف «${m.name}» من اليوم وينتقل إلى الأرشيف، ويبقى سجل جرعاته. يمكنك تكراره من الأرشيف لاحقًا.`,
       options: [{ label: 'إيقاف', value: true, kind: 'danger' }, { label: 'إلغاء', value: false }],
     });
     if (ok) { store.saveMed({ ...m, endDate: todayIso(), stopped: true }); toast(`تم إيقاف ${m.name}`); }
   }
   if (r === 'delete') {
     const ok = await choose({
-      title: 'حذف الدواء', message: `متأكد تبغى تحذف «${m.name}»؟ سجل الجرعات السابقة يبقى محفوظاً.`,
+      title: 'حذف الدواء', message: `هل تريد حذف «${m.name}»؟ سيبقى سجل الجرعات السابقة محفوظاً.`,
       options: [{ label: 'حذف', value: true, kind: 'danger' }, { label: 'إلغاء', value: false }],
     });
     if (ok) { store.deleteMed(m.id); toast('تم حذف الدواء'); }
@@ -699,7 +699,7 @@ export function renderMeds() {
   if (!meds.length) {
     return h('div', { class: 'health-stack' },
       h('div', { class: 'empty' }, icon('pill', 'empty-ic'),
-        h('p', null, 'أضف أدويتك وأوقاتها، وتظهر لك في الجدول مع تذكير بكل جرعة.'),
+        h('p', null, 'أضف أدويتك وأوقاتها لتظهر في الجدول مع تذكير بكل جرعة.'),
         h('button', { type: 'button', class: 'btn btn-primary', onclick: () => openMedForm() }, icon('plus'), 'أضف دواء')),
       archive.length ? h('button', { type: 'button', class: 'btn btn-ghost btn-block', onclick: openMedLog }, icon('history'), 'سجل الأدوية') : null,
       archivePanel);
@@ -711,7 +711,7 @@ export function renderMeds() {
         h('h3', null, 'جرعات اليوم'),
         doses.length ? h('span', { class: 'pill' }, `${takenCount} من ${doses.length}`) : null),
       doses.length ? h('div', { class: 'progress' }, h('span', { style: `width:${(takenCount / doses.length) * 100}%` })) : null,
-      doses.length ? h('div', { class: 'dose-list' }, doses.map(doseRow)) : h('p', { class: 'muted' }, 'ما فيه جرعات اليوم.')),
+      doses.length ? h('div', { class: 'dose-list' }, doses.map(doseRow)) : h('p', { class: 'muted' }, 'لا توجد جرعات اليوم.')),
     h('button', { type: 'button', class: 'btn btn-ghost btn-block', onclick: openMedLog }, icon('history'), 'سجل الأدوية'),
     h('section', { class: 'panel' },
       h('div', { class: 'panel-head' }, h('h3', null, 'أدويتي'), h('span', { class: 'pill' }, meds.length)),
