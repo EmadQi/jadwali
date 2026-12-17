@@ -2,7 +2,6 @@
 node_modules/
 android/app/build/
 *.log
-www/sw.js
 test-output/
 *.apk
 *.p12
