@@ -44,7 +44,7 @@ class UiTest {
     private fun seed(): JSONObject {
         val s = Model.defaults()
         s.arr("meds").put(JSONObject().put("id", "m-test").put("name", "دواء المحاكي").put("dose", "1 حبة").put("food", "after")
-            .put("color", "#DB2777").put("times", JSONArray(listOf("00:01"))).put("days", JSONArray(T.WEEK))
+            .put("color", "#DB2777").put("times", JSONArray(listOf("00:01"))).put("days", JSONArray(listOf(T.dayOf(LocalDate.now()))))  // اليوم بس: الصفحات اللي جنبه مبنية بعد
             .put("startDate", LocalDate.now().minusDays(3).toString()))
         Sched.settings(s).put("view", "timeline")
         return s
