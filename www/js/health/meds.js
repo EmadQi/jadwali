@@ -205,6 +205,8 @@ export function doseRow(dose) {
   const { log } = dose;
   const isToday = dose.date === todayIso();
   const late = !log && isToday && nowMin() > toMin(dose.time) + 30;
+  // الدواء المنتهي ينبّه هنا بعد، مو بس في «أدويتي» تحت
+  const expired = expiryState(dose.med.expiryDate)?.level === 'expired';
   return h('div', { class: `dose-row${log ? ` is-${log.status}` : ''}${late ? ' is-late' : ''}`, style: `--c:${dose.med.color}` },
     h('button', { type: 'button', class: 'dose-main', onclick: () => openDoseSheet(dose) },
       h('span', { class: 'dose-time' }, h('b', null, p.time), h('small', null, p.period)),
@@ -212,9 +214,11 @@ export function doseRow(dose) {
         h('span', { class: 'dose-name' }, dose.med.name),
         h('small', null, medSubtitle(dose.med) || formLabel(dose.med.form)),
         log ? h('small', { class: `log-tag ${log.status}` }, log.status === 'taken' ? `✓ أخذته ${fmt(hhmm(new Date(log.at)))}` : 'تخطيت')
-          : late ? h('small', { class: 'log-tag late' }, 'متأخرة') : null)),
+          : late ? h('small', { class: 'log-tag late' }, 'متأخرة') : null,
+        expired ? h('small', { class: 'log-tag expired' }, icon('warn'), 'منتهي الصلاحية') : null)),
+    // الوقت في اسم الزر: الدواء اللي يتكرر في اليوم يتميّز للقارئ الصوتي
     !log && canLog(dose) ? h('button', {
-      type: 'button', class: 'dose-check', 'aria-label': `أخذت ${dose.med.name}`, onclick: () => quickLog(dose, 'taken'),
+      type: 'button', class: 'dose-check', 'aria-label': `أخذت ${dose.med.name} ${fmt(dose.time)}`, onclick: () => quickLog(dose, 'taken'),
     }, icon('check')) : null,
   );
 }

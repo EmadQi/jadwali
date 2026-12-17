@@ -693,7 +693,7 @@ await step('اهتزاز خفيف لما تسجّل «أخذتها» داخل ا
   await js(`import('/js/store.js').then((s) => { s.saveMed({ name: 'دواء الاهتزاز', dose: '', form: 'tablet', days: [0,1,2,3,4,5,6], food: 'any', startDate: '', endDate: '', color: '#DB2777', note: '', remind: false, times: ['${t.time}'] }); return s.flush(); })`);
   await setting('tab', 'health'); await setting('healthTab', 'meds');
   const n0 = await js(`import('/js/native.js').then((n) => n.hapticLog.length)`);
-  await click('.dose-check[aria-label="أخذت دواء الاهتزاز"]');
+  await click('.dose-check[aria-label^="أخذت دواء الاهتزاز "]');
   await until('انسجلت', async () => (await data()).medLog.some((l) => l.medName === 'دواء الاهتزاز' && l.date === t.date && l.time === t.time && l.status === 'taken'));
   assert.equal(await js(`import('/js/native.js').then((n) => n.hapticLog.length)`), n0 + 1, 'ما اهتز');
   assert.equal(typeof (await js(`Capacitor.Plugins.Jadwali.haptic()`)).vibrated, 'boolean');
@@ -701,12 +701,29 @@ await step('اهتزاز خفيف لما تسجّل «أخذتها» داخل ا
   await js(`import('/js/store.js').then((s) => { const m = s.getState().meds.find((x) => x.name === 'دواء الاهتزاز'); s.logDose(m, '${t.date}', '${t.time}', null); return s.flush(); })`);
   await sleep(500);
   await js(`(() => { window.__set = Storage.prototype.setItem; Storage.prototype.setItem = () => { throw new Error('x'); }; })()`);
-  await click('.dose-check[aria-label="أخذت دواء الاهتزاز"]');
+  await click('.dose-check[aria-label^="أخذت دواء الاهتزاز "]');
   await sleep(500);
   await js(`(() => { Storage.prototype.setItem = window.__set; })()`);
   assert.equal(await js(`import('/js/native.js').then((n) => n.hapticLog.length)`), n0 + 1, 'اهتز والحفظ فاشل');
   await js(`import('/js/store.js').then((s) => s.flush())`);
   await until('رجع الحفظ', () => js(`!document.getElementById('save-alert')`));
+  await setting('tab', 'schedule');
+});
+
+await step('جرعات اليوم: الدواء المنتهي ينبّه، وزر «أخذتها» علامته باهتة واسمه فيه الوقت', async () => {
+  const t = await deviceTime(-1);
+  // البيانات التجريبية شغّالة هنا، فنضيف الدواء باسم ونلقاه بالاسم ونحذفه بعدين
+  await closeSheets();
+  await js(`import('/js/store.js').then((s) => { s.saveMed({ name: 'دواء منتهي', dose: '', form: 'tablet', days: [0,1,2,3,4,5,6], food: 'any', startDate: '', endDate: '', expiryDate: '2020-01-01', color: '#2563EB', note: '', remind: false, times: ['${t.time}'] }); return s.flush(); })`);
+  await setting('tab', 'health'); await setting('healthTab', 'meds');
+  const label = await js(`import('/js/time.js').then((m) => 'أخذت دواء منتهي ' + m.fmt('${t.time}'))`);
+  await until('ظهر الدواء', () => js(`!!document.querySelector(${JSON.stringify(`.dose-check[aria-label="${label}"]`)})`));
+  const row = await js(`(() => { const b = document.querySelector(${JSON.stringify(`.dose-check[aria-label="${label}"]`)}); const r = b.closest('.dose-row');
+    return { expired: r.querySelector('.log-tag.expired')?.textContent.trim() || '', faint: +getComputedStyle(b.querySelector('.ic')).opacity }; })()`);
+  assert.equal(row.expired, 'منتهي الصلاحية');
+  assert.ok(row.faint < 0.5, `العلامة مو باهتة: ${row.faint}`);
+  await shot('dose-expired');
+  await js(`import('/js/store.js').then((s) => { const m = s.getState().meds.find((x) => x.name === 'دواء منتهي'); s.deleteMed(m.id); return s.flush(); })`);
   await setting('tab', 'schedule');
 });
 

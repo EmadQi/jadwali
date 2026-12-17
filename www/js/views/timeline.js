@@ -63,7 +63,8 @@ function apptCard(a, { status, onOpen }) {
 export function checkButton(item, { isDone, onCheck }) {
   if (item.kind === 'appt') return null;
   const done = isDone(item);
-  const name = item.kind === 'dose' ? item.ref.med.name : item.ref.title;
+  // الوقت في الاسم عشان القارئ الصوتي يفرّق بين المتكرر في نفس اليوم (جرعة الصبح والمسا)
+  const name = (item.kind === 'dose' ? item.ref.med.name : item.ref.title) + (item.start ? ` ${fmt(item.start)}` : '');
   return h('button', {
     type: 'button', class: `check-btn${done ? ' on' : ''}`, style: `--c:${item.color}`,
     'aria-pressed': String(done), 'aria-label': done ? `إلغاء إنجاز ${name}` : `تم: ${name}`,

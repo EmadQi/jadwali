@@ -454,8 +454,9 @@ details.panel[open] > summary { margin-bottom: .7rem; }
   flex: none; width: 56px; margin: 6px; border-radius: 14px; border: 2px solid var(--c);
   background: var(--surface); color: var(--c); display: grid; place-items: center;
 }
-.dose-check .ic { width: 1.5rem; height: 1.5rem; }
+.dose-check .ic { width: 1.5rem; height: 1.5rem; opacity: .3; }
 .dose-check:active { background: var(--c); color: #fff; }
+.dose-check:active .ic { opacity: 1; }
 .dose-row.is-taken { background: color-mix(in srgb, var(--ok) 8%, var(--surface)); }
 .dose-row.is-taken .dose-name { text-decoration: line-through; text-decoration-color: color-mix(in srgb, var(--text) 40%, transparent); }
 .dose-row.is-skipped { opacity: .65; }
@@ -463,6 +464,8 @@ details.panel[open] > summary { margin-bottom: .7rem; }
 .log-tag.taken { color: var(--ok) !important; }
 .log-tag.skipped { color: var(--muted) !important; }
 .log-tag.late { color: var(--warn) !important; }
+.log-tag.expired { color: var(--danger) !important; display: flex; align-items: center; gap: .3rem; }
+.log-tag.expired .ic { width: 1em; height: 1em; }
 .dose-row.is-late .dose-check { animation: nudge 2.4s ease-in-out infinite; }
 @keyframes nudge { 0%, 80%, 100% { transform: none; } 85% { transform: rotate(-8deg); } 90% { transform: rotate(8deg); } }
 
