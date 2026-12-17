@@ -92,6 +92,6 @@ class UiTest {
         assertTrue("«تم» ما وصلت للقاعدة", Sched.isDone(s, today, task.getString("id")))
         val log = Sched.findLog(s, "m-test", today, "00:01")
         assertEquals("taken", log?.optString("status"))
-        assertTrue(log!!.optString("at").endsWith("Z"))
+        assertTrue("وقت الأخذ لازم يكون مثل القديم: ${log!!.optString("at")}", Regex("""\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z""").matches(log.optString("at")))
     }
 }

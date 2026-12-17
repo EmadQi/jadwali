@@ -71,7 +71,7 @@ private sealed interface Open {
     data object Layers : Open
 }
 
-private val ISO_MS = DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss.SSS'X'").withZone(ZoneOffset.UTC)
+private val ISO_MS = DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'").withZone(ZoneOffset.UTC)
 private fun nowMin() = LocalTime.now().let { it.hour * 60 + it.minute }
 private val ZOOM = mapOf("sm" to .8f, "md" to .9f, "lg" to 1f)
 
