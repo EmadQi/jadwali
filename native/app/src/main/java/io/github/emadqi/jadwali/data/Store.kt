@@ -3,28 +3,37 @@ package io.github.emadqi.jadwali.data
 import android.content.Context
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
 
 /**
- * البيانات والحفظ. كل حفظ ينقرا بعده من القاعدة ويتقارن باللي في الذاكرة:
- * لو اختلف أو فشل، saveError يتعبّى والواجهة تعرض الشريط الأحمر. ما نقول «انحفظ» قبل كذا.
+ * البيانات والحفظ. كل تعديل يتطبق على نسخة، ويظهر في الواجهة على طول، وبعدها ينكتب في القاعدة
+ * (الأجزاء اللي تغيّرت بس) وينقرا من جديد ويتقارن. لو اختلف أو فشل: saveError يتعبّى
+ * والواجهة تعرض الشريط الأحمر، والتعديل يبقى في الذاكرة لين «حاول مرة ثانية». ما نقول «انحفظ» قبل كذا.
  */
 class Store(private val ctx: Context, private val db: JadwaliDb) {
     private val dao = db.dao()
+    private val lock = Mutex()
 
     private val _state = MutableStateFlow<JSONObject?>(null)
     val state: StateFlow<JSONObject?> = _state
 
     private val _saveError = MutableStateFlow<String?>(null)
     val saveError: StateFlow<String?> = _saveError
-    private var pending: JSONObject? = null
 
-    suspend fun load(): JSONObject {
-        val s = read() ?: Model.defaults()
+    /** آخر شي انكتب ونقرا صح من القاعدة، لكل جزء (نص JSON) */
+    private val written = HashMap<String, String>()
+
+    suspend fun load(): JSONObject = lock.withLock {
+        _state.value?.let { return it }
+        val fromDb = read()
+        val s = fromDb ?: Model.defaults()
+        if (fromDb != null) for (k in Model.ORDER) written[k] = str(s.get(k))
         _state.value = s
-        return s
+        s
     }
 
     /** يقرا كل شي من القاعدة. null لو القاعدة فاضية (أول مرة) */
@@ -44,49 +53,70 @@ class Store(private val ctx: Context, private val db: JadwaliDb) {
 
     private fun parse(s: String): Any = JSONArray("[$s]").get(0)
 
-    /** نتيجة الحفظ: Ok، أو Failed فيه السبب بالعربي */
     sealed interface Result {
         data class Ok(val counts: Counts) : Result
         data class Failed(val reason: String) : Result
     }
 
+    /** تعديل عادي: mutate يغيّر نسخة من الحالة، وبعدها نحفظ ونتأكد */
+    suspend fun update(mutate: (JSONObject) -> Unit): Result = lock.withLock {
+        val cur = _state.value ?: read() ?: Model.defaults()
+        val next = JSONObject(cur.toString())
+        mutate(next)
+        _state.value = next
+        write(next, full = false)
+    }
+
     /** يستبدل كل البيانات بنسخة مستوردة (بعد تحويلها للشكل الحالي)، ويتأكد إنها وصلت */
-    suspend fun replaceAll(data: JSONObject): Result {
+    suspend fun replaceAll(data: JSONObject): Result = lock.withLock {
         val next = Model.normalize(data)
         // نحتفظ بالبيانات الحالية احتياطاً قبل الاستبدال
         val current = _state.value
         if (current != null && !sameJson(current, Model.defaults())) {
             try { writeFileSafely(File(ctx.filesDir, BEFORE_IMPORT), current.toString()) }
-            catch (e: Exception) { return Result.Failed("ما قدرت أحفظ نسخة من بياناتك الحالية قبل الاستيراد، فوقفت. ما تغيّر شي.") }
+            catch (e: Exception) { return@withLock Result.Failed("ما قدرت أحفظ نسخة من بياناتك الحالية قبل الاستيراد، فوقفت. ما تغيّر شي.") }
         }
-        return write(next)
+        val r = write(next, full = true)
+        if (r is Result.Ok) _state.value = next
+        r
     }
 
-    /** يحاول الحفظ اللي فشل مرة ثانية */
-    suspend fun retry(): Result? = pending?.let { write(it) }
+    /** يحاول الحفظ اللي فشل مرة ثانية (الحالة اللي في الذاكرة) */
+    suspend fun retry(): Result? = lock.withLock {
+        if (_saveError.value == null) return@withLock null
+        _state.value?.let { write(it, full = false) }
+    }
 
-    private suspend fun write(next: JSONObject): Result {
-        val items = ArrayList<ItemRow>()
-        for (k in Model.LISTS) {
-            val a = next.getJSONArray(k)
-            for (i in 0 until a.length()) {
-                val v = a.get(i)
-                items += ItemRow(k, i, (v as? JSONObject)?.opt("id")?.takeIf { it != JSONObject.NULL }?.toString(), str(v))
-            }
+    private suspend fun write(next: JSONObject, full: Boolean): Result {
+        val parts = Model.ORDER.associateWith { str(next.get(it)) }
+        val changed = if (full) Model.ORDER else Model.ORDER.filter { written[it] != parts[it] }
+        if (changed.isEmpty() && _saveError.value == null) return Result.Ok(Counts.of(next))
+        val items = LinkedHashMap<String, List<ItemRow>>()
+        val kv = ArrayList<KvRow>()
+        for (k in changed) {
+            if (k in Model.LISTS) {
+                val a = next.getJSONArray(k)
+                items[k] = (0 until a.length()).map { i ->
+                    val v = a.get(i)
+                    ItemRow(k, i, (v as? JSONObject)?.opt("id")?.takeIf { it != JSONObject.NULL }?.toString(), str(v))
+                }
+            } else kv += KvRow(k, parts.getValue(k))
         }
-        val kv = Model.VALUES.map { KvRow(it, str(next.get(it))) }
         return try {
-            dao.replaceAll(items, kv)
-            val back = read() ?: throw IllegalStateException("empty after write")
-            if (!sameJson(back, next)) throw IllegalStateException("readback mismatch")
-            _state.value = back
-            pending = null
+            if (full) dao.replaceAll(items.values.flatten(), kv) else dao.writeParts(items, kv)
+            // نقرأ اللي انكتب من القاعدة ونقارنه
+            for (k in changed) {
+                val back: Any? = if (k in Model.LISTS) JSONArray().also { a -> dao.itemsOf(k).forEach { a.put(parse(it.json)) } }
+                    else dao.kvOf(k)?.let { parse(it.json) }
+                if (!sameJson(back, next.get(k))) throw IllegalStateException("readback mismatch: $k")
+            }
+            if (full) written.clear()
+            for (k in changed) written[k] = parts.getValue(k)
             _saveError.value = null
-            Result.Ok(Counts.of(back))
+            Result.Ok(Counts.of(next))
         } catch (e: Exception) {
             android.util.Log.e("Jadwali", "save failed", e)
-            pending = next
-            val msg = if (e is android.database.sqlite.SQLiteFullException) "ذاكرة الجوال ممتلئة، فما انحفظت البيانات." else "ما قدرت أحفظ البيانات في الجوال."
+            val msg = if (e is android.database.sqlite.SQLiteFullException) "ذاكرة الجوال ممتلئة، فما انحفظ آخر تعديل." else "ما قدرت أحفظ آخر تعديل في الجوال."
             _saveError.value = msg
             Result.Failed(msg)
         }

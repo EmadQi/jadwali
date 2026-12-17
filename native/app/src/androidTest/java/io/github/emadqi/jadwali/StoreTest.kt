@@ -66,3 +66,14 @@ class StoreTest {
         Unit
     }
 }
+
+/** الهجري لازم يطابق اللي يطلع في التطبيق القديم (Intl في المتصفح) */
+@RunWith(AndroidJUnit4::class)
+class HijriTest {
+    @Test fun sameAsOldApp() {
+        assertEquals("8 رجب 1448", io.github.emadqi.jadwali.ui.Hijri.format(LocalDate.parse("2026-12-17")))
+        assertEquals("12 رمضان 1447", io.github.emadqi.jadwali.ui.Hijri.format(LocalDate.parse("2026-03-01")))
+        assertTrue(io.github.emadqi.jadwali.ui.Hijri.isRamadan(LocalDate.parse("2027-02-15")))
+        assertTrue(!io.github.emadqi.jadwali.ui.Hijri.isRamadan(LocalDate.parse("2026-12-17")))
+    }
+}

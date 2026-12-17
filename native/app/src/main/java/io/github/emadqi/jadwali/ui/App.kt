@@ -1,0 +1,265 @@
+package io.github.emadqi.jadwali.ui
+
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Snackbar
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.dp
+import io.github.emadqi.jadwali.data.Item
+import io.github.emadqi.jadwali.data.Sched
+import io.github.emadqi.jadwali.data.Store
+import io.github.emadqi.jadwali.data.T
+import io.github.emadqi.jadwali.data.Task
+import io.github.emadqi.jadwali.data.str
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import org.json.JSONObject
+import java.time.Instant
+import java.time.LocalDate
+import java.time.LocalTime
+import java.time.ZoneOffset
+import java.time.format.DateTimeFormatter
+
+/** النوافذ اللي تنفتح فوق الجدول (وحدة بس في كل مرة) */
+private sealed interface Open {
+    data class TaskActions(val task: Task, val date: LocalDate) : Open
+    data class TaskForm(val task: Task?, val day: Int) : Open
+    data class Copy(val task: Task) : Open
+    data class Delete(val task: Task, val day: Int) : Open
+    data class Dose(val item: Item.DoseItem, val date: LocalDate) : Open
+    data class Appt(val item: Item.ApptItem) : Open
+    data object Layers : Open
+}
+
+private val ISO_MS = DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss.SSS'X'").withZone(ZoneOffset.UTC)
+private fun nowMin() = LocalTime.now().let { it.hour * 60 + it.minute }
+private val ZOOM = mapOf("sm" to .8f, "md" to .9f, "lg" to 1f)
+
+@Composable
+fun App() {
+    val ctx = LocalContext.current
+    val store = remember { Store.get(ctx) }
+    val state by store.state.collectAsState()
+    LaunchedEffect(Unit) { store.load() }
+    val s = state
+    val theme = s?.let { Sched.settings(it).str("theme") } ?: "auto"
+    val dark = when (theme) { "dark" -> true; "light" -> false; else -> isSystemInDarkTheme() }
+    val toast = remember { SnackbarHostState() }
+    JadwaliTheme(dark) {
+        CompositionLocalProvider(LocalToast provides toast) {
+            Box(Modifier.fillMaxSize().background(LocalPalette.current.bg)) {
+                if (s != null) Main(s, store)
+                SnackbarHost(toast, Modifier.align(Alignment.BottomCenter).windowInsetsPadding(WindowInsets.navigationBars).padding(bottom = 84.dp)) {
+                    Snackbar(it, containerColor = LocalPalette.current.text, contentColor = LocalPalette.current.bg)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun Main(s: JSONObject, store: Store) {
+    val p = LocalPalette.current
+    val view = LocalView.current
+    val scope = rememberCoroutineScope()
+    val toast = LocalToast.current
+    val saveError by store.saveError.collectAsState()
+    val backup = rememberBackup()
+
+    var today by remember { mutableStateOf(LocalDate.now()) }
+    var now by remember { mutableIntStateOf(nowMin()) }
+    LaunchedEffect(Unit) { while (true) { delay(20_000); now = nowMin(); today = LocalDate.now() } }
+    var day by remember { mutableIntStateOf(T.dayOf(today)) }
+    var jump by remember { mutableStateOf<Int?>(null) }
+    var settingsOpen by remember { mutableStateOf(false) }
+    var open by remember { mutableStateOf<Open?>(null) }
+    val st = Sched.settings(s)
+    val viewMode = if (st.str("view") == "today") "today" else "timeline"
+
+    /** يعدّل ويحفظ، ويعرض الرسالة بس لو الحفظ تأكد */
+    fun save(msg: String? = null, after: (() -> Unit)? = null, mutate: (JSONObject) -> Unit) {
+        scope.launch {
+            val r = store.update(mutate)
+            if (r is Store.Result.Ok) { after?.invoke(); msg?.let { toast.showSnackbar(it) } }
+        }
+    }
+    fun setSetting(k: String, v: Any?) = save { Sched.settings(it).put(k, v ?: JSONObject.NULL) }
+
+    BackHandler(settingsOpen) { settingsOpen = false }
+
+    val categoryOf = { id: String? -> Sched.category(s, id)?.let { (it.str("name") ?: "") to hex(it.str("color")) } }
+    val scheduleName = { id: String? -> Sched.schedules(s).takeIf { it.size > 1 }?.find { it.opt("id")?.toString() == id }?.str("name") }
+    fun ctxFor(date: LocalDate) = CardCtx(
+        date = date, today = today,
+        isDone = { Sched.isDoneOn(s, date, it) },
+        categoryOf = categoryOf, scheduleName = scheduleName,
+        onOpen = { i ->
+            open = when (i) {
+                is Item.TaskItem -> Open.TaskActions(i.task, date)
+                is Item.DoseItem -> Open.Dose(i, date)
+                is Item.ApptItem -> Open.Appt(i)
+                else -> null
+            }
+        },
+        onCheck = { i ->
+            when (i) {
+                is Item.TaskItem -> {
+                    val was = Sched.isDone(s, date.toString(), i.task.id)
+                    save(if (was) null else "تم: ${i.task.title}") { Sched.toggleDone(it, date.toString(), i.task.id) }
+                }
+                is Item.DoseItem -> {
+                    if (date > today) scope.launch { toast.showSnackbar("تقدر تسجّل هذي الجرعة في يومها.") }
+                    else if (i.dose.status == "taken") open = Open.Dose(i, date)
+                    else save("تم تسجيل ${i.dose.med.name}", after = { haptic(view) }) {
+                        Sched.logDose(it, i.dose.med, i.dose.date, i.dose.time, "taken", "", ISO_MS.format(Instant.now()))
+                    }
+                }
+                else -> {}
+            }
+        },
+    )
+
+    Column(Modifier.fillMaxSize()) {
+        // الشريط العلوي
+        Row(Modifier.fillMaxWidth().background(p.band).windowInsetsPadding(WindowInsets.statusBars).padding(start = 16.dp, end = 6.dp, top = 6.dp, bottom = 6.dp),
+            verticalAlignment = Alignment.CenterVertically) {
+            if (settingsOpen) {
+                IconButton(onClick = { settingsOpen = false }) { Icon(Ic.Back, "رجوع", tint = p.onBand) }
+                Text("الإعدادات", Modifier.weight(1f).semantics { heading() }, style = MaterialTheme.typography.titleLarge, color = p.onBand)
+            } else {
+                Diamond(p.gold, 11)
+                Spacer(Modifier.size(8.dp))
+                Column(Modifier.weight(1f)) {
+                    Text("جدولي", Modifier.semantics { heading() }, style = MaterialTheme.typography.titleLarge, color = p.onBand)
+                    Text("${T.DAY_NAMES[T.dayOf(today)]} · ${Hijri.format(today)}", style = MaterialTheme.typography.bodySmall, color = mix(p.onBand, p.band, .25f))
+                }
+                IconButton(onClick = { open = Open.Layers }) { Icon(Ic.Layers, "جداولي", tint = p.onBand) }
+                IconButton(onClick = { settingsOpen = true }) { Icon(Ic.Settings, "الإعدادات", tint = p.onBand) }
+            }
+        }
+        saveError?.let { msg ->
+            SaveErrorBar(msg, onRetry = { scope.launch { store.retry() } }, onBackup = { backup.startExport() }, modifier = Modifier.padding(12.dp))
+        }
+        if (settingsOpen) {
+            Spacer(Modifier.height(12.dp))
+            SettingsScreen(s,
+                onSetting = { k, v -> setSetting(k, v) },
+                onPrayer = { k, v ->
+                    save {
+                        val st2 = Sched.settings(it)
+                        val pr = st2.optJSONObject("prayer") ?: JSONObject().also { o -> st2.put("prayer", o) }
+                        pr.put(k, v)
+                        if (k == "city") pr.put("mode", "city")
+                    }
+                },
+                onLayers = { open = Open.Layers })
+        } else {
+            val zoom = ZOOM[st.str("tableSize")] ?: .9f
+            val d = LocalDensity.current
+            CompositionLocalProvider(LocalDensity provides Density(d.density * zoom, d.fontScale)) {
+                Box(Modifier.weight(1f)) {
+                    Column(Modifier.fillMaxSize()) {
+                        Spacer(Modifier.height(10.dp))
+                        if (viewMode == "timeline") { DayStrip(s, today, day) { day = it; jump = it }; Spacer(Modifier.height(8.dp)) }
+                        ViewSwitch(viewMode) { v -> setSetting("view", v) }
+                        Spacer(Modifier.height(6.dp))
+                        Box(Modifier.weight(1f)) {
+                            if (viewMode == "today") TodayView(s, today, now, ctxFor(today))
+                            else WeekPager(s, today, now, ::ctxFor, day, onDay = { day = it; jump = null }, jump = jump) { open = Open.TaskForm(null, it) }
+                        }
+                    }
+                    FloatingActionButton(
+                        onClick = { open = Open.TaskForm(null, if (viewMode == "today") T.dayOf(today) else day) },
+                        Modifier.align(Alignment.BottomStart).windowInsetsPadding(WindowInsets.navigationBars).padding(18.dp)
+                            .semantics { contentDescription = "إضافة مهمة" },
+                        containerColor = p.accent, contentColor = androidx.compose.ui.graphics.Color.White,
+                    ) { Icon(Ic.Plus, null) }
+                }
+            }
+        }
+    }
+
+    when (val o = open) {
+        null -> {}
+        is Open.TaskActions -> {
+            val done = Sched.isDone(s, o.date.toString(), o.task.id)
+            TaskActionsSheet(o.task, done, categoryOf(o.task.categoryId)?.first, onDismiss = { if (open == o) open = null },
+                onToggle = { save(if (done) null else "تم: ${o.task.title}") { Sched.toggleDone(it, o.date.toString(), o.task.id) } },
+                onEdit = { open = Open.TaskForm(o.task, T.dayOf(o.date)) },
+                onCopy = { open = Open.Copy(o.task) },
+                onDelete = { open = Open.Delete(o.task, T.dayOf(o.date)) })
+        }
+        is Open.TaskForm -> TaskFormSheet(s, o.task, o.day, onDismiss = { open = null }) { r ->
+            open = null
+            save(if (o.task == null) "تمت إضافة المهمة" else "تم حفظ التعديل") { st2 ->
+                var input = r.input
+                r.newCategory?.let { (n, c) -> input = input.copy(categoryId = Sched.saveCategory(st2, n, c)) }
+                Sched.saveTask(st2, input)
+            }
+        }
+        is Open.Copy -> CopySheet(o.task, onDismiss = { open = null }) { days ->
+            open = null
+            save("تم النسخ إلى ${days.size} ${if (days.size == 1) "يوم" else "أيام"}") { Sched.copyTask(it, o.task.id, days) }
+        }
+        is Open.Delete -> DeleteTaskDialog(o.task, o.day, onDismiss = { open = null }) { from ->
+            open = null
+            save("تم الحذف") { Sched.deleteTask(it, o.task.id, from) }
+        }
+        is Open.Dose -> DoseSheet(o.item.dose, canLog = o.date <= today, onDismiss = { if (open == o) open = null }) { status, note ->
+            val d = o.item.dose
+            save(when (status) { "taken" -> "تم تسجيل ${d.med.name}"; "skipped" -> "سجّلت التخطي"; else -> "انلغى التسجيل" },
+                after = { if (status == "taken") haptic(view) }) {
+                Sched.logDose(it, d.med, d.date, d.time, status, note, ISO_MS.format(Instant.now()))
+            }
+        }
+        is Open.Appt -> ApptSheet(o.item.appt) { open = null }
+        Open.Layers -> LayersSheet(s, onDismiss = { open = null }) { e ->
+            when (e) {
+                is LayerEdit.Visible -> save { Sched.setScheduleProps(it, e.id, visible = e.on) }
+                is LayerEdit.Edit -> save("تم حفظ الجدول") { Sched.setScheduleProps(it, e.id, name = e.name, replace = e.replace) }
+                is LayerEdit.Add -> save("تم إنشاء «${e.name}»") { Sched.addSchedule(it, e.name, e.replace, e.copyFrom) }
+                is LayerEdit.Delete -> save("تم حذف الجدول") { Sched.deleteSchedule(it, e.id) }
+            }
+        }
+    }
+}

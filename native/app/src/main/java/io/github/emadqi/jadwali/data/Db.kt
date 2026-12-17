@@ -32,6 +32,17 @@ abstract class JadwaliDao {
     @Query("DELETE FROM kv") abstract suspend fun clearKv()
     @Insert abstract suspend fun insertItems(rows: List<ItemRow>)
     @Insert abstract suspend fun insertKv(rows: List<KvRow>)
+    @Query("SELECT * FROM item WHERE kind = :kind ORDER BY pos") abstract suspend fun itemsOf(kind: String): List<ItemRow>
+    @Query("DELETE FROM item WHERE kind = :kind") abstract suspend fun clearKind(kind: String)
+    @Query("SELECT * FROM kv WHERE `key` = :key") abstract suspend fun kvOf(key: String): KvRow?
+    @Insert(onConflict = androidx.room.OnConflictStrategy.REPLACE) abstract suspend fun upsertKv(rows: List<KvRow>)
+
+    /** يكتب الأجزاء اللي تغيّرت بس (قائمة كاملة لكل نوع تغيّر)، مرة وحدة */
+    @Transaction
+    open suspend fun writeParts(items: Map<String, List<ItemRow>>, kv: List<KvRow>) {
+        for ((kind, rows) in items) { clearKind(kind); insertItems(rows) }
+        if (kv.isNotEmpty()) upsertKv(kv)
+    }
 
     /** يستبدل كل البيانات مرة وحدة: لو فشل أي جزء ما يتغيّر شي */
     @Transaction
