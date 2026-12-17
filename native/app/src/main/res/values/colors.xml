@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- لون رمل: يفرّق أيقونة التطبيق الجديد عن الحالي (الأخضر) وقت التجربة -->
+    <color name="ic_launcher_background">#B9532C</color>
+    <color name="window_bg">#F6EFE4</color>
+</resources>

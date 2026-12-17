@@ -34,7 +34,7 @@ jobs:
       - name: semgrep (javascript وkotlin وowasp-top-ten)
         run: |
           docker run --rm -v "$PWD:/src" -w /src semgrep/semgrep semgrep scan --metrics off -q \
-            --config p/javascript --config p/kotlin --config p/owasp-top-ten --json -o /src/semgrep.json www/js android/app/src || true
+            --config p/javascript --config p/kotlin --config p/owasp-top-ten --json -o /src/semgrep.json www/js android/app/src native/app/src || true
           echo "عدد النتائج: $(jq '.results | length' semgrep.json)"
           jq -r '.results[] | "- [\(.extra.severity)] \(.check_id | split(".") | last) | \(.path):\(.start.line) | \(.extra.message[0:140])"' semgrep.json
 
@@ -57,10 +57,15 @@ jobs:
           EOF
           ./gradlew --no-daemon -q --init-script /tmp/lock.gradle :app:dependencies --configuration releaseRuntimeClasspath --write-locks > /dev/null
           ls -la app/gradle.lockfile
+      - name: قفل نسخ Gradle للتطبيق الجديد
+        working-directory: native
+        run: |
+          ./gradlew --no-daemon -q --init-script /tmp/lock.gradle :app:dependencies --configuration releaseRuntimeClasspath --write-locks > /dev/null
+          ls -la app/gradle.lockfile
       - name: osv-scanner
         run: |
           docker run --rm -v "$PWD:/src" ghcr.io/google/osv-scanner:latest scan source \
-            -L /src/package-lock.json -L /src/android/app/gradle.lockfile --format table || true
+            -L /src/package-lock.json -L /src/android/app/gradle.lockfile -L /src/native/app/gradle.lockfile --format table || true
 
   apk:
     name: فحص APK (MobSF ثابت)

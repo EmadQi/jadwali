@@ -4,6 +4,8 @@
 name: تطبيق أندرويد
 on:
   push:
+    # التطبيق الجديد له ملفه (native.yml)
+    paths-ignore: ['native/**', '.github/workflows/native.yml']
   workflow_dispatch:
 permissions:
   contents: read
