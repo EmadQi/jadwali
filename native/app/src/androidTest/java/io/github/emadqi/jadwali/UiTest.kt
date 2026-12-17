@@ -77,6 +77,18 @@ class UiTest {
         assertEquals(null, Store.get(ctx).saveError.value)
     }
 
+    /** الإعدادات تنفتح، واختيار «كبير» لحجم الجدول ينحفظ في القاعدة */
+    @Test fun settingsSave() {
+        waitFor(hasContentDescription("الإعدادات"))
+        rule.onNodeWithContentDescription("الإعدادات").performClick()
+        waitFor(hasText("حجم الجدول"))
+        waitFor(hasText("المظهر"))
+        rule.onNodeWithText("كبير").performClick()
+        rule.waitUntil(10_000) { runBlocking { Store.get(ctx).read() }?.let { Sched.settings(it).optString("tableSize") } == "lg" }
+        rule.onNodeWithContentDescription("رجوع").performClick()
+        waitFor(hasContentDescription("إضافة مهمة"))
+    }
+
     @Test fun dailyUseSurvivesRestart() {
         val back = runBlocking { Store.get(ctx).read() }
         assertNotNull("القاعدة فاضية بعد إعادة التشغيل", back)

@@ -52,21 +52,9 @@ adb shell cmd uimode night yes
 screen home-dark "جدولي" "الفجر"
 adb shell cmd uimode night no
 
-step "شاشة الإعدادات"
+step "الإعدادات: تنفتح، و«حجم الجدول» ينحفظ"
 adb shell am force-stop "$PKG"
-screen home3 "الإعدادات"
-xy=$(python3 -c '
-import re,sys
-x=open(sys.argv[1],encoding="utf-8").read()
-m=re.search(r"content-desc=\"الإعدادات\"[^>]*bounds=\"\[(\d+),(\d+)\]\[(\d+),(\d+)\]",x)
-print((int(m[1])+int(m[3]))//2,(int(m[2])+int(m[4]))//2) if m else None' "$OUT/home3.xml")
-if [ -n "$xy" ]; then
-  adb shell input tap $xy
-  ok=""; for i in $(seq 1 10); do sleep 1; adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb pull /sdcard/ui.xml "$OUT/settings.xml" >/dev/null 2>&1
-    grep -qF "المظهر" "$OUT/settings.xml" && grep -qF "حجم الجدول" "$OUT/settings.xml" && { ok=1; break; }; done
-  adb exec-out screencap -p > "$OUT/settings.png"
-  [ -n "$ok" ] && echo "✓ الإعدادات فيها «المظهر» و«حجم الجدول»" || bad "الإعدادات ما فيها «المظهر» و«حجم الجدول»"
-else bad "ما لقيت زر الإعدادات"; fi
+run settingsSave UiTest
 
 step "الاستخدام اليومي من الواجهة: إضافة مهمة، «تم»، «أخذتها»، وبعد القتل كله باقي"
 adb shell am force-stop "$PKG"
