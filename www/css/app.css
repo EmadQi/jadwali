@@ -65,6 +65,9 @@ h1, h2, h3, p { margin: 0; }
 
 .ic { display: inline-flex; width: 1.25em; height: 1.25em; flex: none; }
 .ic svg { width: 100%; height: 100%; }
+/* الزر المختار ياخذ الأيقونة المعبّاة */
+.ic .ic-f, .tab-btn.on .ic .ic-o, .view-btn.on .ic .ic-o, .seg button.on .ic .ic-o { display: none; }
+.tab-btn.on .ic .ic-f, .view-btn.on .ic .ic-f, .seg button.on .ic .ic-f { display: block; }
 
 .app {
   max-width: 760px;
@@ -177,7 +180,7 @@ h1, h2, h3, p { margin: 0; }
 .task-card {
   display: block; width: 100%; text-align: start;
   padding: var(--pad) calc(var(--pad) + .1rem);
-  border: 0; border-inline-start: 5px solid var(--c);
+  border: 1px solid color-mix(in srgb, var(--c) 22%, transparent);
   border-radius: var(--radius);
   background: color-mix(in srgb, var(--c) 9%, var(--surface));
   box-shadow: var(--shadow);
@@ -187,6 +190,9 @@ h1, h2, h3, p { margin: 0; }
 .task-card.now { box-shadow: 0 0 0 2px var(--c), var(--shadow); }
 .task-top { display: flex; align-items: flex-start; justify-content: space-between; gap: .5rem; }
 .task-title { font-size: 1.12rem; font-weight: 700; line-height: 1.45; overflow-wrap: anywhere; }
+/* لون التصنيف: علامة صغيرة قبل العنوان بدل الشريط الجانبي */
+.task-title::before { content: ''; display: inline-block; width: .5em; height: .5em; margin-inline-end: .45em; vertical-align: .14em; border-radius: 3px; background: var(--c); }
+.task-title:has(.ic)::before { display: none; } /* الدواء: أيقونته الملوّنة تكفي */
 .task-meta { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem .7rem; margin-top: .3rem; color: var(--muted); font-size: .86rem; }
 .meta-time { display: inline-flex; align-items: flex-start; gap: .3rem; font-variant-numeric: tabular-nums; }
 .meta-time .ic { margin-top: .3em; }
@@ -338,7 +344,7 @@ input[type="time"].input { direction: ltr; text-align: center; font-variant-nume
 /* ============ قائمة الإجراءات ============ */
 .action-summary {
   display: grid; gap: .45rem; padding: .9rem 1rem; margin-bottom: 1rem; border-radius: 16px;
-  background: color-mix(in srgb, var(--c) 9%, var(--surface)); border-inline-start: 5px solid var(--c);
+  background: color-mix(in srgb, var(--c) 9%, var(--surface)); border: 1px solid color-mix(in srgb, var(--c) 25%, transparent);
   color: var(--muted); font-size: .92rem;
 }
 .action-summary > div { display: flex; align-items: flex-start; gap: .5rem; }
@@ -441,7 +447,7 @@ details.panel[open] > summary { margin-bottom: .7rem; }
 .dose-list { display: grid; gap: 8px; }
 .dose-row {
   display: flex; align-items: stretch; gap: 6px; border-radius: 16px;
-  background: color-mix(in srgb, var(--c) 8%, var(--surface)); border-inline-start: 5px solid var(--c);
+  background: color-mix(in srgb, var(--c) 8%, var(--surface)); border: 1px solid color-mix(in srgb, var(--c) 22%, transparent);
 }
 .dose-main { flex: 1; min-width: 0; display: flex; align-items: center; gap: .8rem; padding: .7rem .8rem; border: 0; background: none; text-align: start; min-height: 64px; }
 .dose-time { display: flex; flex-direction: column; align-items: center; min-width: 3.2rem; line-height: 1.2; }
@@ -650,7 +656,7 @@ button.measure-tile { align-items: center; justify-content: center; gap: .5rem; 
 .clist-row.done .clist-title { text-decoration: line-through; opacity: .6; }
 .clist-time { display: flex; flex-direction: column; width: 3.6rem; flex: none; line-height: 1.2; }
 .clist-time small { color: var(--muted); font-size: .7rem; }
-.clist-bar { width: 4px; align-self: stretch; border-radius: 4px; background: var(--c); flex: none; }
+.clist-bar { width: .5rem; height: .5rem; align-self: center; border-radius: 3px; background: var(--c); flex: none; } /* علامة التصنيف مثل البطاقات */
 .clist-text { display: flex; flex-direction: column; min-width: 0; flex: 1; }
 .clist-title { font-weight: 700; display: flex; gap: .3rem; align-items: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .clist-title .ic { width: 1rem; height: 1rem; flex: none; }
@@ -689,7 +695,7 @@ button.measure-tile { align-items: center; justify-content: center; gap: .5rem; 
 .search-box { display: flex; align-items: center; gap: .5rem; }
 .search-box .input { flex: 1; }
 .search-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
-.search-item { display: flex; align-items: center; gap: .7rem; width: 100%; padding: .7rem; border: 0; border-radius: 14px; background: var(--surface); color: inherit; font: inherit; text-align: start; border-inline-start: 4px solid var(--c); }
+.search-item { display: flex; align-items: center; gap: .7rem; width: 100%; padding: .7rem; border: 0; border-radius: 14px; background: var(--surface); color: inherit; font: inherit; text-align: start; }
 .search-ic .ic { width: 1.2rem; height: 1.2rem; color: var(--c); }
 .search-text { display: flex; flex-direction: column; flex: 1; min-width: 0; }
 .search-text small { color: var(--muted); font-size: .8rem; }

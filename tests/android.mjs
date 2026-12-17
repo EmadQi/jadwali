@@ -468,6 +468,11 @@ await step('رمل وزجاج بالنهاري والليلي + كل العرو�
     await setting('design', design); await setting('theme', theme);
     assert.deepEqual(await js(`[document.documentElement.dataset.design, document.documentElement.dataset.theme]`), [design, theme]);
     await setting('tab', 'schedule'); await shot(`${design}-${theme}-schedule`);
+    // الواجهة بدون علامات «مولّدة»: أيقونات Phosphor، والتبويب المختار أيقونته معبّاة، وبدون شريط جانبي في البطاقة
+    const look = await js(`(() => { const f = document.querySelector('.tab-btn.on .ic-f'), c = document.querySelector('.task-card');
+      return { box: document.querySelector('.tab-btn .ic svg')?.getAttribute('viewBox'), filled: f ? getComputedStyle(f).display : '',
+        side: c ? parseFloat(getComputedStyle(c).borderInlineStartWidth) : 0 }; })()`);
+    assert.equal(look.box, '0 0 256 256'); assert.equal(look.filled, 'block'); assert.ok(look.side <= 1, `شريط جانبي: ${look.side}`);
     await setting('tab', 'health'); await shot(`${design}-${theme}-health`);
   }
   await setting('tab', 'schedule');
