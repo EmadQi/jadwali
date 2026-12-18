@@ -17,7 +17,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.isSystemInDarkTheme
-import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -28,6 +27,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -37,6 +37,11 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.core.view.WindowCompat
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
@@ -84,10 +89,28 @@ fun App() {
     val s = state
     val theme = s?.let { Sched.settings(it).str("theme") } ?: "auto"
     val dark = when (theme) { "dark" -> true; "light" -> false; else -> isSystemInDarkTheme() }
+    val design = Design.of(s?.let { Sched.settings(it).str("design") })
     val toast = remember { SnackbarHostState() }
-    JadwaliTheme(dark) {
+    // أيقونات شريط الحالة: غامقة فوق خلفية فاتحة (زجاج النهاري)، وفاتحة فوق الشريط الغامق (رمل وقهوة)
+    val activity = LocalContext.current as? android.app.Activity
+    SideEffect {
+        activity?.window?.let { w ->
+            WindowCompat.getInsetsController(w, w.decorView).apply {
+                isAppearanceLightStatusBars = design == Design.ZUJAJ && !dark
+                isAppearanceLightNavigationBars = !dark
+            }
+        }
+    }
+    JadwaliTheme(dark, design) {
         CompositionLocalProvider(LocalToast provides toast) {
-            Box(Modifier.fillMaxSize().background(LocalPalette.current.bg)) {
+            val bgp = LocalPalette.current
+            Box(Modifier.fillMaxSize().background(bgp.bg).let {
+                // زجاج: إضاءة خفيفة فوق على اليمين مثل التطبيق القديم (لون الخلفية نفسه، بدون تدرّج ألوان)
+                if (bgp.design != Design.ZUJAJ) it else it.drawBehind {
+                    drawRect(Brush.radialGradient(listOf(if (bgp.dark) Color(0x297896E6) else Color(0xFFDCE4F5), Color.Transparent),
+                        center = Offset(size.width, 0f), radius = size.width * .9f))
+                }
+            }) {
                 if (s != null) Main(s, store)
                 SnackbarHost(toast, Modifier.align(Alignment.BottomCenter).windowInsetsPadding(WindowInsets.navigationBars).padding(bottom = 84.dp)) {
                     Snackbar(it, containerColor = LocalPalette.current.text, contentColor = LocalPalette.current.bg)
@@ -160,14 +183,16 @@ private fun Main(s: JSONObject, store: Store) {
     )
 
     Column(Modifier.fillMaxSize()) {
-        // الشريط العلوي
-        Row(Modifier.fillMaxWidth().background(p.band).windowInsetsPadding(WindowInsets.statusBars).padding(start = 16.dp, end = 6.dp, top = 6.dp, bottom = 6.dp),
+        // الشريط العلوي (شكله حسب التصميم، Designs.kt). في قهوة الأيام داخله
+        val qahwaDays = p.design == Design.QAHWA && !settingsOpen && viewMode == "timeline"
+        Column(Modifier.fillMaxWidth().headerBg(p).padding(bottom = when { p.design == Design.RAML -> 26.dp; qahwaDays -> 14.dp; else -> 0.dp })) {
+        Row(Modifier.fillMaxWidth().windowInsetsPadding(WindowInsets.statusBars).padding(start = 16.dp, end = 6.dp, top = 6.dp, bottom = 6.dp),
             verticalAlignment = Alignment.CenterVertically) {
             if (settingsOpen) {
                 IconButton(onClick = { settingsOpen = false }) { Icon(Ic.Back, "رجوع", tint = p.onBand) }
                 Text("الإعدادات", Modifier.weight(1f).semantics { heading() }, style = MaterialTheme.typography.titleLarge, color = p.onBand)
             } else {
-                Diamond(p.gold, 11)
+                BrandMark(p)
                 Spacer(Modifier.size(8.dp))
                 Column(Modifier.weight(1f)) {
                     Text("جدولي", Modifier.semantics { heading() }, style = MaterialTheme.typography.titleLarge, color = p.onBand)
@@ -176,6 +201,8 @@ private fun Main(s: JSONObject, store: Store) {
                 IconButton(onClick = { open = Open.Layers }) { Icon(Ic.Layers, "جداولي", tint = p.onBand) }
                 IconButton(onClick = { settingsOpen = true }) { Icon(Ic.Settings, "الإعدادات", tint = p.onBand) }
             }
+        }
+        if (qahwaDays) { Spacer(Modifier.height(4.dp)); DayStrip(s, today, day, inBand = true) { day = it; jump = it } }
         }
         saveError?.let { msg ->
             SaveErrorBar(msg, onRetry = { scope.launch { store.retry() } }, onBackup = { backup.startExport() }, modifier = Modifier.padding(12.dp))
@@ -200,7 +227,7 @@ private fun Main(s: JSONObject, store: Store) {
                 Box(Modifier.weight(1f)) {
                     Column(Modifier.fillMaxSize()) {
                         Spacer(Modifier.height(10.dp))
-                        if (viewMode == "timeline") { DayStrip(s, today, day) { day = it; jump = it }; Spacer(Modifier.height(8.dp)) }
+                        if (viewMode == "timeline" && !qahwaDays) { DayStrip(s, today, day) { day = it; jump = it }; Spacer(Modifier.height(8.dp)) }
                         ViewSwitch(viewMode) { v -> setSetting("view", v) }
                         Spacer(Modifier.height(6.dp))
                         Box(Modifier.weight(1f)) {
@@ -208,12 +235,10 @@ private fun Main(s: JSONObject, store: Store) {
                             else WeekPager(s, today, now, ::ctxFor, day, onDay = { day = it; jump = null }, jump = jump) { open = Open.TaskForm(null, it) }
                         }
                     }
-                    FloatingActionButton(
+                    AddButton(
                         onClick = { open = Open.TaskForm(null, if (viewMode == "today") T.dayOf(today) else day) },
-                        Modifier.align(Alignment.BottomStart).windowInsetsPadding(WindowInsets.navigationBars).padding(18.dp)
-                            .semantics { contentDescription = "إضافة مهمة" },
-                        containerColor = p.accent, contentColor = androidx.compose.ui.graphics.Color.White,
-                    ) { Icon(Ic.Plus, null) }
+                        Modifier.align(Alignment.BottomStart).windowInsetsPadding(WindowInsets.navigationBars).padding(18.dp),
+                    )
                 }
             }
         }

@@ -68,11 +68,12 @@ fun SettingsScreen(s: JSONObject, onSetting: (String, Any?) -> Unit, onPrayer: (
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp).windowInsetsPadding(WindowInsets.navigationBars),
         verticalArrangement = Arrangement.spacedBy(14.dp)) {
         Panel("المظهر") {
+            FieldLabel("التصميم")
+            Segmented(Design.entries.map { it.id to it.label }, Design.of(st.str("design")).id) { onSetting("design", it) }
             FieldLabel("الوضع")
             Segmented(listOf("auto" to "تلقائي", "light" to "نهاري", "dark" to "ليلي"), st.str("theme") ?: "auto") { onSetting("theme", it) }
             FieldLabel("حجم الجدول")
             Segmented(listOf("sm" to "صغير", "md" to "متوسط", "lg" to "كبير"), st.str("tableSize") ?: "md") { onSetting("tableSize", it) }
-            Text("التصاميم الثانية (زجاج والأصلي) والخطوط تجي في تحديث جاي.", style = MaterialTheme.typography.bodySmall, color = p.muted)
         }
         Panel("أوقات الصلاة") {
             SwitchRow("أظهر أوقات الصلاة في الجدول", "حساب أم القرى على الجوال، بدون إنترنت", prayer.optBoolean("on", true)) { onPrayer("on", it) }

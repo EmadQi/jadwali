@@ -20,7 +20,9 @@ object Model {
         "appointments", "measures", "measureReminders", "settings")
 
     val TABLE_SIZES = listOf("sm", "md", "lg")
-    val DESIGNS = listOf("raml", "zujaj", "original")
+    // «qahwa» جديد في هذا التطبيق بس (الفرق الوحيد عن store.js). القديم لو قرأ نسخة فيها qahwa يرجع لرمل.
+    // «original» يبقى محفوظ عشان النسخة تنتقل للقديم كما هي، والواجهة هنا تعرضه رمل (Design.of)
+    val DESIGNS = listOf("raml", "zujaj", "original", "qahwa")
     val FONTS = listOf("ibm", "tajawal", "cairo", "kufi", "thmanyah")
 
     fun defaultCategories() = JSONArray("""[

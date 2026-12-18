@@ -36,6 +36,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.semantics.Role
@@ -53,28 +54,37 @@ import kotlinx.coroutines.launch
 import org.json.JSONObject
 import java.time.LocalDate
 
-/** شريط الأيام: من الأحد للسبت في الأسبوع الحالي */
+/** شريط الأيام: من الأحد للسبت في الأسبوع الحالي. inBand = داخل الشريط الغامق (قهوة) */
 @Composable
-fun DayStrip(s: JSONObject, today: LocalDate, selected: Int?, onPick: (Int) -> Unit) {
+fun DayStrip(s: JSONObject, today: LocalDate, selected: Int?, inBand: Boolean = false, onPick: (Int) -> Unit) {
     val p = LocalPalette.current
-    Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp), horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+    Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp), horizontalArrangement = Arrangement.spacedBy(if (inBand) 4.dp else 5.dp)) {
         for (d in T.WEEK) {
             val date = T.dateOf(d, today)
             val on = d == selected
             val isToday = date == today
             val has = remember(s, date) { Sched.itemsForDay(s, date).isNotEmpty() }
-            val shape = RoundedCornerShape(12.dp)
+            val shape = RoundedCornerShape(if (p.design == Design.ZUJAJ) 16.dp else 12.dp)
+            // ألوان الخلفية والإطار والنص والنقطة لكل تصميم
+            val selBg = when { inBand -> p.accent; p.design == Design.ZUJAJ -> p.accent; else -> p.text }
+            val selFg = when { inBand -> p.band; p.design == Design.ZUJAJ -> p.onAccent; else -> p.bg }
+            val bg = if (on) selBg else if (inBand) Color.Transparent else p.surface
+            val edge = when { inBand -> if (isToday && !on) p.accent.copy(alpha = .6f) else Color.Transparent
+                on -> selBg; isToday -> p.accent; p.design == Design.ZUJAJ -> p.glass; else -> p.line }
+            val fg = if (on) selFg else if (inBand) p.onBand else p.text
+            val fg2 = if (on) selFg else if (inBand) p.onBand.copy(alpha = .7f) else p.muted
+            val dot = when { !has -> Color.Transparent; on && p.design == Design.RAML -> p.gold; on -> selFg; inBand -> p.accent; else -> p.accent }
             Column(
-                Modifier.weight(1f).clip(shape).background(if (on) p.text else p.surface, shape)
-                    .border(1.5.dp, if (on) p.text else if (isToday) p.accent else p.line, shape)
+                Modifier.weight(1f).clip(shape).background(bg, shape)
+                    .border(if (inBand) 1.dp else 1.5.dp, edge, shape)
                     .clickable(role = Role.Tab) { onPick(d) }
                     .semantics { contentDescription = T.DAY_NAMES[d] + if (isToday) "، اليوم" else ""; this.selected = on }
                     .padding(vertical = 7.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                Text(T.DAY_SHORT[d], style = MaterialTheme.typography.bodySmall, color = if (on) p.bg else p.muted, maxLines = 1)
-                Text("${date.dayOfMonth}", style = MaterialTheme.typography.titleMedium, color = if (on) p.bg else p.text)
-                Box(Modifier.size(5.dp).background(if (!has) androidx.compose.ui.graphics.Color.Transparent else if (on) p.gold else p.accent, RoundedCornerShape(3.dp)))
+                Text(T.DAY_SHORT[d], style = MaterialTheme.typography.bodySmall, color = fg2, maxLines = 1)
+                Text("${date.dayOfMonth}", style = MaterialTheme.typography.titleMedium, color = fg)
+                Box(Modifier.size(5.dp).background(dot, RoundedCornerShape(3.dp)))
             }
         }
     }
@@ -106,7 +116,7 @@ private fun DayHead(s: JSONObject, date: LocalDate, today: LocalDate) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             Text(T.DAY_NAMES[day], style = MaterialTheme.typography.headlineSmall, modifier = Modifier.semantics { heading() })
             if (isToday) Text("اليوم", Modifier.background(p.gold, RoundedCornerShape(8.dp)).padding(horizontal = 9.dp, vertical = 1.dp),
-                style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.Bold, color = androidx.compose.ui.graphics.Color(0xFF3A2A10))
+                style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.Bold, color = p.onGold)
         }
         Text("${T.fmtDate(date)} · ${Hijri.format(date)}", style = MaterialTheme.typography.bodyMedium, color = p.muted)
         Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
@@ -219,7 +229,7 @@ private fun BlockTitle(title: String, n: Int) {
     val p = LocalPalette.current
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp),
         modifier = Modifier.padding(top = 6.dp).semantics { heading() }) {
-        Diamond(p.accent, 8)
+        SectionMark(p.accent)
         Text(title, style = MaterialTheme.typography.titleMedium)
         Text("$n", Modifier.background(p.surface2, RoundedCornerShape(8.dp)).padding(horizontal = 7.dp), style = MaterialTheme.typography.bodySmall)
     }
@@ -229,18 +239,23 @@ private fun BlockTitle(title: String, n: Int) {
 @Composable
 fun ViewSwitch(view: String, onPick: (String) -> Unit) {
     val p = LocalPalette.current
-    Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp).border(1.5.dp, p.line, RoundedCornerShape(14.dp)).padding(4.dp),
+    // رمل: إطار بس والمختار بلون الطين الفاتح. زجاج وقهوة: خلفية فاتحة والمختار بلون النص
+    val outer = RoundedCornerShape(if (p.design == Design.ZUJAJ) 18.dp else 14.dp)
+    val box = if (p.design == Design.RAML) Modifier.border(1.5.dp, p.line, outer)
+        else Modifier.background(p.surface, outer).border(1.dp, if (p.design == Design.ZUJAJ) p.glass else p.line, outer)
+    Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp).then(box).padding(4.dp),
         horizontalArrangement = Arrangement.spacedBy(4.dp)) {
         for ((id, label) in listOf("timeline" to "الخط الزمني", "today" to "اليوم")) {
             val on = id == view
+            val selBg = if (p.design == Design.RAML) mix(p.surface, p.accent, .13f) else p.text
             Row(
                 Modifier.weight(1f).clip(RoundedCornerShape(10.dp))
-                    .background(if (on) mix(p.surface, p.accent, .13f) else androidx.compose.ui.graphics.Color.Transparent)
+                    .background(if (on) selBg else Color.Transparent)
                     .clickable(role = Role.Tab) { onPick(id) }.semantics { selected = on }.padding(vertical = 8.dp),
                 horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically,
             ) {
                 val ic = if (id == "timeline") (if (on) Ic.TimelineFill else Ic.Timeline) else (if (on) Ic.TodayFill else Ic.Today)
-                val fg = if (on) mix(p.accent, p.text, .22f) else p.muted
+                val fg = if (!on) p.muted else if (p.design == Design.RAML) mix(p.accent, p.text, .22f) else p.bg
                 Icon(ic, null, Modifier.size(18.dp), tint = fg)
                 Spacer(Modifier.size(6.dp))
                 Text(label, style = MaterialTheme.typography.labelLarge, color = fg)

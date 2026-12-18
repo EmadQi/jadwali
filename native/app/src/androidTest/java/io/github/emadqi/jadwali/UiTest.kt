@@ -89,6 +89,21 @@ class UiTest {
         waitFor(hasContentDescription("إضافة مهمة"))
     }
 
+    /** اختيار التصميم من الإعدادات ينحفظ في القاعدة (e2e يصوّر الشاشة بعد كل واحد، نهاري وليلي) */
+    private fun pickDesign(label: String, id: String) {
+        waitFor(hasContentDescription("الإعدادات"))
+        rule.onNodeWithContentDescription("الإعدادات").performClick()
+        waitFor(hasText("التصميم"))
+        rule.onNodeWithText(label).performClick()
+        rule.waitUntil(10_000) { runBlocking { Store.get(ctx).read() }?.let { Sched.settings(it).optString("design") } == id }
+        assertEquals(null, Store.get(ctx).saveError.value)
+        rule.onNodeWithContentDescription("رجوع").performClick()
+        waitFor(hasContentDescription("إضافة مهمة"))
+    }
+    @Test fun designZujaj() = pickDesign("زجاج", "zujaj")
+    @Test fun designQahwa() = pickDesign("قهوة", "qahwa")
+    @Test fun designRaml() = pickDesign("رمل", "raml")
+
     @Test fun dailyUseSurvivesRestart() {
         val back = runBlocking { Store.get(ctx).read() }
         assertNotNull("القاعدة فاضية بعد إعادة التشغيل", back)

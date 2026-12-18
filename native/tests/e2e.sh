@@ -56,6 +56,18 @@ step "الإعدادات: تنفتح، و«حجم الجدول» ينحفظ"
 adb shell am force-stop "$PKG"
 run settingsSave UiTest
 
+step "التصاميم: زجاج وقهوة ورمل من الإعدادات، كل واحد ينحفظ ويتصوّر نهاري وليلي"
+for d in Zujaj Qahwa Raml; do
+  adb shell am force-stop "$PKG"
+  run design$d UiTest
+  adb shell am force-stop "$PKG"
+  screen "design-$d" "جدولي" "الفجر" "إضافة مهمة"
+  adb shell am force-stop "$PKG"
+  adb shell cmd uimode night yes
+  screen "design-$d-dark" "جدولي" "الفجر"
+  adb shell cmd uimode night no
+done
+
 step "الاستخدام اليومي من الواجهة: إضافة مهمة، «تم»، «أخذتها»، وبعد القتل كله باقي"
 adb shell am force-stop "$PKG"
 run dailyUse UiTest

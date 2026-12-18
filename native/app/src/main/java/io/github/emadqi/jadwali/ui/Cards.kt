@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -25,6 +26,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
@@ -65,7 +70,7 @@ private fun Pill(text: String, bg: Color, fg: Color) {
 private fun StatusPill(status: Status?) {
     val p = LocalPalette.current
     when (status) {
-        Status.NOW -> Pill("الآن", p.accent, Color.White)
+        Status.NOW -> Pill("الآن", p.accent, p.onAccent)
         Status.NEXT -> Pill("التالي", p.surface2, p.text)
         else -> {}
     }
@@ -92,12 +97,11 @@ fun ItemCard(item: Item, status: Status?, ctx: CardCtx, modifier: Modifier = Mod
     val c = hex(item.color)
     val done = ctx.isDone(item)
     val st = if (done) null else status
-    val shape = RoundedCornerShape(14.dp)
-    Row(modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    Row(modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalAlignment = Alignment.CenterVertically) {
         Column(
             Modifier.weight(1f).alpha(if (done || (status == Status.PAST && item !is Item.DoseItem)) 0.62f else 1f)
-                .background(p.surface, shape)
-                .border(if (st == Status.NOW) 2.dp else 1.dp, if (st == Status.NOW) c else mix(p.line, c, .3f), shape)
+                .cardStyle(p, c, st == Status.NOW)
                 .clickable(role = Role.Button) { ctx.onOpen(item) }
                 .padding(horizontal = 14.dp, vertical = 11.dp),
             verticalArrangement = Arrangement.spacedBy(5.dp),
@@ -106,7 +110,7 @@ fun ItemCard(item: Item, status: Status?, ctx: CardCtx, modifier: Modifier = Mod
                 when (item) {
                     is Item.DoseItem -> Icon(Ic.Pill, null, Modifier.size(17.dp), tint = c)
                     is Item.ApptItem -> Icon(Ic.Calendar, null, Modifier.size(17.dp), tint = c)
-                    else -> Diamond(c, 8)
+                    else -> CategoryMark(c)
                 }
                 val title = when (item) {
                     is Item.TaskItem -> item.task.title; is Item.DoseItem -> item.dose.med.name
@@ -151,9 +155,11 @@ fun ItemCard(item: Item, status: Status?, ctx: CardCtx, modifier: Modifier = Mod
 @Composable
 fun CheckButton(item: Item, done: Boolean, c: Color, onClick: () -> Unit) {
     val p = LocalPalette.current
-    val shape = RoundedCornerShape(12.dp)
+    // رمل: عمود بطول البطاقة. زجاج: دائرة. قهوة: مربع صغير مدوّر
+    val shape = if (p.design == Design.ZUJAJ) CircleShape else RoundedCornerShape(12.dp)
+    val size = when (p.design) { Design.RAML -> Modifier.width(48.dp).fillMaxHeight(); Design.ZUJAJ -> Modifier.size(46.dp); Design.QAHWA -> Modifier.size(44.dp) }
     Box(
-        Modifier.width(48.dp).fillMaxHeight()
+        size
             .background(if (done) c else p.surface, shape).border(1.5.dp, if (done) c else mix(p.line, c, .45f), shape)
             .clickable(role = Role.Checkbox, onClick = onClick)
             .semantics {
@@ -178,7 +184,7 @@ fun TimelineRow(item: Item, status: Status?, ctx: CardCtx, isToday: Boolean, now
                 Text(parts.period, style = MaterialTheme.typography.bodySmall, color = p.muted)
             } else Text("خلال\nاليوم", style = MaterialTheme.typography.bodySmall, color = p.muted)
         }
-        Rail(if (item is Item.PrayerItem) null else hex(item.color), Modifier.width(22.dp).fillMaxHeight())
+        Rail(if (item is Item.PrayerItem) null else hex(item.color), Modifier.width(22.dp).fillMaxHeight(), now = status == Status.NOW)
         Box(Modifier.weight(1f).padding(start = 6.dp, bottom = 10.dp)) {
             if (item is Item.PrayerItem) PrayerLine(item, isToday && now >= (T.toMin(item.start) ?: 0))
             else ItemCard(item, status, ctx)
@@ -187,29 +193,47 @@ fun TimelineRow(item: Item, status: Status?, ctx: CardCtx, isToday: Boolean, now
 }
 
 @Composable
-private fun Rail(dot: Color?, modifier: Modifier) {
+private fun Rail(dot: Color?, modifier: Modifier, now: Boolean = false) {
     val p = LocalPalette.current
+    val raml = p.design == Design.RAML
     Box(modifier, contentAlignment = Alignment.TopCenter) {
+        // رمل: خط متقطّع ومعيّن. زجاج وقهوة: خط متصل ودائرة
         Canvas(Modifier.fillMaxHeight().width(2.dp)) {
             drawLine(p.line, Offset(size.width / 2, 0f), Offset(size.width / 2, size.height), strokeWidth = size.width,
-                pathEffect = PathEffect.dashPathEffect(floatArrayOf(6.dp.toPx(), 4.dp.toPx())))
+                pathEffect = if (raml) PathEffect.dashPathEffect(floatArrayOf(6.dp.toPx(), 4.dp.toPx())) else null)
         }
-        if (dot != null) Box(Modifier.padding(top = 16.dp).size(12.dp).rotate(45f).background(dot, RoundedCornerShape(3.dp))
-            .border(2.dp, p.bg, RoundedCornerShape(3.dp)))
-        else Box(Modifier.padding(top = 14.dp).size(7.dp).rotate(45f).background(p.muted))
+        when {
+            dot != null && raml -> Box(Modifier.padding(top = 16.dp).size(12.dp).rotate(45f).background(dot, RoundedCornerShape(3.dp))
+                .border(2.dp, p.bg, RoundedCornerShape(3.dp)))
+            dot != null && now -> Box(Modifier.padding(top = 13.dp).size(18.dp).border(2.dp, p.accent, CircleShape).padding(3.dp).background(dot, CircleShape))
+            dot != null -> Box(Modifier.padding(top = 16.dp).size(12.dp).background(p.bg, CircleShape).padding(2.dp).background(dot, CircleShape))
+            raml -> Box(Modifier.padding(top = 14.dp).size(7.dp).rotate(45f).background(p.muted))
+            else -> Box(Modifier.padding(top = 15.dp).size(6.dp).background(p.muted, CircleShape))
+        }
     }
 }
 
 @Composable
 private fun PrayerLine(item: Item.PrayerItem, past: Boolean) {
     val p = LocalPalette.current
+    val shape = RoundedCornerShape(12.dp)
+    // رمل: إطار متقطّع. زجاج: كبسولة فاتحة. قهوة: سطر صغير بدون إطار
+    val box = when (p.design) {
+        Design.RAML -> Modifier.drawBehind {
+            val w = 1.5.dp.toPx()
+            drawRoundRect(p.accent.copy(alpha = .45f), Offset(w / 2, w / 2), Size(size.width - w, size.height - w), CornerRadius(12.dp.toPx()),
+                style = Stroke(w, pathEffect = PathEffect.dashPathEffect(floatArrayOf(5.dp.toPx(), 4.dp.toPx()))))
+        }.padding(horizontal = 12.dp, vertical = 8.dp)
+        Design.ZUJAJ -> Modifier.background(p.surface, shape).border(1.dp, p.glass, shape).padding(horizontal = 12.dp, vertical = 8.dp)
+        Design.QAHWA -> Modifier.padding(horizontal = 4.dp, vertical = 6.dp)
+    }
+    val tint = if (p.design == Design.QAHWA) p.muted else p.accent
     Row(
-        Modifier.fillMaxWidth().alpha(if (past) .5f else 1f)
-            .border(1.5.dp, p.accent.copy(alpha = .45f), RoundedCornerShape(12.dp))
-            .padding(horizontal = 12.dp, vertical = 8.dp),
+        Modifier.fillMaxWidth().alpha(if (past) .5f else 1f).then(box),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        Icon(Ic.Mosque, null, Modifier.size(17.dp), tint = p.accent)
-        Text(item.p.name, style = MaterialTheme.typography.bodyMedium, color = p.text)
+        Icon(Ic.Mosque, null, Modifier.size(if (p.design == Design.QAHWA) 15.dp else 17.dp), tint = tint)
+        Text(item.p.name, style = if (p.design == Design.QAHWA) MaterialTheme.typography.bodySmall else MaterialTheme.typography.bodyMedium,
+            color = if (p.design == Design.QAHWA) p.muted else p.text)
     }
 }

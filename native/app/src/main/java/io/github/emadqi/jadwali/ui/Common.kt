@@ -80,7 +80,7 @@ fun Panel(title: String?, modifier: Modifier = Modifier, content: @Composable ()
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         if (title != null) Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Diamond(p.accent)
+            SectionMark(p.accent)
             Text(title, style = MaterialTheme.typography.titleMedium)
         }
         content()
