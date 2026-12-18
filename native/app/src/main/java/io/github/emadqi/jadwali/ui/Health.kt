@@ -45,6 +45,7 @@ import androidx.compose.ui.unit.dp
 import io.github.emadqi.jadwali.data.Dose
 import io.github.emadqi.jadwali.data.Med
 import io.github.emadqi.jadwali.data.Meds
+import io.github.emadqi.jadwali.data.Measures
 import io.github.emadqi.jadwali.data.Sched
 import io.github.emadqi.jadwali.data.T
 import io.github.emadqi.jadwali.data.arr
@@ -68,6 +69,23 @@ sealed interface HOpen {
     data object Log : HOpen
     data class Detail(val row: Meds.Row) : HOpen
     data class Dose(val dose: io.github.emadqi.jadwali.data.Dose) : HOpen
+    data object ChooseMeasure : HOpen
+    data class MeasureDetail(val type: String) : HOpen
+    data class MeasureForm(val type: String, val existing: JSONObject? = null, val back: HOpen? = null) : HOpen
+    data class Reading(val m: JSONObject) : HOpen
+    data class ReadingDelete(val m: JSONObject) : HOpen
+    data class ApptForm(val appt: io.github.emadqi.jadwali.data.Appt?) : HOpen
+    data class ApptActions(val appt: io.github.emadqi.jadwali.data.Appt) : HOpen
+    data class ApptDelete(val appt: io.github.emadqi.jadwali.data.Appt) : HOpen
+}
+
+/** أقسام صحتي (settings.healthTab مثل القديم) */
+val HEALTH_TABS = listOf("meds" to "الأدوية", "measures" to "القياسات", "appts" to "المواعيد")
+fun healthTab(id: String?) = HEALTH_TABS.find { it.first == id }?.first ?: "meds"
+fun healthAdd(tab: String): Pair<String, HOpen> = when (tab) {
+    "measures" -> "تسجيل قياس" to HOpen.ChooseMeasure
+    "appts" -> "إضافة موعد" to HOpen.ApptForm(null)
+    else -> "إضافة دواء" to HOpen.MedForm(null)
 }
 
 /** «8:05 صباحاً» من وقت الأخذ (ISO) */
@@ -77,23 +95,37 @@ private fun takenAt(iso: String?): String? = runCatching {
 
 private fun dateY(s: String) = runCatching { T.fmtDateY(LocalDate.parse(s)) }.getOrDefault(s)
 
-/** صفحة «صحتي»: الأدوية (القياسات والمواعيد في التحديث الجاي) */
+/** صفحة «صحتي»: الأدوية والقياسات والمواعيد */
 @Composable
-fun HealthScreen(s: JSONObject, today: LocalDate, now: Int, onLogDose: (Dose) -> Unit, open: HOpen?, setOpen: (HOpen?) -> Unit) {
-    val p = LocalPalette.current
+fun HealthScreen(s: JSONObject, today: LocalDate, now: Int, tab: String, onTab: (String) -> Unit, onLogDose: (Dose) -> Unit, setOpen: (HOpen?) -> Unit) {
+    var archiveOpen by rememberSaveable { mutableStateOf(false) }
+    var pastOpen by rememberSaveable { mutableStateOf(false) }
+    LazyColumn(Modifier.fillMaxSize(), contentPadding = androidx.compose.foundation.layout.PaddingValues(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 96.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        item { Text("صحتي", Modifier.semantics { heading() }, style = MaterialTheme.typography.headlineSmall) }
+        item { Segmented(HEALTH_TABS, tab, onTab) }
+        when (tab) {
+            "measures" -> measuresItems(s, today, setOpen)
+            "appts" -> apptsItems(s, today, now, pastOpen, { pastOpen = it }, setOpen)
+            else -> medsItems(s, today, now, onLogDose, setOpen, archiveOpen) { archiveOpen = it }
+        }
+    }
+}
+
+private fun androidx.compose.foundation.lazy.LazyListScope.medsItems(
+    s: JSONObject, today: LocalDate, now: Int, onLogDose: (Dose) -> Unit, setOpen: (HOpen?) -> Unit,
+    archiveOpen: Boolean, setArchiveOpen: (Boolean) -> Unit,
+) {
     val all = s.arr("meds").objects().map(::Med)
     val meds = all.filter { !Meds.archived(it, today) }
     val archive = all.filter { Meds.archived(it, today) }.sortedByDescending { it.endDate ?: "" }
     val logs = s.arr("medLog").objects()
     val doses = Sched.dosesForDate(s, today)
     val takenCount = doses.count { it.status == "taken" }
-    var archiveOpen by rememberSaveable { mutableStateOf(false) }
-
-    LazyColumn(Modifier.fillMaxSize(), contentPadding = androidx.compose.foundation.layout.PaddingValues(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 96.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        item { Text("صحتي", Modifier.semantics { heading() }, style = MaterialTheme.typography.headlineSmall) }
+    run {
         if (meds.isEmpty()) {
             item {
+                val p = LocalPalette.current
                 Panel(null) { Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Icon(Ic.Pill, null, Modifier.size(34.dp), tint = p.muted)
                     Text("أضف أدويتك وأوقاتها، وتظهر لك في الجدول مع تذكير بكل جرعة.", Modifier.fillMaxWidth(),
@@ -106,6 +138,7 @@ fun HealthScreen(s: JSONObject, today: LocalDate, now: Int, onLogDose: (Dose) ->
             if (archive.isNotEmpty()) item { Action(Ic.History, "سجل الأدوية") { setOpen(HOpen.Log) } }
         } else {
             item {
+                val p = LocalPalette.current
                 Panel("جرعات اليوم") {
                     if (doses.isEmpty()) Text("ما فيه جرعات اليوم.", color = p.muted)
                     else {
@@ -127,9 +160,10 @@ fun HealthScreen(s: JSONObject, today: LocalDate, now: Int, onLogDose: (Dose) ->
         }
         // الأرشيف: الكورسات المنتهية والموقوفة والسابقة
         item {
+            val p = LocalPalette.current
             val shown = archiveOpen || (meds.isEmpty() && archive.isNotEmpty())
             Panel(null) {
-                Row(Modifier.fillMaxWidth().clickable(role = Role.Button) { archiveOpen = !shown }
+                Row(Modifier.fillMaxWidth().clickable(role = Role.Button) { setArchiveOpen(!shown) }
                     .semantics { stateDescription = if (shown) "مفتوح" else "مسكّر" }.padding(vertical = 4.dp),
                     verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Icon(Ic.History, null, Modifier.size(18.dp), tint = p.muted)
@@ -302,6 +336,35 @@ fun HealthSheets(s: JSONObject, today: LocalDate, now: Int, open: HOpen?, setOpe
             listOf(Choice("حذف", true) { save(if (o.archived) "تم الحذف" else "تم حذف الدواء", null) { Meds.deleteMed(it, o.med.id) } }), onDismiss = { setOpen(null) })
         HOpen.Log -> MedLogSheet(s, today, now, onDismiss = { setOpen(null) }) { setOpen(HOpen.Detail(it)) }
         is HOpen.Detail -> HistoryDetailSheet(o.row, logs) { setOpen(HOpen.Log) }
+        HOpen.ChooseMeasure -> ChooseMeasureSheet(onDismiss = { setOpen(null) }) { setOpen(HOpen.MeasureForm(it)) }
+        is HOpen.MeasureDetail -> MeasureDetailSheet(s, o.type, onDismiss = { if (open == o) setOpen(null) },
+            onAdd = { setOpen(HOpen.MeasureForm(o.type, back = o)) }, onReading = { setOpen(HOpen.Reading(it)) },
+            onReminder = { cfg -> save(null, null) { Measures.setReminder(it, o.type, cfg) } })
+        is HOpen.MeasureForm -> MeasureFormSheet(o.type, o.existing, onDismiss = { setOpen(o.back) }) { f ->
+            setOpen(o.back)
+            val t = Measures.type(o.type)
+            save("تم تسجيل ${t.name}: ${Measures.fmtValue(o.type, f.optJSONObject("value"))}", null) {
+                Measures.upsert(it, "measures", o.existing?.opt("id")?.toString(), f)
+            }
+        }
+        is HOpen.Reading -> {
+            val back = HOpen.MeasureDetail(o.m.optString("type"))
+            ReadingSheet(o.m, onDismiss = { if (open == o) setOpen(back) },
+                onEdit = { setOpen(HOpen.MeasureForm(o.m.optString("type"), o.m, back)) }, onDelete = { setOpen(HOpen.ReadingDelete(o.m)) })
+        }
+        is HOpen.ReadingDelete -> ChoiceDialog("حذف القراءة", "متأكد تبغى تحذف هذه القراءة؟",
+            listOf(Choice("حذف", true) { save("تم حذف القراءة", null) { Measures.remove(it, "measures", o.m.opt("id")?.toString() ?: "") } }),
+            onDismiss = { setOpen(HOpen.MeasureDetail(o.m.optString("type"))) })
+        is HOpen.ApptForm -> ApptFormSheet(o.appt, today, onDismiss = { setOpen(null) }) { f ->
+            setOpen(null)
+            save(if (o.appt != null) "تم حفظ الموعد" else "تمت إضافة الموعد", null) {
+                Measures.upsert(it, "appointments", o.appt?.id, f, keepNull = setOf("time"))
+            }
+        }
+        is HOpen.ApptActions -> ApptActionsSheet(o.appt, onDismiss = { if (open == o) setOpen(null) },
+            onEdit = { setOpen(HOpen.ApptForm(o.appt)) }, onDelete = { setOpen(HOpen.ApptDelete(o.appt)) })
+        is HOpen.ApptDelete -> ChoiceDialog("حذف الموعد", "متأكد تبغى تحذف «${o.appt.title}»؟",
+            listOf(Choice("حذف", true) { save("تم حذف الموعد", null) { Measures.remove(it, "appointments", o.appt.id) } }), onDismiss = { setOpen(null) })
         is HOpen.Dose -> DoseSheet(o.dose, canLog = o.dose.date <= today.toString(), onDismiss = { if (open == o) setOpen(null) }) { st, note -> onDose(o.dose, st, note) }
     }
 }

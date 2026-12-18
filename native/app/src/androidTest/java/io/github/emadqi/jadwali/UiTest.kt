@@ -150,6 +150,53 @@ class UiTest {
         assertEquals(null, Store.get(ctx).saveError.value)
     }
 
+    /** القياسات والمواعيد من الواجهة: قراءة ضغط وموعد، وكل واحد يتأكد من القاعدة */
+    @Test fun measuresAndAppts() {
+        val s = seed(); Sched.settings(s).put("tab", "health").put("healthTab", "measures")
+        runBlocking { assertTrue(Store.get(ctx).replaceAll(s) is Store.Result.Ok) }
+        waitFor(hasContentDescription("تسجيل الضغط"))
+        rule.onNodeWithContentDescription("تسجيل الضغط").performClick()
+        waitFor(hasText("تسجيل الضغط"))
+        rule.onNode(hasSetTextAction() and hasText("الانقباضي (العالي)")).performTextInput("125")
+        rule.onNode(hasSetTextAction() and hasText("الانبساطي (الواطي)")).performTextInput("82")
+        rule.onNodeWithText("حفظ القراءة").performScrollTo().performClick()
+        waitFor(hasText("تم تسجيل الضغط: 125/82"))
+        val m = runBlocking { Store.get(ctx).read() }!!.arr("measures").objects().single()
+        assertEquals("bp", m.optString("type")); assertEquals("manual", m.optString("source"))
+        assertEquals(125, m.getJSONObject("value").getInt("sys")); assertEquals(82, m.getJSONObject("value").getInt("dia"))
+
+        // التفاصيل تنفتح بالرسم والقراءة
+        rule.onNodeWithContentDescription("تفاصيل الضغط").performClick()
+        waitFor(hasText("ذكّرني أقيس"))
+        rule.onNodeWithText("الرسم البياني يظهر بعد قراءتين على الأقل.").assertExists()
+        rule.runOnIdle { rule.activity.onBackPressedDispatcher.onBackPressed() }
+
+        rule.onNodeWithText("المواعيد").performClick()
+        waitFor(hasContentDescription("إضافة موعد"))
+        rule.onNodeWithContentDescription("إضافة موعد").performClick()
+        waitFor(hasText("موعد جديد"))
+        rule.onNode(hasSetTextAction() and hasText("عنوان الموعد")).performTextInput("موعد المحاكي")
+        rule.onNodeWithText("إضافة الموعد").performScrollTo().performClick()
+        waitFor(hasText("تمت إضافة الموعد"))
+        val a = runBlocking { Store.get(ctx).read() }!!.arr("appointments").objects().single()
+        assertEquals("موعد المحاكي", a.optString("title")); assertEquals(LocalDate.now().plusDays(1).toString(), a.optString("date"))
+        assertTrue("الوقت بدون قيمة ينحفظ null مثل القديم", a.has("time") && a.isNull("time"))
+        assertTrue(a.getBoolean("remindDay"))
+        waitFor(hasText("موعد المحاكي"))
+        assertEquals("appts", runBlocking { Store.get(ctx).read() }!!.let { Sched.settings(it).optString("healthTab") })
+        assertEquals(null, Store.get(ctx).saveError.value)
+    }
+
+    /** البيانات التجريبية (سنتين) في القياسات: e2e يصوّر الشاشة بعدها */
+    @Test fun measuresDemo() {
+        val text = InstrumentationRegistry.getInstrumentation().context.assets.open("backup-plain.json").use { String(it.readBytes(), Charsets.UTF_8) }
+        val s = JSONObject(text); Sched.settings(s).put("tab", "health").put("healthTab", "measures")
+        runBlocking { assertTrue(Store.get(ctx).replaceAll(s) is Store.Result.Ok) }
+        waitFor(hasContentDescription("تفاصيل الضغط"))
+        rule.onNodeWithContentDescription("تفاصيل الوزن").performClick()
+        waitFor(hasContentDescription("رسم بياني لقراءات الوزن", substring = true))
+    }
+
     @Test fun healthSurvivesRestart() {
         val back = runBlocking { Store.get(ctx).read() }!!
         assertEquals("health", Sched.settings(back).optString("tab"))

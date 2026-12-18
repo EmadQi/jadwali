@@ -72,6 +72,8 @@ class Appt(val o: JSONObject) {
     val place get() = o.str("place")
     val note get() = o.str("note")
     val color get() = o.str("color") ?: "#2563EB"
+    val remindDay get() = o.opt("remindDay") != false
+    val remindHour get() = o.opt("remindHour") != false
 }
 
 /** عنصر في جدول اليوم: مهمة أو جرعة أو موعد أو صلاة */

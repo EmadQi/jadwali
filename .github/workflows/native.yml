@@ -107,7 +107,7 @@ jobs:
       - name: صور مصغّرة في السجل
         if: always() && matrix.api == '35'
         run: |
-          for f in health health-dark home-dark design-Zujaj-dark design-Qahwa design-Qahwa-dark; do
+          for f in health health-dark appts appts-dark measures design-Raml-dark; do
             [ -f "test-output/$f.png" ] || continue
             # ffmpeg يصغّرها لو موجود، وإلا الصورة الأصلية
             if command -v ffmpeg > /dev/null && ffmpeg -loglevel error -y -i "test-output/$f.png" -vf scale=360:-1 -q:v 6 "/tmp/$f.jpg"; then img="/tmp/$f.jpg"; else img="test-output/$f.png"; fi

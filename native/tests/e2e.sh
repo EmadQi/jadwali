@@ -88,6 +88,22 @@ adb shell cmd uimode night yes
 screen health-dark "صحتي" "جرعات اليوم"
 adb shell cmd uimode night no
 
+step "القياسات والمواعيد من الواجهة: قراءة ضغط وموعد، وبعد القتل باقين"
+adb shell am force-stop "$PKG"
+run measuresAndAppts UiTest
+adb shell am force-stop "$PKG"
+screen appts "صحتي" "القادمة" "موعد المحاكي" "إضافة موعد"
+adb shell am force-stop "$PKG"
+adb shell cmd uimode night yes
+screen appts-dark "صحتي" "موعد المحاكي"
+adb shell cmd uimode night no
+
+step "القياسات بالبيانات التجريبية (الرسم ينرسم)"
+adb shell am force-stop "$PKG"
+run measuresDemo UiTest
+adb shell am force-stop "$PKG"
+screen measures "صحتي" "الضغط" "الوزن" "mmHg"
+
 if [ -n "$RELEASE" ] && [ -f "$RELEASE" ]; then
   step "النسخة الموقّعة (المصغّرة) تفتح"
   adb uninstall "$PKG.test" > /dev/null; adb uninstall "$PKG" > /dev/null

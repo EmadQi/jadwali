@@ -138,19 +138,6 @@ fun DoseSheet(dose: Dose, canLog: Boolean, onDismiss: () -> Unit, onLog: (status
     }
 }
 
-@Composable
-fun ApptSheet(a: Appt, onDismiss: () -> Unit) {
-    Sheet(a.title, onDismiss) {
-        Panel(null) {
-            InfoLine(Ic.Calendar, a.date?.let { runCatching { T.fmtDate(java.time.LocalDate.parse(it)) }.getOrNull() } ?: "")
-            InfoLine(Ic.Clock, T.fmtRange(a.time, null))
-            a.place?.let { InfoLine(Ic.Pin, it) }
-            a.note?.let { InfoLine(Ic.Note, it) }
-        }
-        Text("تعديل المواعيد يكون من «صحتي»، ويجي في التحديث الجاي.", color = LocalPalette.current.muted, style = MaterialTheme.typography.bodySmall)
-    }
-}
-
 /** اختيار الأيام مع «كل الأيام» و«الأحد – الخميس» */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable

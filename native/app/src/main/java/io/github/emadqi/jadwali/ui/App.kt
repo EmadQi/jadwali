@@ -79,7 +79,6 @@ private sealed interface Open {
     data class Copy(val task: Task) : Open
     data class Delete(val task: Task, val day: Int) : Open
     data class Dose(val item: Item.DoseItem, val date: LocalDate) : Open
-    data class Appt(val item: Item.ApptItem) : Open
     data object Layers : Open
 }
 
@@ -182,7 +181,7 @@ private fun Main(s: JSONObject, store: Store) {
             open = when (i) {
                 is Item.TaskItem -> Open.TaskActions(i.task, date)
                 is Item.DoseItem -> Open.Dose(i, date)
-                is Item.ApptItem -> Open.Appt(i)
+                is Item.ApptItem -> { hopen = HOpen.ApptActions(i.appt); null }
                 else -> null
             }
         },
@@ -245,8 +244,10 @@ private fun Main(s: JSONObject, store: Store) {
             val d = LocalDensity.current
             CompositionLocalProvider(LocalDensity provides Density(d.density * zoom, d.fontScale)) {
                 Box(Modifier.weight(1f)) {
-                    HealthScreen(s, today, now, onLogDose = ::takeDose, open = hopen, setOpen = { hopen = it })
-                    AddButton(onClick = { hopen = HOpen.MedForm(null) }, Modifier.align(Alignment.BottomStart).padding(18.dp), label = "إضافة دواء")
+                    val htab = healthTab(st.str("healthTab"))
+                    HealthScreen(s, today, now, htab, onTab = { setSetting("healthTab", it) }, onLogDose = ::takeDose, setOpen = { hopen = it })
+                    val (addLabel, addOpen) = healthAdd(htab)
+                    AddButton(onClick = { hopen = addOpen }, Modifier.align(Alignment.BottomStart).padding(18.dp), label = addLabel)
                 }
             }
         } else {
@@ -304,7 +305,6 @@ private fun Main(s: JSONObject, store: Store) {
         is Open.Dose -> DoseSheet(o.item.dose, canLog = o.date <= today, onDismiss = { if (open == o) open = null }) { status, note ->
             logDose(o.item.dose, status, note)
         }
-        is Open.Appt -> ApptSheet(o.item.appt) { open = null }
         Open.Layers -> LayersSheet(s, onDismiss = { open = null }) { e ->
             when (e) {
                 is LayerEdit.Visible -> save { Sched.setScheduleProps(it, e.id, visible = e.on) }
