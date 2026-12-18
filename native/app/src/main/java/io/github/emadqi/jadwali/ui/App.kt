@@ -24,6 +24,7 @@ import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Snackbar
@@ -108,7 +109,8 @@ fun App() {
         }
     }
     JadwaliTheme(dark, design) {
-        CompositionLocalProvider(LocalToast provides toast) {
+        // النص اللي ما له لون ياخذ لون نص التصميم (بدونها يطلع أسود فوق الليلي)
+        CompositionLocalProvider(LocalToast provides toast, LocalContentColor provides LocalPalette.current.text) {
             val bgp = LocalPalette.current
             Box(Modifier.fillMaxSize().background(bgp.bg).let {
                 // زجاج: إضاءة خفيفة فوق على اليمين مثل التطبيق القديم (لون الخلفية نفسه، بدون تدرّج ألوان)
