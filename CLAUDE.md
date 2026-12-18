@@ -90,6 +90,9 @@
 - native/tests/e2e.sh على المحاكي (35 و37): استيراد في القاعدة الحقيقية، قتل التطبيق (force-stop) والتأكد إن كل شي باقي، فشل الحفظ، الهجري، شاشة الجدول نهاري وليلي والإعدادات، UiTest (إضافة مهمة و«تم» و«أخذتها» من الواجهة ثم قتل التطبيق والتأكد من القاعدة والشاشة)، والنسخة الموقّعة المصغّرة (R8) تفتح. أي ميزة جديدة ضف لها خطوة هنا.
 - uiautomator dump يعرض بس العناصر الظاهرة على الشاشة: افحص نصوص فوق، أو استخدم UiTest (Compose).
 
+### أفكار مؤجلة (on hold، لا تبدأ فيها إلا بطلب عماد)
+- (18 ديسمبر) سحب المواعيد والمهام من تقويم الجوال إلى الجدول. لو انطلبت: قراءة بس من تقويم الجوال (صلاحية READ_CALENDAR)، بدون INTERNET وبدون حسابات.
+
 ### الحذف يوم التبديل (وافق عليه المستخدم 17 ديسمبر)
 - ✅ (18 ديسمبر) GitHub Pages توقف، والرابط يطلع 404 في نافذة خاصة.
 - يوم التبديل: www/، android/ (Capacitor)، capacitor.config.json، package.json، package-lock.json، scripts/serve.py، scripts/phosphor_icons.py (تنبدل بنسخة للجديد)، scripts/make_backup_fixture.mjs، scripts/make_meds_expected.mjs، tests/android.mjs، android.yml (ينبدل بـ native.yml)، أقسام الويب وCapacitor في README وهذا الملف.
