@@ -109,8 +109,9 @@ jobs:
         run: |
           for f in health health-dark design-Raml design-Zujaj design-Qahwa design-Qahwa-dark; do
             [ -f "test-output/$f.png" ] || continue
-            convert "test-output/$f.png" -resize 360x -quality 70 "/tmp/$f.jpg" || continue
-            echo "SHOT-BEGIN $f"; base64 -w 0 "/tmp/$f.jpg"; echo; echo "SHOT-END $f"
+            # ffmpeg يصغّرها لو موجود، وإلا الصورة الأصلية
+            if command -v ffmpeg > /dev/null && ffmpeg -loglevel error -y -i "test-output/$f.png" -vf scale=360:-1 -q:v 6 "/tmp/$f.jpg"; then img="/tmp/$f.jpg"; else img="test-output/$f.png"; fi
+            echo "SHOT-BEGIN $f"; base64 -w 0 "$img"; echo; echo "SHOT-END $f"
           done
       - if: always()
         uses: actions/upload-artifact@v7
