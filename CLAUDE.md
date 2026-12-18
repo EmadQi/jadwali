@@ -4,7 +4,7 @@
 
 ## المشروع
 - تطبيق جدول أسبوعي عربي للجوال، RTL، HTML/CSS/JS بدون خطوة بناء (التفاصيل في README.md).
-- ما فيه نسخة ويب منشورة: انحذفت (17 ديسمبر) بطلب المستخدم، مع ملف النشر وملف العمل بدون إنترنت والـ manifest. لا ترجع تنشرها (GitHub Pages) إلا بطلبه. www يبقى لأنه واجهة تطبيق أندرويد.
+- ما فيه نسخة ويب منشورة: انحذفت (17 ديسمبر) بطلب المستخدم، مع ملف النشر وملف العمل بدون إنترنت والـ manifest، والمستخدم وقّف GitHub Pages من إعدادات المستودع (18 ديسمبر). لا ترجع تنشرها إلا بطلبه. www يبقى لأنه واجهة تطبيق أندرويد.
 - البيانات محفوظة في المتصفح (localStorage) عبر www/js/store.js.
 - ملف المرجع الوحيد للمشروع في Google Drive: «ملخص المشروع» (المعرّف 1kk477R4Vt4pwfsffG25ExtNFIJ9SgvVvg1kLfJBfXD0). لا تسوي ملفات ملاحظات أو ملخصات ثانية.
 
@@ -77,7 +77,7 @@
 - uiautomator dump يعرض بس العناصر الظاهرة على الشاشة: افحص نصوص فوق، أو استخدم UiTest (Compose).
 
 ### الحذف يوم التبديل (وافق عليه المستخدم 17 ديسمبر)
-- الحين: إيقاف GitHub Pages من إعدادات المستودع (المستخدم يسويه، الأداة هنا ما تقدر).
+- ✅ (18 ديسمبر) المستخدم وقّف GitHub Pages من إعدادات المستودع.
 - يوم التبديل: www/، android/ (Capacitor)، capacitor.config.json، package.json، package-lock.json، scripts/serve.py، scripts/phosphor_icons.py (تنبدل بنسخة للجديد)، scripts/make_backup_fixture.mjs، tests/android.mjs، android.yml (ينبدل بـ native.yml)، أقسام الويب وCapacitor في README وهذا الملف.
 
 ## نسخة أندرويد الحالية (Capacitor، تبقى لين التبديل)
