@@ -14,7 +14,7 @@ fun JSONObject.arr(k: String): JSONArray = opt(k) as? JSONArray ?: JSONArray()
 fun JSONArray.objects(): List<JSONObject> = (0 until length()).mapNotNull { opt(it) as? JSONObject }
 fun JSONArray.ints(): List<Int> = (0 until length()).mapNotNull { (opt(it) as? Number)?.toInt() }
 fun JSONArray.strings(): List<String> = (0 until length()).mapNotNull { opt(it) as? String }
-private fun nul(v: Any?): Any = v ?: JSONObject.NULL
+internal fun nul(v: Any?): Any = v ?: JSONObject.NULL
 
 class Task(val o: JSONObject) {
     val id get() = o.opt("id")?.toString() ?: ""
@@ -43,6 +43,13 @@ class Med(val o: JSONObject) {
     val expiryDate get() = o.str("expiryDate")
     val past get() = o.optBoolean("past", false)
     val stopped get() = o.optBoolean("stopped", false)
+    val form get() = o.str("form")
+    val note get() = o.str("note")
+    val addedOn get() = o.str("addedOn")
+    val remind get() = o.opt("remind") != false
+    /** كورس سابق: كم مرة في اليوم وكم جرعة فاتت (اختياري) */
+    val perDay get() = (o.opt("perDay") as? Number)?.toInt() ?: (o.opt("perDay") as? String)?.toIntOrNull() ?: 0
+    val missed get() = (o.opt("missed") as? Number)?.toInt() ?: (o.opt("missed") as? String)?.toIntOrNull() ?: 0
 
     /** «500 ملغ · بعد الأكل» (الجرعة معزولة عشان ما تنقلب وسط العربي) */
     fun subtitle(): String = listOfNotNull(dose?.let { "\u2068$it\u2069" }, foodLabel(food)).joinToString(" · ")

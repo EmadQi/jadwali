@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # اختبار التطبيق الجديد على محاكي أندرويد (من native.yml):
 # استيراد نسخة احتياطية حقيقية، قتل التطبيق، التأكد إن كل شي باقي، فشل الحفظ، الهجري، شاشة الجدول والإعدادات،
-# والاستخدام اليومي من الواجهة (مهمة و«تم» و«أخذتها») مع القتل، وفتح النسخة الموقّعة.
+# والاستخدام اليومي من الواجهة (مهمة و«تم» و«أخذتها») مع القتل، وصحتي (الأدوية والأرشيف والسجل)، وفتح النسخة الموقّعة.
 # الاستخدام: bash native/tests/e2e.sh app-debug.apk app-debug-androidTest.apk [jadwali-next.apk]
 set -uo pipefail
 DEBUG=$1; TESTAPK=$2; RELEASE=${3:-}
@@ -75,6 +75,18 @@ adb shell am force-stop "$PKG"
 run dailyUseSurvivesRestart UiTest
 adb shell am force-stop "$PKG"
 screen daily "مهمة المحاكي" "دواء المحاكي"
+
+step "صحتي من الواجهة: «أخذت»، إضافة دواء، إيقافه للأرشيف، وسجل الأدوية، وبعد القتل كله باقي"
+adb shell am force-stop "$PKG"
+run healthUse UiTest
+adb shell am force-stop "$PKG"
+run healthSurvivesRestart UiTest
+adb shell am force-stop "$PKG"
+screen health "صحتي" "جرعات اليوم" "دواء المحاكي" "سجل الأدوية" "إضافة دواء"
+adb shell am force-stop "$PKG"
+adb shell cmd uimode night yes
+screen health-dark "صحتي" "جرعات اليوم"
+adb shell cmd uimode night no
 
 if [ -n "$RELEASE" ] && [ -f "$RELEASE" ]; then
   step "النسخة الموقّعة (المصغّرة) تفتح"

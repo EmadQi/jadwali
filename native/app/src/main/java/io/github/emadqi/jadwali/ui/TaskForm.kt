@@ -163,7 +163,7 @@ fun TaskFormSheet(s: JSONObject, task: Task?, day: Int, onDismiss: () -> Unit, o
 }
 
 @Composable
-private fun TimeBox(label: String, value: String, modifier: Modifier, onClear: (() -> Unit)? = null, onClick: () -> Unit) {
+internal fun TimeBox(label: String, value: String, modifier: Modifier, onClear: (() -> Unit)? = null, onClick: () -> Unit) {
     val p = LocalPalette.current
     Column(modifier, verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Text(label, style = MaterialTheme.typography.bodySmall, color = p.muted)
@@ -180,7 +180,7 @@ private fun TimeBox(label: String, value: String, modifier: Modifier, onClear: (
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun TimeDialog(initial: String, onDismiss: () -> Unit, onPick: (String) -> Unit) {
+internal fun TimeDialog(initial: String, onDismiss: () -> Unit, onPick: (String) -> Unit) {
     val m = T.toMin(initial) ?: (8 * 60)
     val state = rememberTimePickerState(initialHour = m / 60, initialMinute = m % 60, is24Hour = false)
     AlertDialog(

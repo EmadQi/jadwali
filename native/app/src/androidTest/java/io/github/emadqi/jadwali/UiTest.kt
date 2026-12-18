@@ -6,7 +6,10 @@ import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.hasScrollToNodeAction
+import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
@@ -83,7 +86,7 @@ class UiTest {
         rule.onNodeWithContentDescription("الإعدادات").performClick()
         waitFor(hasText("حجم الجدول"))
         waitFor(hasText("المظهر"))
-        rule.onNodeWithText("كبير").performClick()
+        rule.onAllNodesWithText("كبير")[0].performClick()
         rule.waitUntil(10_000) { runBlocking { Store.get(ctx).read() }?.let { Sched.settings(it).optString("tableSize") } == "lg" }
         rule.onNodeWithContentDescription("رجوع").performClick()
         waitFor(hasContentDescription("إضافة مهمة"))
@@ -103,6 +106,58 @@ class UiTest {
     @Test fun designZujaj() = pickDesign("زجاج", "zujaj")
     @Test fun designQahwa() = pickDesign("قهوة", "qahwa")
     @Test fun designRaml() = pickDesign("رمل", "raml")
+
+    /**
+     * صحتي من الواجهة: «أخذت» لجرعة اليوم، وإضافة دواء من النموذج، وإيقافه (ينتقل للأرشيف)، وفتح سجل الأدوية.
+     * كل خطوة تتأكد من القاعدة نفسها، وhealthSurvivesRestart يتأكد بعد قتل التطبيق.
+     */
+    @Test fun healthUse() {
+        val s = seed(); Sched.settings(s).put("tab", "health")
+        runBlocking { assertTrue(Store.get(ctx).replaceAll(s) is Store.Result.Ok) }
+        waitFor(hasText("جرعات اليوم"))
+
+        rule.onNode(hasContentDescription("أخذت دواء المحاكي", substring = true)).performClick()
+        waitFor(hasText("تم تسجيل دواء المحاكي"))
+        rule.waitUntil(10_000) { runBlocking { Store.get(ctx).read() }?.let { Sched.findLog(it, "m-test", today, "00:01")?.optString("status") } == "taken" }
+
+        rule.onNodeWithContentDescription("إضافة دواء").performClick()
+        waitFor(hasText("دواء جديد"))
+        rule.onNode(hasSetTextAction() and hasText("اسم الدواء")).performTextInput("دواء الأرشيف")
+        rule.onNodeWithText("مرتين").performScrollTo().performClick()
+        rule.onNodeWithText("إضافة الدواء").performScrollTo().performClick()
+        waitFor(hasText("تمت إضافة الدواء"))
+        val added = runBlocking { Store.get(ctx).read() }!!.arr("meds").objects().find { it.optString("name") == "دواء الأرشيف" }
+        assertNotNull("الدواء ما وصل للقاعدة", added)
+        assertEquals(today, added!!.optString("addedOn"))
+        assertEquals(listOf("08:00", "20:00"), added.getJSONArray("times").let { a -> (0 until a.length()).map { a.getString(it) } })
+
+        // إيقاف: ينتهي اليوم وينتقل للأرشيف
+        rule.onNode(hasScrollToNodeAction()).performScrollToNode(hasText("أدويتي · 2"))
+        rule.onAllNodesWithText("دواء الأرشيف").let { it[it.fetchSemanticsNodes().size - 1] }.performClick()
+        waitFor(hasText("إيقاف الدواء"))
+        rule.onNodeWithText("إيقاف الدواء").performClick()
+        waitFor(hasText("إيقاف"))
+        rule.onNodeWithText("إيقاف").performClick()
+        waitFor(hasText("تم إيقاف دواء الأرشيف"))
+        rule.waitUntil(10_000) {
+            runBlocking { Store.get(ctx).read() }!!.arr("meds").objects().find { it.optString("name") == "دواء الأرشيف" }
+                ?.let { it.optBoolean("stopped") && it.optString("endDate") == today } == true
+        }
+
+        rule.onNodeWithText("سجل الأدوية").performClick()
+        waitFor(hasText("كل دواء"))
+        waitFor(hasText("يوم بيوم"))
+        assertEquals(null, Store.get(ctx).saveError.value)
+    }
+
+    @Test fun healthSurvivesRestart() {
+        val back = runBlocking { Store.get(ctx).read() }!!
+        assertEquals("health", Sched.settings(back).optString("tab"))
+        assertEquals("taken", Sched.findLog(back, "m-test", today, "00:01")?.optString("status"))
+        assertTrue(back.arr("meds").objects().any { it.optString("name") == "دواء الأرشيف" && it.optBoolean("stopped") })
+        waitFor(hasText("جرعات اليوم"))
+        rule.onNode(hasScrollToNodeAction()).performScrollToNode(hasText("الأرشيف · 1"))
+    }
 
     @Test fun dailyUseSurvivesRestart() {
         val back = runBlocking { Store.get(ctx).read() }

@@ -74,6 +74,8 @@ fun SettingsScreen(s: JSONObject, onSetting: (String, Any?) -> Unit, onPrayer: (
             Segmented(listOf("auto" to "تلقائي", "light" to "نهاري", "dark" to "ليلي"), st.str("theme") ?: "auto") { onSetting("theme", it) }
             FieldLabel("حجم الجدول")
             Segmented(listOf("sm" to "صغير", "md" to "متوسط", "lg" to "كبير"), st.str("tableSize") ?: "md") { onSetting("tableSize", it) }
+            FieldLabel("حجم صحتي")
+            Segmented(listOf("sm" to "صغير", "md" to "متوسط", "lg" to "كبير"), st.str("healthSize") ?: "lg") { onSetting("healthSize", it) }
         }
         Panel("أوقات الصلاة") {
             SwitchRow("أظهر أوقات الصلاة في الجدول", "حساب أم القرى على الجوال، بدون إنترنت", prayer.optBoolean("on", true)) { onPrayer("on", it) }

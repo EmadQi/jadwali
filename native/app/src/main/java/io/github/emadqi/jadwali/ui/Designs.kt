@@ -99,7 +99,7 @@ fun Modifier.cardStyle(p: Palette, c: Color, now: Boolean): Modifier {
 
 /** زر الإضافة: رمل = مربع غامق تحته ظل بلون الطين، زجاج = مربع مدوّر بلون الحبر، قهوة = دائرة زعفران */
 @Composable
-fun AddButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
+fun AddButton(onClick: () -> Unit, modifier: Modifier = Modifier, label: String = "إضافة مهمة") {
     val p = LocalPalette.current
     val shape: Shape = when (p.design) { Design.RAML -> RoundedCornerShape(16.dp); Design.ZUJAJ -> RoundedCornerShape(20.dp); Design.QAHWA -> CircleShape }
     val (bg, fg) = when (p.design) { Design.RAML -> p.text to p.bg; else -> p.accent to p.onAccent }
@@ -107,7 +107,7 @@ fun AddButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
         if (p.design == Design.RAML) Box(Modifier.offset(y = 5.dp).size(56.dp).background(p.accent, shape))
         Box(
             Modifier.size(56.dp).shadow(if (p.design == Design.RAML) 0.dp else 6.dp, shape).clip(shape).background(bg)
-                .clickable(role = Role.Button, onClick = onClick).semantics { contentDescription = "إضافة مهمة" },
+                .clickable(role = Role.Button, onClick = onClick).semantics { contentDescription = label },
             contentAlignment = Alignment.Center,
         ) { Icon(Ic.Plus, null, Modifier.size(26.dp), tint = fg) }
     }

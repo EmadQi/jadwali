@@ -60,6 +60,12 @@ object T {
     /** «17 ديسمبر» */
     fun fmtDate(d: LocalDate) = "${d.dayOfMonth} ${MONTHS[d.monthValue - 1]}"
 
+    /** «17 ديسمبر 2026» (fmtDateY في time.js) */
+    fun fmtDateY(d: LocalDate) = "${fmtDate(d)} ${d.year}"
+
+    /** «الخميس، 17 ديسمبر» (fmtDateLong في time.js) */
+    fun fmtDateLong(d: LocalDate) = "${DAY_NAMES[dayOf(d)]}، ${fmtDate(d)}"
+
     fun relDays(n: Long): String = when (n) {
         0L -> "اليوم"; 1L -> "بكرة"; 2L -> "بعد يومين"; -1L -> "أمس"; -2L -> "قبل يومين"
         else -> {

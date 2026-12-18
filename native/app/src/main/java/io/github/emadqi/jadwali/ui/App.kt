@@ -1,6 +1,12 @@
 package io.github.emadqi.jadwali.ui
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -112,7 +118,7 @@ fun App() {
                 }
             }) {
                 if (s != null) Main(s, store)
-                SnackbarHost(toast, Modifier.align(Alignment.BottomCenter).windowInsetsPadding(WindowInsets.navigationBars).padding(bottom = 84.dp)) {
+                SnackbarHost(toast, Modifier.align(Alignment.BottomCenter).windowInsetsPadding(WindowInsets.navigationBars).padding(bottom = 150.dp)) {
                     Snackbar(it, containerColor = LocalPalette.current.text, contentColor = LocalPalette.current.bg)
                 }
             }
@@ -138,6 +144,8 @@ private fun Main(s: JSONObject, store: Store) {
     var open by remember { mutableStateOf<Open?>(null) }
     val st = Sched.settings(s)
     val viewMode = if (st.str("view") == "today") "today" else "timeline"
+    val tab = if (st.str("tab") == "health") "health" else "schedule"
+    var hopen by remember { mutableStateOf<HOpen?>(null) }
 
     /** يعدّل ويحفظ، ويعرض الرسالة بس لو الحفظ تأكد */
     fun save(msg: String? = null, after: (() -> Unit)? = null, mutate: (JSONObject) -> Unit) {
@@ -149,6 +157,18 @@ private fun Main(s: JSONObject, store: Store) {
     fun setSetting(k: String, v: Any?) = save { Sched.settings(it).put(k, v ?: JSONObject.NULL) }
 
     BackHandler(settingsOpen) { settingsOpen = false }
+    // الرجوع من «صحتي» يرجّع للجدول (مثل القديم)
+    BackHandler(!settingsOpen && tab == "health") { setSetting("tab", "schedule") }
+
+    /** «أخذتها» بضغطة: تنحفظ، والاهتزاز والرسالة بعد ما يتأكد الحفظ */
+    fun takeDose(d: io.github.emadqi.jadwali.data.Dose) = save("تم تسجيل ${d.med.name}", after = { haptic(view) }) {
+        Sched.logDose(it, d.med, d.date, d.time, "taken", "", ISO_MS.format(Instant.now()))
+    }
+    fun logDose(d: io.github.emadqi.jadwali.data.Dose, status: String?, note: String) =
+        save(when (status) { "taken" -> "تم تسجيل ${d.med.name}"; "skipped" -> "سجّلت التخطي"; else -> "انلغى التسجيل" },
+            after = { if (status == "taken") haptic(view) }) {
+            Sched.logDose(it, d.med, d.date, d.time, status, note, ISO_MS.format(Instant.now()))
+        }
 
     val categoryOf = { id: String? -> Sched.category(s, id)?.let { (it.str("name") ?: "") to hex(it.str("color")) } }
     val scheduleName = { id: String? -> Sched.schedules(s).takeIf { it.size > 1 }?.find { it.opt("id")?.toString() == id }?.str("name") }
@@ -173,9 +193,7 @@ private fun Main(s: JSONObject, store: Store) {
                 is Item.DoseItem -> {
                     if (date > today) scope.launch { toast.showSnackbar("تقدر تسجّل هذي الجرعة في يومها.") }
                     else if (i.dose.status == "taken") open = Open.Dose(i, date)
-                    else save("تم تسجيل ${i.dose.med.name}", after = { haptic(view) }) {
-                        Sched.logDose(it, i.dose.med, i.dose.date, i.dose.time, "taken", "", ISO_MS.format(Instant.now()))
-                    }
+                    else takeDose(i.dose)
                 }
                 else -> {}
             }
@@ -184,7 +202,7 @@ private fun Main(s: JSONObject, store: Store) {
 
     Column(Modifier.fillMaxSize()) {
         // الشريط العلوي (شكله حسب التصميم، Designs.kt). في قهوة الأيام داخله
-        val qahwaDays = p.design == Design.QAHWA && !settingsOpen && viewMode == "timeline"
+        val qahwaDays = p.design == Design.QAHWA && !settingsOpen && tab == "schedule" && viewMode == "timeline"
         Column(Modifier.fillMaxWidth().headerBg(p).padding(bottom = when { p.design == Design.RAML -> 26.dp; qahwaDays -> 14.dp; else -> 0.dp })) {
         Row(Modifier.fillMaxWidth().windowInsetsPadding(WindowInsets.statusBars).padding(start = 16.dp, end = 6.dp, top = 6.dp, bottom = 6.dp),
             verticalAlignment = Alignment.CenterVertically) {
@@ -220,6 +238,15 @@ private fun Main(s: JSONObject, store: Store) {
                     }
                 },
                 onLayers = { open = Open.Layers })
+        } else if (tab == "health") {
+            val zoom = ZOOM[st.str("healthSize")] ?: 1f
+            val d = LocalDensity.current
+            CompositionLocalProvider(LocalDensity provides Density(d.density * zoom, d.fontScale)) {
+                Box(Modifier.weight(1f)) {
+                    HealthScreen(s, today, now, onLogDose = ::takeDose, open = hopen, setOpen = { hopen = it })
+                    AddButton(onClick = { hopen = HOpen.MedForm(null) }, Modifier.align(Alignment.BottomStart).padding(18.dp), label = "إضافة دواء")
+                }
+            }
         } else {
             val zoom = ZOOM[st.str("tableSize")] ?: .9f
             val d = LocalDensity.current
@@ -237,12 +264,14 @@ private fun Main(s: JSONObject, store: Store) {
                     }
                     AddButton(
                         onClick = { open = Open.TaskForm(null, if (viewMode == "today") T.dayOf(today) else day) },
-                        Modifier.align(Alignment.BottomStart).windowInsetsPadding(WindowInsets.navigationBars).padding(18.dp),
+                        Modifier.align(Alignment.BottomStart).padding(18.dp),
                     )
                 }
             }
         }
+        if (!settingsOpen) TabBar(tab) { if (it != tab) setSetting("tab", it) }
     }
+    HealthSheets(s, today, now, hopen, { hopen = it }, save = { m, a, f -> save(m, a, f) }, onDose = ::logDose)
 
     when (val o = open) {
         null -> {}
@@ -271,11 +300,7 @@ private fun Main(s: JSONObject, store: Store) {
             save("تم الحذف") { Sched.deleteTask(it, o.task.id, from) }
         }
         is Open.Dose -> DoseSheet(o.item.dose, canLog = o.date <= today, onDismiss = { if (open == o) open = null }) { status, note ->
-            val d = o.item.dose
-            save(when (status) { "taken" -> "تم تسجيل ${d.med.name}"; "skipped" -> "سجّلت التخطي"; else -> "انلغى التسجيل" },
-                after = { if (status == "taken") haptic(view) }) {
-                Sched.logDose(it, d.med, d.date, d.time, status, note, ISO_MS.format(Instant.now()))
-            }
+            logDose(o.item.dose, status, note)
         }
         is Open.Appt -> ApptSheet(o.item.appt) { open = null }
         Open.Layers -> LayersSheet(s, onDismiss = { open = null }) { e ->
@@ -284,6 +309,27 @@ private fun Main(s: JSONObject, store: Store) {
                 is LayerEdit.Edit -> save("تم حفظ الجدول") { Sched.setScheduleProps(it, e.id, name = e.name, replace = e.replace) }
                 is LayerEdit.Add -> save("تم إنشاء «${e.name}»") { Sched.addSchedule(it, e.name, e.replace, e.copyFrom) }
                 is LayerEdit.Delete -> save("تم حذف الجدول") { Sched.deleteSchedule(it, e.id) }
+            }
+        }
+    }
+}
+
+/** شريط التبويب تحت: الجدول وصحتي */
+@Composable
+private fun TabBar(tab: String, onPick: (String) -> Unit) {
+    val p = LocalPalette.current
+    Row(Modifier.fillMaxWidth().background(if (p.design == Design.QAHWA) p.band else p.surface)
+        .drawBehind { drawLine(p.line, Offset(0f, 0f), Offset(size.width, 0f), 1.dp.toPx()) }
+        .windowInsetsPadding(WindowInsets.navigationBars).padding(horizontal = 24.dp, vertical = 6.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        for ((id, label, icons) in listOf(Triple("schedule", "الجدول", Ic.Calendar to Ic.CalendarFill), Triple("health", "صحتي", Ic.Heart to Ic.HeartFill))) {
+            val on = id == tab
+            val fg = when { p.design == Design.QAHWA && on -> p.accent; p.design == Design.QAHWA -> mix(p.onBand, p.band, .35f); on -> p.text; else -> p.muted }
+            Column(Modifier.weight(1f).clip(RoundedCornerShape(12.dp)).clickable(role = Role.Tab) { onPick(id) }
+                .semantics(mergeDescendants = true) { selected = on }.padding(vertical = 6.dp),
+                horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Icon(if (on) icons.second else icons.first, null, Modifier.size(22.dp), tint = fg)
+                Text(label, style = MaterialTheme.typography.labelMedium, color = fg, fontWeight = if (on) FontWeight.Bold else FontWeight.Normal)
             }
         }
     }

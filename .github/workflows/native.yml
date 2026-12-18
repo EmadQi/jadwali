@@ -103,6 +103,15 @@ jobs:
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
           script: bash native/tests/e2e.sh apk/app-debug.apk apk/app-debug-androidTest.apk apk/jadwali-next.apk
+      # نسخة صغيرة من الصور في السجل نفسه (base64)، عشان تنشاف من مكان ما يقدر ينزّل الملفات المرفقة
+      - name: صور مصغّرة في السجل
+        if: always() && matrix.api == '35'
+        run: |
+          for f in health health-dark design-Raml design-Zujaj design-Qahwa design-Qahwa-dark; do
+            [ -f "test-output/$f.png" ] || continue
+            convert "test-output/$f.png" -resize 360x -quality 70 "/tmp/$f.jpg" || continue
+            echo "SHOT-BEGIN $f"; base64 -w 0 "/tmp/$f.jpg"; echo; echo "SHOT-END $f"
+          done
       - if: always()
         uses: actions/upload-artifact@v7
         with:

@@ -84,7 +84,7 @@ private fun Meta(icon: ImageVector, text: String, color: Color = LocalPalette.cu
     }
 }
 
-private fun localTime(iso: String?): String? = runCatching {
+internal fun localTime(iso: String?): String? = runCatching {
     val t = Instant.parse(iso).atZone(ZoneId.systemDefault())
     T.parts(T.hhmm(t.hour, t.minute))?.time
 }.getOrNull()

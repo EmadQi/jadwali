@@ -1,0 +1,3339 @@
+{
+ "stats": {
+  "demo-m-1": {
+   "stats": {
+    "from": "2024-12-17",
+    "to": "2026-12-18",
+    "ongoing": true,
+    "plannedEnd": "",
+    "days": 732,
+    "past": false,
+    "expected": 1463,
+    "taken": 1304,
+    "skipped": 64,
+    "missing": 159,
+    "unrecorded": 95,
+    "gaps": [
+     {
+      "date": "2026-12-18",
+      "time": "08:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2026-12-17",
+      "time": "20:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2026-12-17",
+      "time": "08:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2026-11-28",
+      "time": "20:00",
+      "status": "skipped",
+      "note": "كنت مسافر"
+     },
+     {
+      "date": "2026-11-26",
+      "time": "08:00",
+      "status": "skipped",
+      "note": "كنت مسافر"
+     },
+     {
+      "date": "2026-11-20",
+      "time": "08:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2026-11-10",
+      "time": "08:00",
+      "status": "skipped",
+      "note": "كنت مسافر"
+     },
+     {
+      "date": "2026-10-31",
+      "time": "08:00",
+      "status": "skipped",
+      "note": "كنت مسافر"
+     },
+     {
+      "date": "2026-10-19",
+      "time": "08:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2026-10-10",
+      "time": "08:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2026-09-27",
+      "time": "08:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2026-09-20",
+      "time": "08:00",
+      "status": "skipped",
+      "note": "كنت مسافر"
+     },
+     {
+      "date": "2026-09-16",
+      "time": "08:00",
+      "status": "skipped",
+      "note": "كنت مسافر"
+     },
+     {
+      "date": "2026-09-07",
+      "time": "08:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2026-09-02",
+      "time": "08:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2026-08-31",
+      "time": "20:00",
+      "status": "skipped",
+      "note": "كنت مسافر"
+     },
+     {
+      "date": "2026-08-31",
+      "time": "08:00",
+      "status": "skipped",
+      "note": "كنت مسافر"
+     },
+     {
+      "date": "2026-08-30",
+      "time": "20:00",
+      "status": "skipped",
+      "note": "كنت مسافر"
+     },
+     {
+      "date": "2026-08-30",
+      "time": "08:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2026-08-29",
+      "time": "08:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2026-08-26",
+      "time": "20:00",
+      "status": "skipped",
+      "note": "كنت مسافر"
+     },
+     {
+      "date": "2026-08-22",
+      "time": "08:00",
+      "status": "skipped",
+      "note": "كنت مسافر"
+     },
+     {
+      "date": "2026-08-18",
+      "time": "20:00",
+      "status": "skipped",
+      "note": "كنت مسافر"
+     },
+     {
+      "date": "2026-08-10",
+      "time": "20:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2026-08-05",
+      "time": "08:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2026-08-04",
+      "time": "08:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2026-07-28",
+      "time": "08:00",
+      "status": "skipped",
+      "note": "كنت مسافر"
+     },
+     {
+      "date": "2026-07-26",
+      "time": "20:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2026-07-25",
+      "time": "08:00",
+      "status": "skipped",
+      "note": "كنت مسافر"
+     },
+     {
+      "date": "2026-07-04",
+      "time": "20:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2026-07-01",
+      "time": "08:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2026-06-19",
+      "time": "08:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2026-06-18",
+      "time": "08:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2026-06-17",
+      "time": "20:00",
+      "status": "skipped",
+      "note": "كنت مسافر"
+     },
+     {
+      "date": "2026-06-12",
+      "time": "20:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2026-06-10",
+      "time": "20:00",
+      "status": "skipped",
+      "note": "كنت مسافر"
+     },
+     {
+      "date": "2026-06-08",
+      "time": "08:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2026-06-04",
+      "time": "08:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2026-06-02",
+      "time": "08:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2026-05-25",
+      "time": "20:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2026-05-17",
+      "time": "20:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2026-05-16",
+      "time": "08:00",
+      "status": "skipped",
+      "note": "كنت مسافر"
+     },
+     {
+      "date": "2026-05-14",
+      "time": "08:00",
+      "status": "skipped",
+      "note": "كنت مسافر"
+     },
+     {
+      "date": "2026-05-12",
+      "time": "08:00",
+      "status": "skipped",
+      "note": "كنت مسافر"
+     },
+     {
+      "date": "2026-05-03",
+      "time": "08:00",
+      "status": "skipped",
+      "note": "كنت مسافر"
+     },
+     {
+      "date": "2026-04-26",
+      "time": "08:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2026-04-23",
+      "time": "20:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2026-04-20",
+      "time": "20:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2026-04-13",
+      "time": "20:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2026-04-09",
+      "time": "08:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2026-04-02",
+      "time": "20:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2026-03-25",
+      "time": "08:00",
+      "status": "skipped",
+      "note": "كنت مسافر"
+     },
+     {
+      "date": "2026-03-18",
+      "time": "20:00",
+      "status": "skipped",
+      "note": "كنت مسافر"
+     },
+     {
+      "date": "2026-03-15",
+      "time": "08:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2026-03-11",
+      "time": "20:00",
+      "status": "skipped",
+      "note": "كنت مسافر"
+     },
+     {
+      "date": "2026-03-09",
+      "time": "20:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2026-02-26",
+      "time": "20:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2026-02-24",
+      "time": "08:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2026-02-21",
+      "time": "20:00",
+      "status": "skipped",
+      "note": "كنت مسافر"
+     },
+     {
+      "date": "2026-02-20",
+      "time": "20:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2026-02-15",
+      "time": "08:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2026-02-12",
+      "time": "08:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2026-01-24",
+      "time": "08:00",
+      "status": "skipped",
+      "note": "كنت مسافر"
+     },
+     {
+      "date": "2026-01-23",
+      "time": "20:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2026-01-14",
+      "time": "20:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2026-01-05",
+      "time": "20:00",
+      "status": "skipped",
+      "note": "كنت مسافر"
+     },
+     {
+      "date": "2026-01-04",
+      "time": "20:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2026-01-01",
+      "time": "08:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2025-12-31",
+      "time": "08:00",
+      "status": "skipped",
+      "note": "كنت مسافر"
+     },
+     {
+      "date": "2025-12-20",
+      "time": "08:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2025-12-19",
+      "time": "20:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2025-12-12",
+      "time": "20:00",
+      "status": "skipped",
+      "note": "كنت مسافر"
+     },
+     {
+      "date": "2025-12-09",
+      "time": "20:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2025-12-08",
+      "time": "20:00",
+      "status": "skipped",
+      "note": "كنت مسافر"
+     },
+     {
+      "date": "2025-12-08",
+      "time": "08:00",
+      "status": "skipped",
+      "note": "كنت مسافر"
+     },
+     {
+      "date": "2025-12-06",
+      "time": "08:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2025-12-05",
+      "time": "20:00",
+      "status": "skipped",
+      "note": "كنت مسافر"
+     },
+     {
+      "date": "2025-12-04",
+      "time": "20:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2025-12-04",
+      "time": "08:00",
+      "status": "skipped",
+      "note": "كنت مسافر"
+     },
+     {
+      "date": "2025-11-30",
+      "time": "20:00",
+      "status": "skipped",
+      "note": "كنت مسافر"
+     },
+     {
+      "date": "2025-11-25",
+      "time": "20:00",
+      "status": "skipped",
+      "note": "كنت مسافر"
+     },
+     {
+      "date": "2025-11-15",
+      "time": "20:00",
+      "status": "skipped",
+      "note": "كنت مسافر"
+     },
+     {
+      "date": "2025-11-15",
+      "time": "08:00",
+      "status": "skipped",
+      "note": "كنت مسافر"
+     },
+     {
+      "date": "2025-11-11",
+      "time": "08:00",
+      "status": "skipped",
+      "note": "كنت مسافر"
+     },
+     {
+      "date": "2025-11-07",
+      "time": "08:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2025-10-26",
+      "time": "08:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2025-10-22",
+      "time": "08:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2025-10-16",
+      "time": "20:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2025-10-11",
+      "time": "08:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2025-10-07",
+      "time": "08:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2025-10-06",
+      "time": "20:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2025-09-20",
+      "time": "20:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2025-09-16",
+      "time": "08:00",
+      "status": "skipped",
+      "note": "كنت مسافر"
+     },
+     {
+      "date": "2025-09-13",
+      "time": "08:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2025-09-12",
+      "time": "20:00",
+      "status": "skipped",
+      "note": "كنت مسافر"
+     },
+     {
+      "date": "2025-09-11",
+      "time": "08:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2025-09-05",
+      "time": "20:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2025-09-04",
+      "time": "08:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2025-08-24",
+      "time": "20:00",
+      "status": "skipped",
+      "note": "كنت مسافر"
+     },
+     {
+      "date": "2025-08-24",
+      "time": "08:00",
+      "status": "skipped",
+      "note": "كنت مسافر"
+     },
+     {
+      "date": "2025-08-23",
+      "time": "08:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2025-08-18",
+      "time": "08:00",
+      "status": "skipped",
+      "note": "كنت مسافر"
+     },
+     {
+      "date": "2025-08-16",
+      "time": "08:00",
+      "status": "skipped",
+      "note": "كنت مسافر"
+     },
+     {
+      "date": "2025-08-13",
+      "time": "08:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2025-08-03",
+      "time": "08:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2025-08-02",
+      "time": "08:00",
+      "status": "skipped",
+      "note": "كنت مسافر"
+     },
+     {
+      "date": "2025-08-01",
+      "time": "20:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2025-07-27",
+      "time": "08:00",
+      "status": "skipped",
+      "note": "كنت مسافر"
+     },
+     {
+      "date": "2025-07-21",
+      "time": "20:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2025-07-18",
+      "time": "20:00",
+      "status": "skipped",
+      "note": "كنت مسافر"
+     },
+     {
+      "date": "2025-07-08",
+      "time": "20:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2025-07-01",
+      "time": "08:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2025-06-30",
+      "time": "20:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2025-06-30",
+      "time": "08:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2025-06-26",
+      "time": "08:00",
+      "status": "skipped",
+      "note": "كنت مسافر"
+     },
+     {
+      "date": "2025-06-24",
+      "time": "20:00",
+      "status": "skipped",
+      "note": "كنت مسافر"
+     },
+     {
+      "date": "2025-06-24",
+      "time": "08:00",
+      "status": "skipped",
+      "note": "كنت مسافر"
+     },
+     {
+      "date": "2025-06-20",
+      "time": "20:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2025-06-17",
+      "time": "08:00",
+      "status": "skipped",
+      "note": "كنت مسافر"
+     },
+     {
+      "date": "2025-06-16",
+      "time": "08:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2025-06-14",
+      "time": "20:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2025-06-11",
+      "time": "20:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2025-06-09",
+      "time": "20:00",
+      "status": "skipped",
+      "note": "كنت مسافر"
+     },
+     {
+      "date": "2025-05-30",
+      "time": "08:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2025-05-23",
+      "time": "08:00",
+      "status": "skipped",
+      "note": "كنت مسافر"
+     },
+     {
+      "date": "2025-05-16",
+      "time": "08:00",
+      "status": "skipped",
+      "note": "كنت مسافر"
+     },
+     {
+      "date": "2025-05-14",
+      "time": "08:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2025-05-09",
+      "time": "20:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2025-05-04",
+      "time": "20:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2025-04-30",
+      "time": "20:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2025-04-25",
+      "time": "20:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2025-04-18",
+      "time": "20:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2025-04-14",
+      "time": "20:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2025-04-11",
+      "time": "08:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2025-04-06",
+      "time": "08:00",
+      "status": "skipped",
+      "note": "كنت مسافر"
+     },
+     {
+      "date": "2025-03-24",
+      "time": "08:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2025-03-18",
+      "time": "08:00",
+      "status": "skipped",
+      "note": "كنت مسافر"
+     },
+     {
+      "date": "2025-03-07",
+      "time": "08:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2025-03-06",
+      "time": "08:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2025-03-04",
+      "time": "20:00",
+      "status": "skipped",
+      "note": "كنت مسافر"
+     },
+     {
+      "date": "2025-02-28",
+      "time": "08:00",
+      "status": "skipped",
+      "note": "كنت مسافر"
+     },
+     {
+      "date": "2025-02-23",
+      "time": "20:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2025-02-21",
+      "time": "08:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2025-02-15",
+      "time": "08:00",
+      "status": "skipped",
+      "note": "كنت مسافر"
+     },
+     {
+      "date": "2025-02-11",
+      "time": "20:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2025-02-10",
+      "time": "08:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2025-02-08",
+      "time": "20:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2025-02-07",
+      "time": "20:00",
+      "status": "skipped",
+      "note": "كنت مسافر"
+     },
+     {
+      "date": "2025-02-06",
+      "time": "20:00",
+      "status": "skipped",
+      "note": "كنت مسافر"
+     },
+     {
+      "date": "2025-02-03",
+      "time": "08:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2025-01-24",
+      "time": "08:00",
+      "status": "skipped",
+      "note": "كنت مسافر"
+     },
+     {
+      "date": "2025-01-16",
+      "time": "20:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2025-01-10",
+      "time": "08:00",
+      "status": "skipped",
+      "note": "كنت مسافر"
+     },
+     {
+      "date": "2025-01-09",
+      "time": "08:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2025-01-08",
+      "time": "08:00",
+      "status": "skipped",
+      "note": "كنت مسافر"
+     },
+     {
+      "date": "2025-01-07",
+      "time": "08:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2025-01-06",
+      "time": "20:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2025-01-04",
+      "time": "08:00",
+      "status": "skipped",
+      "note": "كنت مسافر"
+     },
+     {
+      "date": "2025-01-03",
+      "time": "20:00",
+      "status": null,
+      "note": ""
+     }
+    ]
+   },
+   "short": "الجرعات 1304 من 1463 · ناقص 159",
+   "range": "من 17 ديسمبر 2024 · مستمر · 732 يوماً لين اليوم",
+   "archived": false
+  },
+  "demo-m-2": {
+   "stats": {
+    "from": "2025-11-12",
+    "to": "2026-12-18",
+    "ongoing": true,
+    "plannedEnd": "",
+    "days": 402,
+    "past": false,
+    "expected": 58,
+    "taken": 50,
+    "skipped": 3,
+    "missing": 8,
+    "unrecorded": 5,
+    "gaps": [
+     {
+      "date": "2026-12-18",
+      "time": "13:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2026-11-06",
+      "time": "13:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2026-08-14",
+      "time": "13:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2026-07-31",
+      "time": "13:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2026-05-22",
+      "time": "13:00",
+      "status": "skipped",
+      "note": "كنت مسافر"
+     },
+     {
+      "date": "2026-04-17",
+      "time": "13:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2026-03-06",
+      "time": "13:00",
+      "status": "skipped",
+      "note": "كنت مسافر"
+     },
+     {
+      "date": "2026-01-30",
+      "time": "13:00",
+      "status": "skipped",
+      "note": "كنت مسافر"
+     }
+    ]
+   },
+   "short": "الجرعات 50 من 58 · ناقص 8",
+   "range": "من 12 نوفمبر 2025 · مستمر · 402 يوماً لين اليوم",
+   "archived": false
+  },
+  "demo-m-3": {
+   "stats": {
+    "from": "2026-12-12",
+    "to": "2026-12-18",
+    "ongoing": true,
+    "plannedEnd": "2026-12-26",
+    "days": 7,
+    "past": false,
+    "expected": 7,
+    "taken": 6,
+    "skipped": 0,
+    "missing": 1,
+    "unrecorded": 1,
+    "gaps": [
+     {
+      "date": "2026-12-18",
+      "time": "07:30",
+      "status": null,
+      "note": ""
+     }
+    ]
+   },
+   "short": "الجرعات 6 من 7 · ناقص 1",
+   "range": "من 12 ديسمبر 2026 · مستمر (ينتهي 26 ديسمبر 2026) · 7 أيام لين اليوم",
+   "archived": false
+  },
+  "demo-m-4": {
+   "stats": {
+    "from": "2026-09-13",
+    "to": "2026-09-19",
+    "ongoing": false,
+    "plannedEnd": "",
+    "days": 7,
+    "past": false,
+    "expected": 14,
+    "taken": 12,
+    "skipped": 0,
+    "missing": 2,
+    "unrecorded": 2,
+    "gaps": [
+     {
+      "date": "2026-09-19",
+      "time": "08:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2026-09-18",
+      "time": "20:00",
+      "status": null,
+      "note": ""
+     }
+    ]
+   },
+   "short": "الجرعات 12 من 14 · ناقص 2",
+   "range": "من 13 سبتمبر 2026 إلى 19 سبتمبر 2026 · 7 أيام",
+   "archived": true
+  },
+  "demo-m-5": {
+   "stats": {
+    "from": "2026-11-07",
+    "to": "2026-11-10",
+    "ongoing": false,
+    "plannedEnd": "",
+    "days": 4,
+    "past": false,
+    "expected": 8,
+    "taken": 8,
+    "skipped": 0,
+    "missing": 0,
+    "unrecorded": 0,
+    "gaps": []
+   },
+   "short": "الجرعات 8 من 8 · كاملة",
+   "range": "من 7 نوفمبر 2026 إلى 10 نوفمبر 2026 · 4 أيام",
+   "archived": true
+  },
+  "demo-m-6": {
+   "stats": {
+    "from": "2025-10-23",
+    "to": "2025-10-27",
+    "ongoing": false,
+    "plannedEnd": "",
+    "days": 5,
+    "past": true,
+    "expected": null,
+    "taken": null,
+    "skipped": 0,
+    "missing": 0,
+    "unrecorded": 0,
+    "gaps": []
+   },
+   "short": null,
+   "range": "من 23 أكتوبر 2025 إلى 27 أكتوبر 2025 · 5 أيام",
+   "archived": true
+  },
+  "demo-m-8": {
+   "stats": {
+    "from": "2025-06-05",
+    "to": "2025-09-02",
+    "ongoing": false,
+    "plannedEnd": "",
+    "days": 90,
+    "past": true,
+    "expected": 90,
+    "taken": 84,
+    "skipped": 0,
+    "missing": 6,
+    "unrecorded": 6,
+    "gaps": []
+   },
+   "short": "الجرعات 84 من 90 · ناقص 6",
+   "range": "من 5 يونيو 2025 إلى 2 سبتمبر 2025 · 90 يوماً",
+   "archived": true
+  },
+  "demo-m-9": {
+   "stats": {
+    "from": "2026-02-20",
+    "to": "2026-05-20",
+    "ongoing": false,
+    "plannedEnd": "",
+    "days": 90,
+    "past": false,
+    "expected": 90,
+    "taken": 81,
+    "skipped": 4,
+    "missing": 9,
+    "unrecorded": 5,
+    "gaps": [
+     {
+      "date": "2026-05-13",
+      "time": "14:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2026-05-02",
+      "time": "14:00",
+      "status": "skipped",
+      "note": "كنت مسافر"
+     },
+     {
+      "date": "2026-04-19",
+      "time": "14:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2026-04-12",
+      "time": "14:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2026-03-20",
+      "time": "14:00",
+      "status": "skipped",
+      "note": "كنت مسافر"
+     },
+     {
+      "date": "2026-03-14",
+      "time": "14:00",
+      "status": "skipped",
+      "note": "كنت مسافر"
+     },
+     {
+      "date": "2026-03-11",
+      "time": "14:00",
+      "status": "skipped",
+      "note": "كنت مسافر"
+     },
+     {
+      "date": "2026-03-03",
+      "time": "14:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2026-02-27",
+      "time": "14:00",
+      "status": null,
+      "note": ""
+     }
+    ]
+   },
+   "short": "الجرعات 81 من 90 · ناقص 9",
+   "range": "من 20 فبراير 2026 إلى 20 مايو 2026 · 90 يوماً",
+   "archived": true
+  },
+  "demo-m-10": {
+   "stats": {
+    "from": "2026-11-02",
+    "to": "2026-12-18",
+    "ongoing": true,
+    "plannedEnd": "2027-01-30",
+    "days": 47,
+    "past": false,
+    "expected": 46,
+    "taken": 38,
+    "skipped": 3,
+    "missing": 8,
+    "unrecorded": 5,
+    "gaps": [
+     {
+      "date": "2026-12-12",
+      "time": "14:00",
+      "status": "skipped",
+      "note": "كنت مسافر"
+     },
+     {
+      "date": "2026-11-20",
+      "time": "14:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2026-11-15",
+      "time": "14:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2026-11-11",
+      "time": "14:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2026-11-09",
+      "time": "14:00",
+      "status": "skipped",
+      "note": "كنت مسافر"
+     },
+     {
+      "date": "2026-11-08",
+      "time": "14:00",
+      "status": "skipped",
+      "note": "كنت مسافر"
+     },
+     {
+      "date": "2026-11-04",
+      "time": "14:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2026-11-03",
+      "time": "14:00",
+      "status": null,
+      "note": ""
+     }
+    ]
+   },
+   "short": "الجرعات 38 من 46 · ناقص 8",
+   "range": "من 2 نوفمبر 2026 · مستمر (ينتهي 30 يناير 2027) · 47 يوماً لين اليوم",
+   "archived": false
+  },
+  "demo-m-7": {
+   "stats": {
+    "from": "2023-03-15",
+    "to": "2023-04-13",
+    "ongoing": false,
+    "plannedEnd": "",
+    "days": 30,
+    "past": true,
+    "expected": 30,
+    "taken": 28,
+    "skipped": 0,
+    "missing": 2,
+    "unrecorded": 2,
+    "gaps": []
+   },
+   "short": "الجرعات 28 من 30 · ناقص 2",
+   "range": "من 15 مارس 2023 إلى 13 أبريل 2023 · 30 يوماً",
+   "archived": true
+  },
+  "demo-m-11": {
+   "stats": {
+    "from": "2024-03-05",
+    "to": "2024-03-25",
+    "ongoing": false,
+    "plannedEnd": "",
+    "days": 21,
+    "past": true,
+    "expected": 21,
+    "taken": 21,
+    "skipped": 0,
+    "missing": 0,
+    "unrecorded": 0,
+    "gaps": []
+   },
+   "short": "الجرعات 21 من 21 · كاملة",
+   "range": "من 5 مارس 2024 إلى 25 مارس 2024 · 21 يوماً",
+   "archived": true
+  },
+  "demo-m-12": {
+   "stats": {
+    "from": "2025-03-01",
+    "to": "2025-04-14",
+    "ongoing": false,
+    "plannedEnd": "",
+    "days": 45,
+    "past": true,
+    "expected": 45,
+    "taken": 42,
+    "skipped": 0,
+    "missing": 3,
+    "unrecorded": 3,
+    "gaps": []
+   },
+   "short": "الجرعات 42 من 45 · ناقص 3",
+   "range": "من 1 مارس 2025 إلى 14 أبريل 2025 · 45 يوماً",
+   "archived": true
+  },
+  "demo-m-13": {
+   "stats": {
+    "from": "2026-03-10",
+    "to": "2026-04-06",
+    "ongoing": false,
+    "plannedEnd": "",
+    "days": 28,
+    "past": false,
+    "expected": 28,
+    "taken": 24,
+    "skipped": 2,
+    "missing": 4,
+    "unrecorded": 2,
+    "gaps": [
+     {
+      "date": "2026-04-03",
+      "time": "21:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2026-03-29",
+      "time": "21:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2026-03-23",
+      "time": "21:00",
+      "status": "skipped",
+      "note": "كنت مسافر"
+     },
+     {
+      "date": "2026-03-17",
+      "time": "21:00",
+      "status": "skipped",
+      "note": "كنت مسافر"
+     }
+    ]
+   },
+   "short": "الجرعات 24 من 28 · ناقص 4",
+   "range": "من 10 مارس 2026 إلى 6 أبريل 2026 · 28 يوماً",
+   "archived": true
+  },
+  "soon": {
+   "stats": {
+    "from": "2026-12-25",
+    "upcoming": true
+   },
+   "short": null,
+   "range": "يبدأ 25 ديسمبر 2026",
+   "archived": false
+  },
+  "stop1": {
+   "stats": {
+    "from": "2026-12-10",
+    "to": "2026-12-10",
+    "ongoing": false,
+    "plannedEnd": "",
+    "days": 1,
+    "past": false,
+    "expected": 2,
+    "taken": 0,
+    "skipped": 0,
+    "missing": 2,
+    "unrecorded": 2,
+    "gaps": [
+     {
+      "date": "2026-12-10",
+      "time": "20:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2026-12-10",
+      "time": "08:00",
+      "status": null,
+      "note": ""
+     }
+    ]
+   },
+   "short": "الجرعات 0 من 2 · ناقص 2",
+   "range": "من 10 ديسمبر 2026 إلى 10 ديسمبر 2026 · يوم واحد",
+   "archived": true
+  },
+  "late": {
+   "stats": {
+    "from": "2026-11-01",
+    "to": "2026-12-18",
+    "ongoing": true,
+    "plannedEnd": "",
+    "days": 48,
+    "past": false,
+    "expected": 63,
+    "taken": 39,
+    "skipped": 0,
+    "missing": 24,
+    "unrecorded": 24,
+    "gaps": [
+     {
+      "date": "2026-12-17",
+      "time": "22:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2026-12-17",
+      "time": "13:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2026-12-17",
+      "time": "07:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2026-12-15",
+      "time": "22:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2026-12-15",
+      "time": "13:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2026-12-15",
+      "time": "07:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2026-12-13",
+      "time": "22:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2026-12-13",
+      "time": "13:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2026-12-13",
+      "time": "07:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2026-12-10",
+      "time": "22:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2026-12-10",
+      "time": "13:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2026-12-10",
+      "time": "07:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2026-12-08",
+      "time": "22:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2026-12-08",
+      "time": "13:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2026-12-08",
+      "time": "07:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2026-12-06",
+      "time": "22:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2026-12-06",
+      "time": "13:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2026-12-06",
+      "time": "07:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2026-12-03",
+      "time": "22:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2026-12-03",
+      "time": "13:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2026-12-03",
+      "time": "07:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2026-12-01",
+      "time": "22:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2026-12-01",
+      "time": "13:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2026-12-01",
+      "time": "07:00",
+      "status": null,
+      "note": ""
+     }
+    ]
+   },
+   "short": "الجرعات 39 من 63 · ناقص 24",
+   "range": "من 1 نوفمبر 2026 · مستمر · 48 يوماً لين اليوم",
+   "archived": false
+  },
+  "nofreq": {
+   "stats": {
+    "from": "2026-01-01",
+    "to": "2026-01-10",
+    "ongoing": false,
+    "plannedEnd": "",
+    "days": 10,
+    "past": true,
+    "expected": null,
+    "taken": null,
+    "skipped": 0,
+    "missing": 0,
+    "unrecorded": 0,
+    "gaps": []
+   },
+   "short": null,
+   "range": "من 1 يناير 2026 إلى 10 يناير 2026 · 10 أيام",
+   "archived": true
+  }
+ },
+ "rows": [
+  {
+   "id": "demo-m-3",
+   "deleted": false,
+   "courseNo": 0,
+   "courseOf": 0,
+   "stats": {
+    "from": "2026-12-12",
+    "to": "2026-12-18",
+    "ongoing": true,
+    "plannedEnd": "2026-12-26",
+    "days": 7,
+    "past": false,
+    "expected": 7,
+    "taken": 6,
+    "skipped": 0,
+    "missing": 1,
+    "unrecorded": 1,
+    "gaps": [
+     {
+      "date": "2026-12-18",
+      "time": "07:30",
+      "status": null,
+      "note": ""
+     }
+    ]
+   }
+  },
+  {
+   "id": "stop1",
+   "deleted": false,
+   "courseNo": 0,
+   "courseOf": 0,
+   "stats": {
+    "from": "2026-12-10",
+    "to": "2026-12-10",
+    "ongoing": false,
+    "plannedEnd": "",
+    "days": 1,
+    "past": false,
+    "expected": 2,
+    "taken": 0,
+    "skipped": 0,
+    "missing": 2,
+    "unrecorded": 2,
+    "gaps": [
+     {
+      "date": "2026-12-10",
+      "time": "20:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2026-12-10",
+      "time": "08:00",
+      "status": null,
+      "note": ""
+     }
+    ]
+   }
+  },
+  {
+   "id": "demo-m-5",
+   "deleted": false,
+   "courseNo": 0,
+   "courseOf": 0,
+   "stats": {
+    "from": "2026-11-07",
+    "to": "2026-11-10",
+    "ongoing": false,
+    "plannedEnd": "",
+    "days": 4,
+    "past": false,
+    "expected": 8,
+    "taken": 8,
+    "skipped": 0,
+    "missing": 0,
+    "unrecorded": 0,
+    "gaps": []
+   }
+  },
+  {
+   "id": "demo-m-10",
+   "deleted": false,
+   "courseNo": 3,
+   "courseOf": 3,
+   "stats": {
+    "from": "2026-11-02",
+    "to": "2026-12-18",
+    "ongoing": true,
+    "plannedEnd": "2027-01-30",
+    "days": 47,
+    "past": false,
+    "expected": 46,
+    "taken": 38,
+    "skipped": 3,
+    "missing": 8,
+    "unrecorded": 5,
+    "gaps": [
+     {
+      "date": "2026-12-12",
+      "time": "14:00",
+      "status": "skipped",
+      "note": "كنت مسافر"
+     },
+     {
+      "date": "2026-11-20",
+      "time": "14:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2026-11-15",
+      "time": "14:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2026-11-11",
+      "time": "14:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2026-11-09",
+      "time": "14:00",
+      "status": "skipped",
+      "note": "كنت مسافر"
+     },
+     {
+      "date": "2026-11-08",
+      "time": "14:00",
+      "status": "skipped",
+      "note": "كنت مسافر"
+     },
+     {
+      "date": "2026-11-04",
+      "time": "14:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2026-11-03",
+      "time": "14:00",
+      "status": null,
+      "note": ""
+     }
+    ]
+   }
+  },
+  {
+   "id": "late",
+   "deleted": false,
+   "courseNo": 0,
+   "courseOf": 0,
+   "stats": {
+    "from": "2026-11-01",
+    "to": "2026-12-18",
+    "ongoing": true,
+    "plannedEnd": "",
+    "days": 48,
+    "past": false,
+    "expected": 63,
+    "taken": 39,
+    "skipped": 0,
+    "missing": 24,
+    "unrecorded": 24,
+    "gaps": [
+     {
+      "date": "2026-12-17",
+      "time": "22:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2026-12-17",
+      "time": "13:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2026-12-17",
+      "time": "07:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2026-12-15",
+      "time": "22:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2026-12-15",
+      "time": "13:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2026-12-15",
+      "time": "07:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2026-12-13",
+      "time": "22:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2026-12-13",
+      "time": "13:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2026-12-13",
+      "time": "07:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2026-12-10",
+      "time": "22:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2026-12-10",
+      "time": "13:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2026-12-10",
+      "time": "07:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2026-12-08",
+      "time": "22:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2026-12-08",
+      "time": "13:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2026-12-08",
+      "time": "07:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2026-12-06",
+      "time": "22:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2026-12-06",
+      "time": "13:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2026-12-06",
+      "time": "07:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2026-12-03",
+      "time": "22:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2026-12-03",
+      "time": "13:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2026-12-03",
+      "time": "07:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2026-12-01",
+      "time": "22:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2026-12-01",
+      "time": "13:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2026-12-01",
+      "time": "07:00",
+      "status": null,
+      "note": ""
+     }
+    ]
+   }
+  },
+  {
+   "id": "gone",
+   "deleted": true,
+   "courseNo": 0,
+   "courseOf": 0,
+   "stats": {
+    "from": "2026-10-01",
+    "to": "2026-10-04",
+    "ongoing": false,
+    "days": 4,
+    "expected": null,
+    "taken": 1,
+    "skipped": 1,
+    "missing": 0,
+    "gaps": []
+   }
+  },
+  {
+   "id": "demo-m-4",
+   "deleted": false,
+   "courseNo": 0,
+   "courseOf": 0,
+   "stats": {
+    "from": "2026-09-13",
+    "to": "2026-09-19",
+    "ongoing": false,
+    "plannedEnd": "",
+    "days": 7,
+    "past": false,
+    "expected": 14,
+    "taken": 12,
+    "skipped": 0,
+    "missing": 2,
+    "unrecorded": 2,
+    "gaps": [
+     {
+      "date": "2026-09-19",
+      "time": "08:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2026-09-18",
+      "time": "20:00",
+      "status": null,
+      "note": ""
+     }
+    ]
+   }
+  },
+  {
+   "id": "demo-m-9",
+   "deleted": false,
+   "courseNo": 2,
+   "courseOf": 3,
+   "stats": {
+    "from": "2026-02-20",
+    "to": "2026-05-20",
+    "ongoing": false,
+    "plannedEnd": "",
+    "days": 90,
+    "past": false,
+    "expected": 90,
+    "taken": 81,
+    "skipped": 4,
+    "missing": 9,
+    "unrecorded": 5,
+    "gaps": [
+     {
+      "date": "2026-05-13",
+      "time": "14:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2026-05-02",
+      "time": "14:00",
+      "status": "skipped",
+      "note": "كنت مسافر"
+     },
+     {
+      "date": "2026-04-19",
+      "time": "14:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2026-04-12",
+      "time": "14:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2026-03-20",
+      "time": "14:00",
+      "status": "skipped",
+      "note": "كنت مسافر"
+     },
+     {
+      "date": "2026-03-14",
+      "time": "14:00",
+      "status": "skipped",
+      "note": "كنت مسافر"
+     },
+     {
+      "date": "2026-03-11",
+      "time": "14:00",
+      "status": "skipped",
+      "note": "كنت مسافر"
+     },
+     {
+      "date": "2026-03-03",
+      "time": "14:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2026-02-27",
+      "time": "14:00",
+      "status": null,
+      "note": ""
+     }
+    ]
+   }
+  },
+  {
+   "id": "demo-m-13",
+   "deleted": false,
+   "courseNo": 4,
+   "courseOf": 4,
+   "stats": {
+    "from": "2026-03-10",
+    "to": "2026-04-06",
+    "ongoing": false,
+    "plannedEnd": "",
+    "days": 28,
+    "past": false,
+    "expected": 28,
+    "taken": 24,
+    "skipped": 2,
+    "missing": 4,
+    "unrecorded": 2,
+    "gaps": [
+     {
+      "date": "2026-04-03",
+      "time": "21:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2026-03-29",
+      "time": "21:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2026-03-23",
+      "time": "21:00",
+      "status": "skipped",
+      "note": "كنت مسافر"
+     },
+     {
+      "date": "2026-03-17",
+      "time": "21:00",
+      "status": "skipped",
+      "note": "كنت مسافر"
+     }
+    ]
+   }
+  },
+  {
+   "id": "nofreq",
+   "deleted": false,
+   "courseNo": 0,
+   "courseOf": 0,
+   "stats": {
+    "from": "2026-01-01",
+    "to": "2026-01-10",
+    "ongoing": false,
+    "plannedEnd": "",
+    "days": 10,
+    "past": true,
+    "expected": null,
+    "taken": null,
+    "skipped": 0,
+    "missing": 0,
+    "unrecorded": 0,
+    "gaps": []
+   }
+  },
+  {
+   "id": "demo-m-2",
+   "deleted": false,
+   "courseNo": 0,
+   "courseOf": 0,
+   "stats": {
+    "from": "2025-11-12",
+    "to": "2026-12-18",
+    "ongoing": true,
+    "plannedEnd": "",
+    "days": 402,
+    "past": false,
+    "expected": 58,
+    "taken": 50,
+    "skipped": 3,
+    "missing": 8,
+    "unrecorded": 5,
+    "gaps": [
+     {
+      "date": "2026-12-18",
+      "time": "13:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2026-11-06",
+      "time": "13:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2026-08-14",
+      "time": "13:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2026-07-31",
+      "time": "13:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2026-05-22",
+      "time": "13:00",
+      "status": "skipped",
+      "note": "كنت مسافر"
+     },
+     {
+      "date": "2026-04-17",
+      "time": "13:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2026-03-06",
+      "time": "13:00",
+      "status": "skipped",
+      "note": "كنت مسافر"
+     },
+     {
+      "date": "2026-01-30",
+      "time": "13:00",
+      "status": "skipped",
+      "note": "كنت مسافر"
+     }
+    ]
+   }
+  },
+  {
+   "id": "demo-m-6",
+   "deleted": false,
+   "courseNo": 0,
+   "courseOf": 0,
+   "stats": {
+    "from": "2025-10-23",
+    "to": "2025-10-27",
+    "ongoing": false,
+    "plannedEnd": "",
+    "days": 5,
+    "past": true,
+    "expected": null,
+    "taken": null,
+    "skipped": 0,
+    "missing": 0,
+    "unrecorded": 0,
+    "gaps": []
+   }
+  },
+  {
+   "id": "demo-m-8",
+   "deleted": false,
+   "courseNo": 1,
+   "courseOf": 3,
+   "stats": {
+    "from": "2025-06-05",
+    "to": "2025-09-02",
+    "ongoing": false,
+    "plannedEnd": "",
+    "days": 90,
+    "past": true,
+    "expected": 90,
+    "taken": 84,
+    "skipped": 0,
+    "missing": 6,
+    "unrecorded": 6,
+    "gaps": []
+   }
+  },
+  {
+   "id": "demo-m-12",
+   "deleted": false,
+   "courseNo": 3,
+   "courseOf": 4,
+   "stats": {
+    "from": "2025-03-01",
+    "to": "2025-04-14",
+    "ongoing": false,
+    "plannedEnd": "",
+    "days": 45,
+    "past": true,
+    "expected": 45,
+    "taken": 42,
+    "skipped": 0,
+    "missing": 3,
+    "unrecorded": 3,
+    "gaps": []
+   }
+  },
+  {
+   "id": "demo-m-1",
+   "deleted": false,
+   "courseNo": 0,
+   "courseOf": 0,
+   "stats": {
+    "from": "2024-12-17",
+    "to": "2026-12-18",
+    "ongoing": true,
+    "plannedEnd": "",
+    "days": 732,
+    "past": false,
+    "expected": 1463,
+    "taken": 1304,
+    "skipped": 64,
+    "missing": 159,
+    "unrecorded": 95,
+    "gaps": [
+     {
+      "date": "2026-12-18",
+      "time": "08:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2026-12-17",
+      "time": "20:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2026-12-17",
+      "time": "08:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2026-11-28",
+      "time": "20:00",
+      "status": "skipped",
+      "note": "كنت مسافر"
+     },
+     {
+      "date": "2026-11-26",
+      "time": "08:00",
+      "status": "skipped",
+      "note": "كنت مسافر"
+     },
+     {
+      "date": "2026-11-20",
+      "time": "08:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2026-11-10",
+      "time": "08:00",
+      "status": "skipped",
+      "note": "كنت مسافر"
+     },
+     {
+      "date": "2026-10-31",
+      "time": "08:00",
+      "status": "skipped",
+      "note": "كنت مسافر"
+     },
+     {
+      "date": "2026-10-19",
+      "time": "08:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2026-10-10",
+      "time": "08:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2026-09-27",
+      "time": "08:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2026-09-20",
+      "time": "08:00",
+      "status": "skipped",
+      "note": "كنت مسافر"
+     },
+     {
+      "date": "2026-09-16",
+      "time": "08:00",
+      "status": "skipped",
+      "note": "كنت مسافر"
+     },
+     {
+      "date": "2026-09-07",
+      "time": "08:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2026-09-02",
+      "time": "08:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2026-08-31",
+      "time": "20:00",
+      "status": "skipped",
+      "note": "كنت مسافر"
+     },
+     {
+      "date": "2026-08-31",
+      "time": "08:00",
+      "status": "skipped",
+      "note": "كنت مسافر"
+     },
+     {
+      "date": "2026-08-30",
+      "time": "20:00",
+      "status": "skipped",
+      "note": "كنت مسافر"
+     },
+     {
+      "date": "2026-08-30",
+      "time": "08:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2026-08-29",
+      "time": "08:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2026-08-26",
+      "time": "20:00",
+      "status": "skipped",
+      "note": "كنت مسافر"
+     },
+     {
+      "date": "2026-08-22",
+      "time": "08:00",
+      "status": "skipped",
+      "note": "كنت مسافر"
+     },
+     {
+      "date": "2026-08-18",
+      "time": "20:00",
+      "status": "skipped",
+      "note": "كنت مسافر"
+     },
+     {
+      "date": "2026-08-10",
+      "time": "20:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2026-08-05",
+      "time": "08:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2026-08-04",
+      "time": "08:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2026-07-28",
+      "time": "08:00",
+      "status": "skipped",
+      "note": "كنت مسافر"
+     },
+     {
+      "date": "2026-07-26",
+      "time": "20:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2026-07-25",
+      "time": "08:00",
+      "status": "skipped",
+      "note": "كنت مسافر"
+     },
+     {
+      "date": "2026-07-04",
+      "time": "20:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2026-07-01",
+      "time": "08:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2026-06-19",
+      "time": "08:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2026-06-18",
+      "time": "08:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2026-06-17",
+      "time": "20:00",
+      "status": "skipped",
+      "note": "كنت مسافر"
+     },
+     {
+      "date": "2026-06-12",
+      "time": "20:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2026-06-10",
+      "time": "20:00",
+      "status": "skipped",
+      "note": "كنت مسافر"
+     },
+     {
+      "date": "2026-06-08",
+      "time": "08:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2026-06-04",
+      "time": "08:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2026-06-02",
+      "time": "08:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2026-05-25",
+      "time": "20:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2026-05-17",
+      "time": "20:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2026-05-16",
+      "time": "08:00",
+      "status": "skipped",
+      "note": "كنت مسافر"
+     },
+     {
+      "date": "2026-05-14",
+      "time": "08:00",
+      "status": "skipped",
+      "note": "كنت مسافر"
+     },
+     {
+      "date": "2026-05-12",
+      "time": "08:00",
+      "status": "skipped",
+      "note": "كنت مسافر"
+     },
+     {
+      "date": "2026-05-03",
+      "time": "08:00",
+      "status": "skipped",
+      "note": "كنت مسافر"
+     },
+     {
+      "date": "2026-04-26",
+      "time": "08:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2026-04-23",
+      "time": "20:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2026-04-20",
+      "time": "20:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2026-04-13",
+      "time": "20:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2026-04-09",
+      "time": "08:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2026-04-02",
+      "time": "20:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2026-03-25",
+      "time": "08:00",
+      "status": "skipped",
+      "note": "كنت مسافر"
+     },
+     {
+      "date": "2026-03-18",
+      "time": "20:00",
+      "status": "skipped",
+      "note": "كنت مسافر"
+     },
+     {
+      "date": "2026-03-15",
+      "time": "08:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2026-03-11",
+      "time": "20:00",
+      "status": "skipped",
+      "note": "كنت مسافر"
+     },
+     {
+      "date": "2026-03-09",
+      "time": "20:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2026-02-26",
+      "time": "20:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2026-02-24",
+      "time": "08:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2026-02-21",
+      "time": "20:00",
+      "status": "skipped",
+      "note": "كنت مسافر"
+     },
+     {
+      "date": "2026-02-20",
+      "time": "20:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2026-02-15",
+      "time": "08:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2026-02-12",
+      "time": "08:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2026-01-24",
+      "time": "08:00",
+      "status": "skipped",
+      "note": "كنت مسافر"
+     },
+     {
+      "date": "2026-01-23",
+      "time": "20:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2026-01-14",
+      "time": "20:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2026-01-05",
+      "time": "20:00",
+      "status": "skipped",
+      "note": "كنت مسافر"
+     },
+     {
+      "date": "2026-01-04",
+      "time": "20:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2026-01-01",
+      "time": "08:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2025-12-31",
+      "time": "08:00",
+      "status": "skipped",
+      "note": "كنت مسافر"
+     },
+     {
+      "date": "2025-12-20",
+      "time": "08:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2025-12-19",
+      "time": "20:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2025-12-12",
+      "time": "20:00",
+      "status": "skipped",
+      "note": "كنت مسافر"
+     },
+     {
+      "date": "2025-12-09",
+      "time": "20:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2025-12-08",
+      "time": "20:00",
+      "status": "skipped",
+      "note": "كنت مسافر"
+     },
+     {
+      "date": "2025-12-08",
+      "time": "08:00",
+      "status": "skipped",
+      "note": "كنت مسافر"
+     },
+     {
+      "date": "2025-12-06",
+      "time": "08:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2025-12-05",
+      "time": "20:00",
+      "status": "skipped",
+      "note": "كنت مسافر"
+     },
+     {
+      "date": "2025-12-04",
+      "time": "20:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2025-12-04",
+      "time": "08:00",
+      "status": "skipped",
+      "note": "كنت مسافر"
+     },
+     {
+      "date": "2025-11-30",
+      "time": "20:00",
+      "status": "skipped",
+      "note": "كنت مسافر"
+     },
+     {
+      "date": "2025-11-25",
+      "time": "20:00",
+      "status": "skipped",
+      "note": "كنت مسافر"
+     },
+     {
+      "date": "2025-11-15",
+      "time": "20:00",
+      "status": "skipped",
+      "note": "كنت مسافر"
+     },
+     {
+      "date": "2025-11-15",
+      "time": "08:00",
+      "status": "skipped",
+      "note": "كنت مسافر"
+     },
+     {
+      "date": "2025-11-11",
+      "time": "08:00",
+      "status": "skipped",
+      "note": "كنت مسافر"
+     },
+     {
+      "date": "2025-11-07",
+      "time": "08:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2025-10-26",
+      "time": "08:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2025-10-22",
+      "time": "08:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2025-10-16",
+      "time": "20:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2025-10-11",
+      "time": "08:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2025-10-07",
+      "time": "08:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2025-10-06",
+      "time": "20:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2025-09-20",
+      "time": "20:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2025-09-16",
+      "time": "08:00",
+      "status": "skipped",
+      "note": "كنت مسافر"
+     },
+     {
+      "date": "2025-09-13",
+      "time": "08:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2025-09-12",
+      "time": "20:00",
+      "status": "skipped",
+      "note": "كنت مسافر"
+     },
+     {
+      "date": "2025-09-11",
+      "time": "08:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2025-09-05",
+      "time": "20:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2025-09-04",
+      "time": "08:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2025-08-24",
+      "time": "20:00",
+      "status": "skipped",
+      "note": "كنت مسافر"
+     },
+     {
+      "date": "2025-08-24",
+      "time": "08:00",
+      "status": "skipped",
+      "note": "كنت مسافر"
+     },
+     {
+      "date": "2025-08-23",
+      "time": "08:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2025-08-18",
+      "time": "08:00",
+      "status": "skipped",
+      "note": "كنت مسافر"
+     },
+     {
+      "date": "2025-08-16",
+      "time": "08:00",
+      "status": "skipped",
+      "note": "كنت مسافر"
+     },
+     {
+      "date": "2025-08-13",
+      "time": "08:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2025-08-03",
+      "time": "08:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2025-08-02",
+      "time": "08:00",
+      "status": "skipped",
+      "note": "كنت مسافر"
+     },
+     {
+      "date": "2025-08-01",
+      "time": "20:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2025-07-27",
+      "time": "08:00",
+      "status": "skipped",
+      "note": "كنت مسافر"
+     },
+     {
+      "date": "2025-07-21",
+      "time": "20:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2025-07-18",
+      "time": "20:00",
+      "status": "skipped",
+      "note": "كنت مسافر"
+     },
+     {
+      "date": "2025-07-08",
+      "time": "20:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2025-07-01",
+      "time": "08:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2025-06-30",
+      "time": "20:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2025-06-30",
+      "time": "08:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2025-06-26",
+      "time": "08:00",
+      "status": "skipped",
+      "note": "كنت مسافر"
+     },
+     {
+      "date": "2025-06-24",
+      "time": "20:00",
+      "status": "skipped",
+      "note": "كنت مسافر"
+     },
+     {
+      "date": "2025-06-24",
+      "time": "08:00",
+      "status": "skipped",
+      "note": "كنت مسافر"
+     },
+     {
+      "date": "2025-06-20",
+      "time": "20:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2025-06-17",
+      "time": "08:00",
+      "status": "skipped",
+      "note": "كنت مسافر"
+     },
+     {
+      "date": "2025-06-16",
+      "time": "08:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2025-06-14",
+      "time": "20:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2025-06-11",
+      "time": "20:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2025-06-09",
+      "time": "20:00",
+      "status": "skipped",
+      "note": "كنت مسافر"
+     },
+     {
+      "date": "2025-05-30",
+      "time": "08:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2025-05-23",
+      "time": "08:00",
+      "status": "skipped",
+      "note": "كنت مسافر"
+     },
+     {
+      "date": "2025-05-16",
+      "time": "08:00",
+      "status": "skipped",
+      "note": "كنت مسافر"
+     },
+     {
+      "date": "2025-05-14",
+      "time": "08:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2025-05-09",
+      "time": "20:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2025-05-04",
+      "time": "20:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2025-04-30",
+      "time": "20:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2025-04-25",
+      "time": "20:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2025-04-18",
+      "time": "20:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2025-04-14",
+      "time": "20:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2025-04-11",
+      "time": "08:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2025-04-06",
+      "time": "08:00",
+      "status": "skipped",
+      "note": "كنت مسافر"
+     },
+     {
+      "date": "2025-03-24",
+      "time": "08:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2025-03-18",
+      "time": "08:00",
+      "status": "skipped",
+      "note": "كنت مسافر"
+     },
+     {
+      "date": "2025-03-07",
+      "time": "08:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2025-03-06",
+      "time": "08:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2025-03-04",
+      "time": "20:00",
+      "status": "skipped",
+      "note": "كنت مسافر"
+     },
+     {
+      "date": "2025-02-28",
+      "time": "08:00",
+      "status": "skipped",
+      "note": "كنت مسافر"
+     },
+     {
+      "date": "2025-02-23",
+      "time": "20:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2025-02-21",
+      "time": "08:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2025-02-15",
+      "time": "08:00",
+      "status": "skipped",
+      "note": "كنت مسافر"
+     },
+     {
+      "date": "2025-02-11",
+      "time": "20:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2025-02-10",
+      "time": "08:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2025-02-08",
+      "time": "20:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2025-02-07",
+      "time": "20:00",
+      "status": "skipped",
+      "note": "كنت مسافر"
+     },
+     {
+      "date": "2025-02-06",
+      "time": "20:00",
+      "status": "skipped",
+      "note": "كنت مسافر"
+     },
+     {
+      "date": "2025-02-03",
+      "time": "08:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2025-01-24",
+      "time": "08:00",
+      "status": "skipped",
+      "note": "كنت مسافر"
+     },
+     {
+      "date": "2025-01-16",
+      "time": "20:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2025-01-10",
+      "time": "08:00",
+      "status": "skipped",
+      "note": "كنت مسافر"
+     },
+     {
+      "date": "2025-01-09",
+      "time": "08:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2025-01-08",
+      "time": "08:00",
+      "status": "skipped",
+      "note": "كنت مسافر"
+     },
+     {
+      "date": "2025-01-07",
+      "time": "08:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2025-01-06",
+      "time": "20:00",
+      "status": null,
+      "note": ""
+     },
+     {
+      "date": "2025-01-04",
+      "time": "08:00",
+      "status": "skipped",
+      "note": "كنت مسافر"
+     },
+     {
+      "date": "2025-01-03",
+      "time": "20:00",
+      "status": null,
+      "note": ""
+     }
+    ]
+   }
+  },
+  {
+   "id": "demo-m-11",
+   "deleted": false,
+   "courseNo": 2,
+   "courseOf": 4,
+   "stats": {
+    "from": "2024-03-05",
+    "to": "2024-03-25",
+    "ongoing": false,
+    "plannedEnd": "",
+    "days": 21,
+    "past": true,
+    "expected": 21,
+    "taken": 21,
+    "skipped": 0,
+    "missing": 0,
+    "unrecorded": 0,
+    "gaps": []
+   }
+  },
+  {
+   "id": "demo-m-7",
+   "deleted": false,
+   "courseNo": 1,
+   "courseOf": 4,
+   "stats": {
+    "from": "2023-03-15",
+    "to": "2023-04-13",
+    "ongoing": false,
+    "plannedEnd": "",
+    "days": 30,
+    "past": true,
+    "expected": 30,
+    "taken": 28,
+    "skipped": 0,
+    "missing": 2,
+    "unrecorded": 2,
+    "gaps": []
+   }
+  },
+  {
+   "id": "soon",
+   "deleted": false,
+   "courseNo": 0,
+   "courseOf": 0,
+   "stats": {
+    "from": "2026-12-25",
+    "upcoming": true
+   }
+  }
+ ],
+ "groups": [
+  [
+   "soon"
+  ],
+  [
+   "demo-m-3"
+  ],
+  [
+   "stop1"
+  ],
+  [
+   "demo-m-5"
+  ],
+  [
+   "demo-m-8",
+   "demo-m-9",
+   "demo-m-10"
+  ],
+  [
+   "late"
+  ],
+  [
+   "gone"
+  ],
+  [
+   "demo-m-4"
+  ],
+  [
+   "demo-m-7",
+   "demo-m-11",
+   "demo-m-12",
+   "demo-m-13"
+  ],
+  [
+   "nofreq"
+  ],
+  [
+   "demo-m-2"
+  ],
+  [
+   "demo-m-6"
+  ],
+  [
+   "demo-m-1"
+  ]
+ ],
+ "adherence": {
+  "due": 36,
+  "taken": 21,
+  "pct": 58
+ }
+}
