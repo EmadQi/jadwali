@@ -7,6 +7,8 @@ import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.remember
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -16,7 +18,6 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.sp
-import io.github.emadqi.jadwali.R
 
 /** التصاميم الثلاثة: رمل (الافتراضي) وزجاج مثل التطبيق القديم (www/css/designs.css)، وقهوة جديد */
 enum class Design(val id: String, val label: String) { RAML("raml", "رمل"), ZUJAJ("zujaj", "زجاج"), QAHWA("qahwa", "قهوة");
@@ -84,7 +85,21 @@ fun paletteOf(design: Design, dark: Boolean) = when (design) {
 
 val LocalPalette = staticCompositionLocalOf { RamlLight }
 
-val Cairo = FontFamily(Font(R.font.cairo_regular, FontWeight.Normal), Font(R.font.cairo_bold, FontWeight.Bold))
+/**
+ * خط ثمانية (thmanyah sans) من ملفات ثمانية الرسمية كما هي، بأسمائها الأصلية (الرخصة تمنع تعديلها أو تغيير اسمها)،
+ * فهي في assets/fonts مو res/font (res يبي أسماء بحروف صغيرة).
+ */
+@Composable
+private fun thmanyah(): FontFamily {
+    val assets = LocalContext.current.assets
+    return remember(assets) {
+        FontFamily(
+            Font("fonts/thmanyahsans-Regular.otf", assets, FontWeight.Normal),
+            Font("fonts/thmanyahsans-Medium.otf", assets, FontWeight.Medium),
+            Font("fonts/thmanyahsans-Bold.otf", assets, FontWeight.Bold),
+        )
+    }
+}
 
 @Composable
 fun JadwaliTheme(dark: Boolean = isSystemInDarkTheme(), design: Design = Design.RAML, content: @Composable () -> Unit) {
@@ -94,7 +109,7 @@ fun JadwaliTheme(dark: Boolean = isSystemInDarkTheme(), design: Design = Design.
         surface = p.surface, onSurface = p.text, surfaceVariant = p.surface2, onSurfaceVariant = p.muted,
         surfaceContainerHigh = p.surface, outline = p.line, outlineVariant = p.line, error = p.danger,
     )
-    val base = TextStyle(fontFamily = Cairo)
+    val base = TextStyle(fontFamily = thmanyah())
     val type = Typography(
         headlineSmall = base.copy(fontSize = 24.sp, fontWeight = FontWeight.Bold),
         titleLarge = base.copy(fontSize = 20.sp, fontWeight = FontWeight.Bold),
