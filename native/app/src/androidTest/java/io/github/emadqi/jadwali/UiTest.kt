@@ -3,6 +3,7 @@ package io.github.emadqi.jadwali
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -221,9 +222,55 @@ class UiTest {
         rule.onNodeWithContentDescription("بحث").performClick()
         waitFor(hasText("ابحث عن مهمة أو دواء أو موعد"))
         rule.onNode(hasSetTextAction()).performTextInput("دواء المحاكى")
-        waitFor(hasText("دواء"))
-        rule.onAllNodesWithText("دواء المحاكي")[0].performClick()
+        // نتيجة البحث نفسها (الجرعة في الجدول ورا النافذة فيها نفس الاسم)
+        waitFor(hasTestTag("search-hit"))
+        rule.onNode(hasTestTag("search-hit") and hasText("دواء المحاكي")).performClick()
         rule.waitUntil(5000) { runBlocking { Store.get(ctx).read() }?.let { Sched.settings(it).optString("tab") } == "health" }
+    }
+
+    /**
+     * التصدير: صورة اليوم، وPDF اليوم، وPDF الأسبوع. يتأكد من بداية كل ملف، ويحفظ الصورة
+     * وأول صفحة من كل PDF في ملفات التطبيق عشان e2e.sh يطلعها صور ونشوفها.
+     */
+    @Test fun exportFiles() {
+        val s = seed()
+        val sched = s.arr("schedules").objects().first().optString("id")
+        for ((i, t) in listOf("10:00" to "مراجعة التقرير", "16:30" to "رياضة المساء").withIndex())
+            s.arr("tasks").put(JSONObject().put("id", "t-x$i").put("scheduleId", sched).put("title", t.second)
+                .put("days", JSONArray(T.WEEK)).put("start", t.first).put("end", JSONObject.NULL).put("color", "#2563EB"))
+        runBlocking { assertTrue(Store.get(ctx).replaceAll(s) is Store.Result.Ok) }
+        io.github.emadqi.jadwali.ui.lastExport = null
+        waitFor(hasContentDescription("تصدير ومشاركة"))
+        rule.onNodeWithContentDescription("تصدير ومشاركة").performClick()
+        fun await(prefix: String, ext: String): io.github.emadqi.jadwali.ui.ExportFile {
+            rule.waitUntil(20_000) { io.github.emadqi.jadwali.ui.lastExport?.name?.let { it.startsWith(prefix) && it.endsWith(ext) } == true }
+            return io.github.emadqi.jadwali.ui.lastExport!!
+        }
+        val dir = ctx.getExternalFilesDir(null)!!
+        val png = await("jadwali-day-$today", ".png")
+        assertTrue("مو PNG", png.bytes.take(4) == listOf(0x89.toByte(), 'P'.code.toByte(), 'N'.code.toByte(), 'G'.code.toByte()))
+        java.io.File(dir, "export-day.png").writeBytes(png.bytes)
+        waitFor(hasText("كيلوبايت", substring = true))
+
+        fun pdfPage(f: io.github.emadqi.jadwali.ui.ExportFile, name: String) {
+            assertEquals("%PDF", String(f.bytes.copyOf(4)))
+            val tmp = java.io.File(ctx.cacheDir, "t.pdf").apply { writeBytes(f.bytes) }
+            android.os.ParcelFileDescriptor.open(tmp, android.os.ParcelFileDescriptor.MODE_READ_ONLY).use { fd ->
+                android.graphics.pdf.PdfRenderer(fd).use { r ->
+                    assertTrue(r.pageCount >= 1)
+                    r.openPage(0).use { pg ->
+                        val bmp = android.graphics.Bitmap.createBitmap(pg.width * 2, pg.height * 2, android.graphics.Bitmap.Config.ARGB_8888)
+                        bmp.eraseColor(android.graphics.Color.WHITE)
+                        pg.render(bmp, null, null, android.graphics.pdf.PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY)
+                        java.io.File(dir, name).outputStream().use { bmp.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }
+                    }
+                }
+            }
+        }
+        rule.onNodeWithText("PDF").performClick()
+        pdfPage(await("jadwali-day-$today", ".pdf"), "export-pdf.png")
+        rule.onNodeWithText("الأسبوع كامل").performClick()
+        pdfPage(await("jadwali-week-", ".pdf"), "export-week.png")
     }
 
     @Test fun healthSurvivesRestart() {

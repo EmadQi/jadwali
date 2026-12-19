@@ -67,16 +67,16 @@ internal fun viewIcon(id: String, on: Boolean): ImageVector = when (id) {
     else -> if (on) Ic.TodayFill else Ic.Today
 }
 
-private fun title(item: Item) = when (item) {
+internal fun title(item: Item) = when (item) {
     is Item.TaskItem -> item.task.title; is Item.DoseItem -> item.dose.med.name
     is Item.ApptItem -> item.appt.title; is Item.PrayerItem -> item.p.name
 }
 
 /* ---------------- البطاقات ---------------- */
 
-private class Period(val name: String, val icon: ImageVector, val test: (Int?) -> Boolean)
+internal class Period(val name: String, val icon: ImageVector, val test: (Int?) -> Boolean)
 
-private val PERIODS = listOf(
+internal val PERIODS = listOf(
     Period("خلال اليوم", Ic.Clock) { it == null },
     Period("الصباح", Ic.Sun) { it != null && it < 720 },
     Period("الظهر والعصر", Ic.Sun) { it != null && it < 1020 },
@@ -123,7 +123,7 @@ private fun PeriodTitle(icon: ImageVector, name: String, n: Int) {
 
 /** بطاقة صغيرة (نص عرض الشاشة): العنوان والوقت، وزر «تم» تحت */
 @Composable
-private fun Tile(item: Item, status: Status?, ctx: CardCtx, modifier: Modifier) {
+internal fun Tile(item: Item, status: Status?, ctx: CardCtx, modifier: Modifier) {
     val p = LocalPalette.current
     val c = hex(item.color)
     val done = ctx.isDone(item)
@@ -156,7 +156,7 @@ private fun Tile(item: Item, status: Status?, ctx: CardCtx, modifier: Modifier) 
 
 /** زر «تم» صغير (البطاقات والقائمة). نفس الاسم للقارئ الصوتي */
 @Composable
-private fun SmallCheck(item: Item, done: Boolean, c: androidx.compose.ui.graphics.Color, onClick: () -> Unit) {
+internal fun SmallCheck(item: Item, done: Boolean, c: androidx.compose.ui.graphics.Color, onClick: () -> Unit) {
     val p = LocalPalette.current
     val shape = if (p.design == Design.ZUJAJ) androidx.compose.foundation.shape.CircleShape else RoundedCornerShape(10.dp)
     Box(
@@ -207,7 +207,7 @@ fun ListDay(s: JSONObject, date: LocalDate, today: LocalDate, now: Int, ctx: Car
 }
 
 @Composable
-private fun ListTime(start: String?) {
+internal fun ListTime(start: String?) {
     val p = LocalPalette.current
     val parts = T.parts(start)
     Column(Modifier.width(58.dp), horizontalAlignment = Alignment.CenterHorizontally) {
@@ -219,7 +219,7 @@ private fun ListTime(start: String?) {
 }
 
 @Composable
-private fun ListRow(item: Item, status: Status?, ctx: CardCtx) {
+internal fun ListRow(item: Item, status: Status?, ctx: CardCtx) {
     val p = LocalPalette.current
     val c = hex(item.color)
     val done = ctx.isDone(item)

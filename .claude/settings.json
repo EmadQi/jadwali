@@ -27,5 +27,17 @@
       "Bash(base64 *.jks)",
       "Bash(openssl pkcs12:*)"
     ]
+  },
+  "hooks": {
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/arabic_check.py\""
+          }
+        ]
+      }
+    ]
   }
 }

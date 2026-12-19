@@ -88,6 +88,7 @@ private sealed interface Open {
     data class Dose(val item: Item.DoseItem, val date: LocalDate) : Open
     data object Layers : Open
     data object Search : Open
+    data object Export : Open
 }
 
 private val ISO_MS = DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'").withZone(ZoneOffset.UTC)
@@ -256,6 +257,7 @@ private fun Main(s: JSONObject, store: Store) {
                     Text("جدولي", Modifier.semantics { heading() }, style = MaterialTheme.typography.titleLarge, color = p.onBand)
                     Text("${T.DAY_NAMES[T.dayOf(today)]} · ${Hijri.format(today)}", style = MaterialTheme.typography.bodySmall, color = mix(p.onBand, p.band, .25f))
                 }
+                if (tab == "schedule") IconButton(onClick = { open = Open.Export }) { Icon(Ic.Share, "تصدير ومشاركة", tint = p.onBand) }
                 IconButton(onClick = { open = Open.Search }) { Icon(Ic.Search, "بحث", tint = p.onBand) }
                 IconButton(onClick = { open = Open.Layers }) { Icon(Ic.Layers, "جداولي", tint = p.onBand) }
                 IconButton(onClick = { settingsOpen = true }) { Icon(Ic.Settings, "الإعدادات", tint = p.onBand) }
@@ -371,6 +373,7 @@ private fun Main(s: JSONObject, store: Store) {
                 else -> { settingsOpen = false; hopen = HOpen.ApptActions(Appt(r.o)) }
             }
         }
+        Open.Export -> ExportSheet(s, today, now, viewMode, if (isWide(viewMode)) today else T.dateOf(day, today), ::ctxFor, onDismiss = { open = null })
         Open.Layers -> LayersSheet(s, onDismiss = { open = null }) { e ->
             when (e) {
                 is LayerEdit.Visible -> save { Sched.setScheduleProps(it, e.id, visible = e.on) }

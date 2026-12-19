@@ -126,6 +126,13 @@ step "البحث"
 adb shell am force-stop "$PKG"
 run searchFinds UiTest
 
+step "التصدير صورة وPDF (اليوم والأسبوع)"
+adb shell am force-stop "$PKG"
+run exportFiles UiTest
+for f in export-day export-pdf export-week; do
+  adb exec-out cat "/sdcard/Android/data/$PKG/files/$f.png" > "$OUT/$f.png" && [ -s "$OUT/$f.png" ] && echo "✓ $f" || bad "ملف $f ما طلع"
+done
+
 step "التنبيهات: مقفلة وقت التجربة، وبعد التشغيل تنبيه جرعة حقيقي و«أخذتها» منه، وبعد القتل باقية"
 adb shell am force-stop "$PKG"
 run offByDefault NotifyTest

@@ -33,6 +33,7 @@ import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
@@ -62,7 +63,7 @@ fun SearchSheet(s: JSONObject, today: LocalDate, now: Int, onDismiss: () -> Unit
                 else -> for (r in list) {
                     val c = hex(r.color)
                     val (kind, icon) = when (r.kind) { "task" -> "مهمة" to Ic.Calendar; "med" -> "دواء" to Ic.Pill; else -> "موعد" to Ic.Pin }
-                    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(p.surface)
+                    Row(Modifier.fillMaxWidth().testTag("search-hit").clip(RoundedCornerShape(12.dp)).background(p.surface)
                         .clickable(role = Role.Button) { onPick(r) }.padding(12.dp),
                         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         Box(Modifier.size(34.dp).background(mix(p.surface, c, .15f), RoundedCornerShape(10.dp)), contentAlignment = Alignment.Center) {
