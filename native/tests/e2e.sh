@@ -11,9 +11,28 @@ fail=0
 step() { echo; echo "== $*"; }
 bad() { echo "✗ $*"; fail=1; }
 
-run() {  # $1 = الاختبار، $2 = الصنف (الافتراضي StoreTest)
-  adb shell am instrument -w -e class "io.github.emadqi.jadwali.${2:-StoreTest}#$1" "$PKG.test/androidx.test.runner.AndroidJUnitRunner" > "$OUT/$1.txt" 2>&1
-  if grep -q "^OK (" "$OUT/$1.txt"; then echo "✓ $1"; else cat "$OUT/$1.txt"; bad "$1"; fi
+# نافذة «X isn't responding» من تطبيقات المحاكي نفسه (مثل Pixel Launcher) تطلع أحياناً فوق جدولي
+# حتى مع hide_error_dialogs: نضغط «Wait» فيها. ترجع 0 لو لقتها وقفلتها.
+close_anr() {
+  adb shell uiautomator dump /sdcard/anr.xml > /dev/null 2>&1 || return 1
+  local x; x=$(adb exec-out cat /sdcard/anr.xml 2>/dev/null)
+  echo "$x" | grep -q "isn't responding" || return 1
+  local b; b=$(echo "$x" | grep -o 'text="Wait"[^>]*bounds="[^"]*"' | grep -o 'bounds="[^"]*"' | grep -o '[0-9]\+' | tr '\n' ' ')
+  set -- $b
+  if [ $# -eq 4 ]; then adb shell input tap $(( ($1 + $3) / 2 )) $(( ($2 + $4) / 2 )); else adb shell input keyevent KEYCODE_BACK; fi
+  echo "(قفلت نافذة خطأ من المحاكي)"; sleep 1; return 0
+}
+
+run() {  # $1 = الاختبار، $2 = الصنف (الافتراضي StoreTest). لو فشل ولقينا نافذة خطأ المحاكي، نقفلها ونعيده مرة
+  local try
+  for try in 1 2; do
+    close_anr
+    adb shell am instrument -w -e class "io.github.emadqi.jadwali.${2:-StoreTest}#$1" "$PKG.test/androidx.test.runner.AndroidJUnitRunner" > "$OUT/$1.txt" 2>&1
+    if grep -q "^OK (" "$OUT/$1.txt"; then echo "✓ $1"; return; fi
+    [ $try = 1 ] && close_anr && { echo "(أعيد $1 بعد نافذة الخطأ)"; continue; }
+    break
+  done
+  cat "$OUT/$1.txt"; bad "$1"
 }
 
 screen() {  # $1 = اسم الصورة، الباقي نصوص لازم تظهر
@@ -23,6 +42,7 @@ screen() {  # $1 = اسم الصورة، الباقي نصوص لازم تظهر
   for i in $(seq 1 15); do
     sleep 1
     adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1 && adb pull /sdcard/ui.xml "$OUT/$name.xml" > /dev/null 2>&1 || continue
+    grep -q "isn't responding" "$OUT/$name.xml" && { close_anr; continue; }
     ok=1; for t in "$@"; do grep -qF "$t" "$OUT/$name.xml" || ok=""; done
     [ -n "$ok" ] && break
   done
