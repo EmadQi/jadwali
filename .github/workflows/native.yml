@@ -1,6 +1,6 @@
 # التطبيق الجديد (Kotlin + Compose) في مجلد native: يبني ويختبر على محاكي أندرويد مع كل رفع يلمسه.
 # وقت التجربة يتثبت باسم «جدولي الجديد» (io.github.emadqi.jadwali.next) جنب التطبيق الحالي.
-# الملف الموقّع في صفحة التشغيل (Artifacts) باسم jadwali-next-apk.
+# الملف الموقّع في صفحة التشغيل (Artifacts) باسم jadwali-next-apk، وبعد نجاح الاختبارات في Releases (jadwali-next).
 name: جدولي الجديد
 on:
   push:
@@ -119,3 +119,26 @@ jobs:
           name: native-test-output-${{ matrix.api }}
           path: test-output
           retention-days: 7
+
+  # نسخة التجربة في Releases (pre-release باسم jadwali-next)، بعد ما تنجح كل اختبارات المحاكي.
+  # تنزل من رابط ثابت، وتنرسل لعماد من الجلسة (ملفات Artifacts ما تنزل من هناك). ما تتعلّم «Latest».
+  publish:
+    name: نسخة التجربة في Releases
+    needs: [build, test]
+    if: github.event_name == 'push' && github.ref != 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: jadwali-next-apk
+          path: apk
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          printf 'نسخة تجريبية من «جدولي الجديد» (تتثبت جنب التطبيق الحالي).\nآخر تحديث: %s\n' "${GITHUB_SHA::7}" > notes.md
+          gh release view jadwali-next > /dev/null 2>&1 || gh release create jadwali-next --prerelease --latest=false --target "$GITHUB_SHA" --title "جدولي الجديد (تجربة)" --notes-file notes.md
+          gh release edit jadwali-next --prerelease --latest=false --notes-file notes.md
+          gh release upload jadwali-next apk/jadwali-next.apk --clobber
