@@ -104,6 +104,19 @@ run measuresDemo UiTest
 adb shell am force-stop "$PKG"
 screen measures "صحتي" "الضغط" "الوزن" "mmHg"
 
+step "طرق العرض: بطاقات وأسبوعي وقائمة (بالبيانات التجريبية)"
+for v in Cards:cards:"الصباح" Grid:grid:"الأحد" List:list:"الفجر"; do
+  IFS=: read -r name id text <<< "$v"
+  adb shell am force-stop "$PKG"
+  run "view$name" UiTest
+  adb shell am force-stop "$PKG"
+  screen "view-$id" "جدولي" "$text"
+done
+adb shell am force-stop "$PKG"
+adb shell cmd uimode night yes
+screen view-list-dark "جدولي" "الفجر"
+adb shell cmd uimode night no
+
 step "التنبيهات: مقفلة وقت التجربة، وبعد التشغيل تنبيه جرعة حقيقي و«أخذتها» منه، وبعد القتل باقية"
 adb shell am force-stop "$PKG"
 run offByDefault NotifyTest

@@ -151,7 +151,7 @@ private fun Main(s: JSONObject, store: Store) {
     var settingsOpen by remember { mutableStateOf(false) }
     var open by remember { mutableStateOf<Open?>(null) }
     val st = Sched.settings(s)
-    val viewMode = if (st.str("view") == "today") "today" else "timeline"
+    val viewMode = viewOf(st.str("view"))
     val tab = if (st.str("tab") == "health") "health" else "schedule"
     var hopen by remember { mutableStateOf<HOpen?>(null) }
 
@@ -241,7 +241,7 @@ private fun Main(s: JSONObject, store: Store) {
 
     Column(Modifier.fillMaxSize()) {
         // الشريط العلوي (شكله حسب التصميم، Designs.kt). في قهوة الأيام داخله
-        val qahwaDays = p.design == Design.QAHWA && !settingsOpen && tab == "schedule" && viewMode == "timeline"
+        val qahwaDays = p.design == Design.QAHWA && !settingsOpen && tab == "schedule" && !isWide(viewMode)
         Column(Modifier.fillMaxWidth().headerBg(p).padding(bottom = when { p.design == Design.RAML -> 26.dp; qahwaDays -> 14.dp; else -> 0.dp })) {
         Row(Modifier.fillMaxWidth().windowInsetsPadding(WindowInsets.statusBars).padding(start = 16.dp, end = 6.dp, top = 6.dp, bottom = 6.dp),
             verticalAlignment = Alignment.CenterVertically) {
@@ -295,16 +295,19 @@ private fun Main(s: JSONObject, store: Store) {
                 Box(Modifier.weight(1f)) {
                     Column(Modifier.fillMaxSize()) {
                         Spacer(Modifier.height(10.dp))
-                        if (viewMode == "timeline" && !qahwaDays) { DayStrip(s, today, day) { day = it; jump = it }; Spacer(Modifier.height(8.dp)) }
+                        if (!isWide(viewMode) && !qahwaDays) { DayStrip(s, today, day) { day = it; jump = it }; Spacer(Modifier.height(8.dp)) }
                         ViewSwitch(viewMode) { v -> setSetting("view", v) }
                         Spacer(Modifier.height(6.dp))
                         Box(Modifier.weight(1f)) {
-                            if (viewMode == "today") TodayView(s, today, now, ctxFor(today))
-                            else WeekPager(s, today, now, ::ctxFor, day, onDay = { day = it; jump = null }, jump = jump) { open = Open.TaskForm(null, it) }
+                            when (viewMode) {
+                                "today" -> TodayView(s, today, now, ctxFor(today))
+                                "grid" -> WeekGrid(s, today, ::ctxFor)
+                                else -> WeekPager(s, viewMode, today, now, ::ctxFor, day, onDay = { day = it; jump = null }, jump = jump) { open = Open.TaskForm(null, it) }
+                            }
                         }
                     }
                     AddButton(
-                        onClick = { open = Open.TaskForm(null, if (viewMode == "today") T.dayOf(today) else day) },
+                        onClick = { open = Open.TaskForm(null, if (isWide(viewMode)) T.dayOf(today) else day) },
                         Modifier.align(Alignment.BottomStart).padding(18.dp),
                     )
                 }

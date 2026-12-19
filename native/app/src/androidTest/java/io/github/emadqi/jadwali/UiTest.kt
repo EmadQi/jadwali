@@ -200,6 +200,18 @@ class UiTest {
         waitFor(hasContentDescription("رسم بياني لقراءات الوزن", substring = true))
     }
 
+    /** طرق العرض (بعد measuresDemo: البيانات التجريبية محمّلة). كل واحد يختار العرض من الشريط ويتأكد إنه انحفظ، وe2e يصوّره */
+    private fun pickView(label: String, id: String, expect: androidx.compose.ui.test.SemanticsMatcher) {
+        runBlocking { assertTrue(Store.get(ctx).update { Sched.settings(it).put("tab", "schedule").put("view", "timeline") } is Store.Result.Ok) }
+        waitFor(hasText(label))
+        rule.onNodeWithText(label).performClick()
+        waitFor(expect)
+        rule.waitUntil(5000) { runBlocking { Store.get(ctx).read() }?.let { Sched.settings(it).optString("view") } == id }
+    }
+    @Test fun viewCards() = pickView("بطاقات", "cards", hasText("الصباح"))
+    @Test fun viewGrid() = pickView("أسبوعي", "grid", hasText("الأحد"))
+    @Test fun viewList() = pickView("قائمة", "list", hasText("الفجر"))
+
     @Test fun healthSurvivesRestart() {
         val back = runBlocking { Store.get(ctx).read() }!!
         assertEquals("health", Sched.settings(back).optString("tab"))

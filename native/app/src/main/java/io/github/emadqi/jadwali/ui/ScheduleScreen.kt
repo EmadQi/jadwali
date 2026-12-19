@@ -106,7 +106,7 @@ fun Meter(label: String, pr: Sched.Progress, modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun DayHead(s: JSONObject, date: LocalDate, today: LocalDate) {
+internal fun DayHead(s: JSONObject, date: LocalDate, today: LocalDate) {
     val p = LocalPalette.current
     val day = T.dayOf(date)
     val isToday = date == today
@@ -235,7 +235,7 @@ private fun BlockTitle(title: String, n: Int) {
     }
 }
 
-/** تبديل طريقة العرض: الخط الزمني أو اليوم */
+/** تبديل طريقة العرض (خمس طرق مثل القديم): أيقونة فوق الاسم */
 @Composable
 fun ViewSwitch(view: String, onPick: (String) -> Unit) {
     val p = LocalPalette.current
@@ -244,21 +244,19 @@ fun ViewSwitch(view: String, onPick: (String) -> Unit) {
     val box = if (p.design == Design.RAML) Modifier.border(1.5.dp, p.line, outer)
         else Modifier.background(p.surface, outer).border(1.dp, if (p.design == Design.ZUJAJ) p.glass else p.line, outer)
     Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp).then(box).padding(4.dp),
-        horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-        for ((id, label) in listOf("timeline" to "الخط الزمني", "today" to "اليوم")) {
+        horizontalArrangement = Arrangement.spacedBy(3.dp)) {
+        for (id in VIEWS) {
             val on = id == view
             val selBg = if (p.design == Design.RAML) mix(p.surface, p.accent, .13f) else p.text
-            Row(
+            Column(
                 Modifier.weight(1f).clip(RoundedCornerShape(10.dp))
                     .background(if (on) selBg else Color.Transparent)
-                    .clickable(role = Role.Tab) { onPick(id) }.semantics { selected = on }.padding(vertical = 8.dp),
-                horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically,
+                    .clickable(role = Role.Tab) { onPick(id) }.semantics { selected = on }.padding(vertical = 6.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                val ic = if (id == "timeline") (if (on) Ic.TimelineFill else Ic.Timeline) else (if (on) Ic.TodayFill else Ic.Today)
                 val fg = if (!on) p.muted else if (p.design == Design.RAML) mix(p.accent, p.text, .22f) else p.bg
-                Icon(ic, null, Modifier.size(18.dp), tint = fg)
-                Spacer(Modifier.size(6.dp))
-                Text(label, style = MaterialTheme.typography.labelLarge, color = fg)
+                Icon(viewIcon(id, on), null, Modifier.size(19.dp), tint = fg)
+                Text(viewLabel(id), style = MaterialTheme.typography.labelSmall, color = fg, maxLines = 1)
             }
         }
     }
@@ -266,14 +264,18 @@ fun ViewSwitch(view: String, onPick: (String) -> Unit) {
 
 /** الصفحات السبع (سحب بين الأيام: لليمين = اليوم اللي بعده) */
 @Composable
-fun WeekPager(s: JSONObject, today: LocalDate, now: Int, ctxFor: (LocalDate) -> CardCtx, day: Int, onDay: (Int) -> Unit, jump: Int?, onAdd: (Int) -> Unit) {
+fun WeekPager(s: JSONObject, view: String, today: LocalDate, now: Int, ctxFor: (LocalDate) -> CardCtx, day: Int, onDay: (Int) -> Unit, jump: Int?, onAdd: (Int) -> Unit) {
     val pager = rememberPagerState(initialPage = day) { 7 }
     val scope = rememberCoroutineScope()
     LaunchedEffect(pager.currentPage) { onDay(pager.currentPage) }
     LaunchedEffect(jump) { if (jump != null && jump != pager.currentPage) scope.launch { pager.animateScrollToPage(jump) } }
     HorizontalPager(pager, Modifier.fillMaxSize(), beyondViewportPageCount = 1, key = { it }) { d ->
         val date = T.dateOf(d, today)
-        TimelineDay(s, date, today, now, ctxFor(date)) { onAdd(d) }
+        when (view) {
+            "cards" -> CardsDay(s, date, today, now, ctxFor(date)) { onAdd(d) }
+            "list" -> ListDay(s, date, today, now, ctxFor(date)) { onAdd(d) }
+            else -> TimelineDay(s, date, today, now, ctxFor(date)) { onAdd(d) }
+        }
     }
 }
 
