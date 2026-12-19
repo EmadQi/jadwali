@@ -169,7 +169,10 @@ class UiTest {
         rule.onNodeWithContentDescription("تفاصيل الضغط").performClick()
         waitFor(hasText("ذكّرني أقيس"))
         rule.onNodeWithText("الرسم البياني يظهر بعد قراءتين على الأقل.").assertExists()
-        rule.runOnIdle { rule.activity.onBackPressedDispatcher.onBackPressed() }
+        // الرجوع يقفل النافذة (هي نافذة فوق الشاشة، فالرجوع يروح لها مو للـ activity)
+        InstrumentationRegistry.getInstrumentation().sendKeyDownUpSync(android.view.KeyEvent.KEYCODE_BACK)
+        rule.waitUntil(5000) { rule.onAllNodes(hasText("ذكّرني أقيس")).fetchSemanticsNodes().isEmpty() }
+        waitFor(hasText("المواعيد"))
 
         rule.onNodeWithText("المواعيد").performClick()
         waitFor(hasContentDescription("إضافة موعد"))
