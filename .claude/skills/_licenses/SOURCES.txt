@@ -1,0 +1,3 @@
+Sources (Apache 2.0): github.com/chrisbanes/skills (fd93f0f) and github.com/android/skills (8e780ad). Copied unchanged.
+Skills: from chrisbanes: compose-state-and-effects, compose-component-design, compose-ui-testing-patterns, compose-performance, kotlin-concurrency-and-flow, kotlin-control-flow, gradle-run. From android: jetpack-compose-performance, testing-setup, edge-to-edge, r8-analyzer, agp-9-upgrade.
+In this repo: gradle-run/agents (openai.yaml) left out; everything else copied unchanged.

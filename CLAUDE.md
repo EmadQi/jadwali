@@ -72,6 +72,8 @@
 - التنبيهات مقفلة في الجديد وقت التجربة، عشان ما يجيه تنبيه مرتين.
 - ما فيه صلاحية INTERNET في الجديد (القديم يحتاجها بس عشان WebView). لا تضيفها، وبيانات الصحة ما تطلع من الجوال.
 - الملفات: data/ (Normalize وBackup وDb وStore، وTime وPrayer وSchedule = نسخ من time.js وprayer.js ودوال store.js، وMeds = نسخة من health/meds.js، وMeasures = نسخة من measures.js وappointments.js)، وui/ (App = الشاشة الرئيسية والنوافذ وشريط التبويب، ScheduleScreen، Cards، Sheets، TaskForm، Health = صحتي والأدوية وسجلها ونوافذ صحتي، HealthMore = القياسات والرسم والمواعيد، MedForm = نموذج الدواء والكورس السابق والتاريخ، Layers، Settings، BackupUi، Common، Theme، Designs، Hijri).
+- (19 ديسمبر) سكلات أندرويد الرسمية (android/skills) وسكلات Chris Banes لـ Compose والاختبار والأداء والبناء في .claude/skills (Apache 2.0، الرخص والمصادر في _licenses، منسوخة بدون تعديل). ارجع لها قبل أي شغل Compose أو اختبار أو R8. و.claude/settings.json يمنع قراءة مفتاح التوقيع وأي force push أو إعادة كتابة السجل.
+- مكتبات مرشّحة (ما تنضاف إلا بموافقة عماد بعد ما يشوفها): Haze لـ«زجاج»، وCalendar (kizitonwose) للأسبوع والشهر، وVico لرسوم صحتي.
 - ui/Icons.kt مولّد من أيقونات Phosphor اللي في www/js/ui.js (الرخصة في native/licenses). أي أيقونة جديدة: نفس الطريقة (PathParser، viewport 256).
 - Store.update يحفظ بس الأجزاء اللي تغيّرت ويقراها بعدها. الرسالة («تمت إضافة المهمة»…) والاهتزاز يطلعون بس بعد Result.Ok.
 - أوقات الصلاة لازم تطابق prayer.js (ScheduleTest يقارن بـ prayer-expected.json اللي طلّعه node من الكود القديم)، والهجري (HijriTest على المحاكي).

@@ -1,3 +1,31 @@
 {
-  "language": "arabic"
+  "language": "arabic",
+  "permissions": {
+    "deny": [
+      "Read(**/*.p12)",
+      "Read(**/*.jks)",
+      "Read(**/*.keystore)",
+      "Read(**/password.txt)",
+      "Read(**/jadwali-key/**)",
+      "Read(./native/local.properties)",
+      "Read(./android/local.properties)",
+      "Bash(git push --force:*)",
+      "Bash(git push -f:*)",
+      "Bash(git push --force-with-lease:*)",
+      "Bash(git push * --force*)",
+      "Bash(git push * -f *)",
+      "Bash(git push * +*)",
+      "Bash(git reset --hard:*)",
+      "Bash(git rebase:*)",
+      "Bash(git filter-branch:*)",
+      "Bash(git filter-repo:*)",
+      "Bash(git commit --amend:*)",
+      "Bash(git branch -D:*)",
+      "Bash(cat *.p12)",
+      "Bash(cat *.jks)",
+      "Bash(base64 *.p12)",
+      "Bash(base64 *.jks)",
+      "Bash(openssl pkcs12:*)"
+    ]
+  }
 }
