@@ -30,6 +30,11 @@ screen() {  # $1 = اسم الصورة، الباقي نصوص لازم تظهر
   if [ -n "$ok" ]; then echo "✓ الشاشة $name فيها: $*"; else bad "الشاشة $name ما فيها: $*"; fi
 }
 
+step "تجهيز المحاكي"
+# نافذة «X isn't responding» من تطبيقات المحاكي نفسه (مثل Pixel Launcher) تغطّي الشاشة وتفشّل الصور والضغط
+adb shell settings put global hide_error_dialogs 1
+adb shell settings put global anr_show_background 0
+
 step "تثبيت"
 adb install -r "$DEBUG" && adb install -r "$TESTAPK" || { echo "فشل التثبيت"; exit 1; }
 
