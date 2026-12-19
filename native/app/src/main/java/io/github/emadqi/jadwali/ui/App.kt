@@ -87,6 +87,7 @@ private sealed interface Open {
     data class Delete(val task: Task, val day: Int) : Open
     data class Dose(val item: Item.DoseItem, val date: LocalDate) : Open
     data object Layers : Open
+    data object Search : Open
 }
 
 private val ISO_MS = DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'").withZone(ZoneOffset.UTC)
@@ -255,6 +256,7 @@ private fun Main(s: JSONObject, store: Store) {
                     Text("جدولي", Modifier.semantics { heading() }, style = MaterialTheme.typography.titleLarge, color = p.onBand)
                     Text("${T.DAY_NAMES[T.dayOf(today)]} · ${Hijri.format(today)}", style = MaterialTheme.typography.bodySmall, color = mix(p.onBand, p.band, .25f))
                 }
+                IconButton(onClick = { open = Open.Search }) { Icon(Ic.Search, "بحث", tint = p.onBand) }
                 IconButton(onClick = { open = Open.Layers }) { Icon(Ic.Layers, "جداولي", tint = p.onBand) }
                 IconButton(onClick = { settingsOpen = true }) { Icon(Ic.Settings, "الإعدادات", tint = p.onBand) }
             }
@@ -345,6 +347,29 @@ private fun Main(s: JSONObject, store: Store) {
         }
         is Open.Dose -> DoseSheet(o.item.dose, canLog = o.date <= today, onDismiss = { if (open == o) open = null }) { status, note ->
             logDose(o.item.dose, status, note)
+        }
+        Open.Search -> SearchSheet(s, today, now, onDismiss = { open = null }) { r ->
+            open = null
+            val id = r.o.opt("id")?.toString() ?: ""
+            when (r.kind) {
+                // مثل goTo في القديم: المهمة تنفتح في يومها، ولو جدولها مخفي يظهر
+                "task" -> {
+                    val t = Task(r.o)
+                    val d = if (T.dayOf(today) in t.days) T.dayOf(today) else t.days.firstOrNull() ?: T.dayOf(today)
+                    save {
+                        if (t.scheduleId != null && t.scheduleId !in Sched.visibleIds(it)) Sched.setScheduleProps(it, t.scheduleId!!, visible = true)
+                        val x = Sched.settings(it); x.put("tab", "schedule")
+                        if (isWide(viewOf(x.str("view")))) x.put("view", "timeline")
+                    }
+                    settingsOpen = false; day = d; jump = d
+                    open = Open.TaskActions(t, T.dateOf(d, today))
+                }
+                "med" -> {
+                    save { Sched.settings(it).put("tab", "health").put("healthTab", "meds") }
+                    settingsOpen = false; hopen = HOpen.Actions(Med(r.o))
+                }
+                else -> { settingsOpen = false; hopen = HOpen.ApptActions(Appt(r.o)) }
+            }
         }
         Open.Layers -> LayersSheet(s, onDismiss = { open = null }) { e ->
             when (e) {

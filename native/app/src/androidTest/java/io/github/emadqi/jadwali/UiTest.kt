@@ -212,6 +212,18 @@ class UiTest {
     @Test fun viewGrid() = pickView("أسبوعي", "grid", hasText("الأحد"))
     @Test fun viewList() = pickView("قائمة", "list", hasText("الفجر"))
 
+    /** البحث: يلقى الدواء بدون همزة، والضغط عليه يفتح صحتي */
+    @Test fun searchFinds() {
+        runBlocking { assertTrue(Store.get(ctx).replaceAll(seed()) is Store.Result.Ok) }
+        waitFor(hasContentDescription("بحث"))
+        rule.onNodeWithContentDescription("بحث").performClick()
+        waitFor(hasText("ابحث عن مهمة أو دواء أو موعد"))
+        rule.onNode(hasSetTextAction()).performTextInput("دواء المحاكى")
+        waitFor(hasText("دواء"))
+        rule.onAllNodesWithText("دواء المحاكي")[0].performClick()
+        rule.waitUntil(5000) { runBlocking { Store.get(ctx).read() }?.let { Sched.settings(it).optString("tab") } == "health" }
+    }
+
     @Test fun healthSurvivesRestart() {
         val back = runBlocking { Store.get(ctx).read() }!!
         assertEquals("health", Sched.settings(back).optString("tab"))

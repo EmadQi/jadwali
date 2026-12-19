@@ -122,6 +122,10 @@ adb shell cmd uimode night yes
 screen view-list-dark "جدولي" "الفجر"
 adb shell cmd uimode night no
 
+step "البحث"
+adb shell am force-stop "$PKG"
+run searchFinds UiTest
+
 step "التنبيهات: مقفلة وقت التجربة، وبعد التشغيل تنبيه جرعة حقيقي و«أخذتها» منه، وبعد القتل باقية"
 adb shell am force-stop "$PKG"
 run offByDefault NotifyTest
