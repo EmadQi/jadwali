@@ -65,6 +65,7 @@ fun SettingsScreen(s: JSONObject, onSetting: (String, Any?) -> Unit, onPrayer: (
     val prayer = st.optJSONObject("prayer") ?: JSONObject()
     val backup = rememberBackup()
     var pickCity by remember { mutableStateOf(false) }
+    var feedback by remember { mutableStateOf(false) }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp).windowInsetsPadding(WindowInsets.navigationBars),
         verticalArrangement = Arrangement.spacedBy(14.dp)) {
         Panel("المظهر") {
@@ -99,6 +100,10 @@ fun SettingsScreen(s: JSONObject, onSetting: (String, Any?) -> Unit, onPrayer: (
             Action(Ic.Copy, "حفظ نسخة احتياطية") { backup.startExport() }
             Text("الاستيراد يستبدل كل البيانات اللي هنا، ونفس الملف ينفتح في التطبيق الحالي.", style = MaterialTheme.typography.bodySmall, color = p.muted)
         }
+        Panel("رأيك في جدولي") {
+            Text("عندك اقتراح أو مشكلة؟ يهمني أسمع منك.", style = MaterialTheme.typography.bodyMedium)
+            Action(Ic.Note, "راسل المبرمج") { feedback = true }
+        }
         Panel("عن التطبيق") {
             Text("جدولي الجديد ${BuildConfigInfo.version(androidx.compose.ui.platform.LocalContext.current)}", style = MaterialTheme.typography.bodyMedium)
             Text("نسخة تجريبية تتثبت جنب التطبيق الحالي. بياناتك ما تطلع من الجوال، والتطبيق ما فيه صلاحية إنترنت. " +
@@ -106,6 +111,7 @@ fun SettingsScreen(s: JSONObject, onSetting: (String, Any?) -> Unit, onPrayer: (
         }
         Spacer(Modifier.height(24.dp))
     }
+    if (feedback) FeedbackSheet { feedback = false }
     if (pickCity) AlertDialog(
         onDismissRequest = { pickCity = false },
         title = { Text("المدينة") },
