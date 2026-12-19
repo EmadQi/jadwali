@@ -92,6 +92,7 @@ fun SettingsScreen(s: JSONObject, onSetting: (String, Any?) -> Unit, onPrayer: (
             Text("${Sched.schedules(s).size} جداول. شغّل اللي تبغاه يظهر مع بعض، أو جدول بديل مثل رمضان.", style = MaterialTheme.typography.bodyMedium)
             Action(Ic.Layers, "جداولي") { onLayers() }
         }
+        RemindersPanels(s, onSetting)
         Panel("النسخ الاحتياطي") {
             CountsTable(listOf("العدد" to Counts.of(s).rows()))
             Action(Ic.Download, "استيراد نسخة احتياطية") { backup.startImport() }
@@ -101,7 +102,7 @@ fun SettingsScreen(s: JSONObject, onSetting: (String, Any?) -> Unit, onPrayer: (
         Panel("عن التطبيق") {
             Text("جدولي الجديد ${BuildConfigInfo.version(androidx.compose.ui.platform.LocalContext.current)}", style = MaterialTheme.typography.bodyMedium)
             Text("نسخة تجريبية تتثبت جنب التطبيق الحالي. بياناتك ما تطلع من الجوال، والتطبيق ما فيه صلاحية إنترنت. " +
-                "التنبيهات مقفلة هنا لين التبديل، عشان ما يجيك تنبيه مرتين.", style = MaterialTheme.typography.bodySmall, color = p.muted)
+                "التنبيهات مقفلة هنا إلا لو شغّلتها من «التنبيهات» فوق.", style = MaterialTheme.typography.bodySmall, color = p.muted)
         }
         Spacer(Modifier.height(24.dp))
     }

@@ -58,8 +58,15 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import io.github.emadqi.jadwali.data.Item
+import io.github.emadqi.jadwali.data.Med
+import io.github.emadqi.jadwali.data.Appt
+import io.github.emadqi.jadwali.data.Dose
+import io.github.emadqi.jadwali.data.Measures
+import io.github.emadqi.jadwali.data.arr
+import io.github.emadqi.jadwali.data.objects
 import io.github.emadqi.jadwali.data.Sched
 import io.github.emadqi.jadwali.data.Store
+import io.github.emadqi.jadwali.notify.Reminders
 import io.github.emadqi.jadwali.data.T
 import io.github.emadqi.jadwali.data.Task
 import io.github.emadqi.jadwali.data.str
@@ -156,6 +163,37 @@ private fun Main(s: JSONObject, store: Store) {
         }
     }
     fun setSetting(k: String, v: Any?) = save { Sched.settings(it).put(k, v ?: JSONObject.NULL) }
+
+    // فتح من تنبيه: النافذة المناسبة (مثل setupReminders في القديم)
+    val fromNotice by Reminders.opened.collectAsState()
+    LaunchedEffect(fromNotice) {
+        val r = fromNotice
+        if (r != null) {
+            Reminders.opened.value = null
+            val parts = r.optString("key").split(':')
+            val id = parts.getOrElse(1) { "" }
+            val date = r.optString("date"); val time = r.optString("time")
+            when (parts[0]) {
+                "med" -> s.arr("meds").objects().map(::Med).find { it.id == id }?.let { m ->
+                    settingsOpen = false; if (tab != "health") setSetting("tab", "health")
+                    hopen = HOpen.Dose(Dose(m, time, date, Sched.findLog(s, id, date, time)))
+                }
+                "appt" -> s.arr("appointments").objects().map(::Appt).find { it.id == id }?.let { a ->
+                    settingsOpen = false; hopen = HOpen.ApptActions(a)
+                }
+                "measure" -> if (Measures.TYPES.any { it.id == id }) {
+                    settingsOpen = false; if (tab != "health") setSetting("tab", "health")
+                    hopen = HOpen.MeasureForm(id)
+                }
+                "task" -> s.arr("tasks").objects().map(::Task).find { it.id == id }?.let { t ->
+                    // يوم المهمة (لو التنبيه كان قبل نص الليل، المهمة في اليوم اللي بعده)
+                    val d = runCatching { T.dayOf(LocalDate.parse(date)) }.getOrNull() ?: T.dayOf(today)
+                    settingsOpen = false; if (tab != "schedule") setSetting("tab", "schedule")
+                    day = if (d in t.days) d else (d + 1) % 7
+                }
+            }
+        }
+    }
 
     BackHandler(settingsOpen) { settingsOpen = false }
     // الرجوع من «صحتي» يرجّع للجدول (مثل القديم)

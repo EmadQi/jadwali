@@ -58,7 +58,7 @@
 2. صحتي كاملة (الكورسات والأرشيف والسجل، والقياسات والرسم، والمواعيد) والتنبيهات كلها مع خصوصية شاشة القفل. على ثلاث أجزاء:
    - 🔨 2أ (18 ديسمبر) الأدوية: شريط تبويب تحت (الجدول / صحتي، settings.tab مثل القديم)، جرعات اليوم و«أخذت»، أدويتي، النموذج، الإيقاف والحذف، الأرشيف والكورس السابق والتكرار، سجل الأدوية (كل دواء / يوم بيوم، بحث، تجميع الكورسات، الالتزام)، و«حجم صحتي». تصوير العلبة في المرحلة 4.
    - 🔨 2ب (18 ديسمبر) أقسام صحتي (الأدوية / القياسات / المواعيد، settings.healthTab)، والقياسات (6 أنواع، التسجيل والتعديل والحذف، الرسم بآخر 30 قراءة، «ذكّرني أقيس» ينحفظ في measureReminders)، والمواعيد (القادمة والسابقة، النموذج، والضغط على موعد في الجدول يفتح تعديل وحذف). ربط الساعة (Health Connect) في المرحلة 4.
-   - 2ج التنبيهات وخصوصية شاشة القفل.
+   - 🔨 2ج (19 ديسمبر) التنبيهات وخصوصية شاشة القفل: data/Rules.kt نسخة buildRules (RulesTest يقارن بنتيجة reminders.js، scripts/make_rules_expected.mjs)، وnotify/Reminders.kt نسخة محرّك القديم (منبّه واحد دقيق، أزرار «أخذتها» و«ذكّرني»، publicVersion لشاشة القفل). «أخذتها» من التنبيه تنحفظ في pending وبعدها في القاعدة، وما تنشال من pending إلا بعد Result.Ok. وقت التجربة مقفلة (prefs on=false) لين يشغّلها من الإعدادات > «التنبيهات». الودجت (widgetMedName) في المرحلة 4.
 3. البطاقات والشبكة والقائمة، والبحث، وزجاج والأصلي، والخطوط والأحجام، والتصدير صورة وPDF، والنسخة الاحتياطية الكاملة، والبيانات التجريبية، و«راسل المبرمج».
 4. الودجت، والكاميرا، وHealth Connect.
 5. فحص الأمان كامل، والتبديل، وحذف الويب.
@@ -69,7 +69,8 @@
 - compileSdk = 37.2 (Compose 2026.12 يطلب 37.1 أو أحدث). AGP 9.5 فيه Kotlin مدمج، فلا تضيف إضافة kotlin-android.
 - وقت التجربة المعرّف `io.github.emadqi.jadwali.next` واسمه «جدولي الجديد» وأيقونته بلون رمل، فيتثبت جنب الحالي. نفس مفتاح التوقيع. رقم النسخة 2.0.<عدد الـ commits>.
 - يوم التبديل (المرحلة 5): المعرّف يرجع `io.github.emadqi.jadwali` فيتثبت تحديث فوق 1.0.x، ووقت أول فتح يقرأ بياناته من files/save-mirror.json (يكتبه JadwaliPlugin.mirrorSave مع كل حفظ: أول سطر الوقت، والباقي JSON). وقبلها نسخة احتياطية زيادة أمان.
-- التنبيهات مقفلة في الجديد وقت التجربة، عشان ما يجيه تنبيه مرتين.
+- التنبيهات مقفلة في الجديد وقت التجربة، عشان ما يجيه تنبيه مرتين: مفتاح «تنبيهات جدولي الجديد» في الإعدادات (الافتراضي مقفل). يوم التبديل تصير مشغّلة.
+- أي PendingIntent يفتح شاشة لازم فيه Reminders.EXTRA_TOKEN، وMainActivity يتجاهل اللي بدونه (نفس القديم).
 - ما فيه صلاحية INTERNET في الجديد (القديم يحتاجها بس عشان WebView). لا تضيفها، وبيانات الصحة ما تطلع من الجوال.
 - الملفات: data/ (Normalize وBackup وDb وStore، وTime وPrayer وSchedule = نسخ من time.js وprayer.js ودوال store.js، وMeds = نسخة من health/meds.js، وMeasures = نسخة من measures.js وappointments.js)، وui/ (App = الشاشة الرئيسية والنوافذ وشريط التبويب، ScheduleScreen، Cards، Sheets، TaskForm، Health = صحتي والأدوية وسجلها ونوافذ صحتي، HealthMore = القياسات والرسم والمواعيد، MedForm = نموذج الدواء والكورس السابق والتاريخ، Layers، Settings، BackupUi، Common، Theme، Designs، Hijri).
 - (19 ديسمبر) سكلات أندرويد الرسمية (android/skills) وسكلات Chris Banes لـ Compose والاختبار والأداء والبناء في .claude/skills (Apache 2.0، الرخص والمصادر في _licenses، منسوخة بدون تعديل). ارجع لها قبل أي شغل Compose أو اختبار أو R8. و.claude/settings.json يمنع قراءة مفتاح التوقيع وأي force push أو إعادة كتابة السجل.
@@ -97,7 +98,7 @@
 
 ### الحذف يوم التبديل (وافق عليه المستخدم 17 ديسمبر)
 - ✅ (18 ديسمبر) GitHub Pages توقف، والرابط يطلع 404 في نافذة خاصة.
-- يوم التبديل: www/، android/ (Capacitor)، capacitor.config.json، package.json، package-lock.json، scripts/serve.py، scripts/phosphor_icons.py (تنبدل بنسخة للجديد)، scripts/make_backup_fixture.mjs، scripts/make_meds_expected.mjs، tests/android.mjs، android.yml (ينبدل بـ native.yml)، أقسام الويب وCapacitor في README وهذا الملف.
+- يوم التبديل: www/، android/ (Capacitor)، capacitor.config.json، package.json، package-lock.json، scripts/serve.py، scripts/phosphor_icons.py (تنبدل بنسخة للجديد)، scripts/make_backup_fixture.mjs، scripts/make_meds_expected.mjs، scripts/make_rules_expected.mjs، tests/android.mjs، android.yml (ينبدل بـ native.yml)، أقسام الويب وCapacitor في README وهذا الملف.
 
 ## نسخة أندرويد الحالية (Capacitor، تبقى لين التبديل)
 كل مرحلة تنتهي وتنختبر، وبعدها ملخص قصير بالعربي للمستخدم قبل ما تبدأ اللي بعدها. لا تنشر على Google Play.

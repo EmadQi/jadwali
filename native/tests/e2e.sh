@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # اختبار التطبيق الجديد على محاكي أندرويد (من native.yml):
 # استيراد نسخة احتياطية حقيقية، قتل التطبيق، التأكد إن كل شي باقي، فشل الحفظ، الهجري، شاشة الجدول والإعدادات،
-# والاستخدام اليومي من الواجهة (مهمة و«تم» و«أخذتها») مع القتل، وصحتي (الأدوية والأرشيف والسجل)، وفتح النسخة الموقّعة.
+# والاستخدام اليومي من الواجهة (مهمة و«تم» و«أخذتها») مع القتل، وصحتي (الأدوية والأرشيف والسجل)، والتنبيهات، وفتح النسخة الموقّعة.
 # الاستخدام: bash native/tests/e2e.sh app-debug.apk app-debug-androidTest.apk [jadwali-next.apk]
 set -uo pipefail
 DEBUG=$1; TESTAPK=$2; RELEASE=${3:-}
@@ -103,6 +103,14 @@ adb shell am force-stop "$PKG"
 run measuresDemo UiTest
 adb shell am force-stop "$PKG"
 screen measures "صحتي" "الضغط" "الوزن" "mmHg"
+
+step "التنبيهات: مقفلة وقت التجربة، وبعد التشغيل تنبيه جرعة حقيقي و«أخذتها» منه، وبعد القتل باقية"
+adb shell am force-stop "$PKG"
+run offByDefault NotifyTest
+adb shell pm grant "$PKG" android.permission.POST_NOTIFICATIONS
+run doseNotice NotifyTest
+adb shell am force-stop "$PKG"
+run takenSurvivesRestart NotifyTest
 
 if [ -n "$RELEASE" ] && [ -f "$RELEASE" ]; then
   step "النسخة الموقّعة (المصغّرة) تفتح"

@@ -3,4 +3,5 @@
     <!-- لون رمل: يفرّق أيقونة التطبيق الجديد عن الحالي (الأخضر) وقت التجربة -->
     <color name="ic_launcher_background">#B9532C</color>
     <color name="window_bg">#F6EFE4</color>
+    <color name="notify">#B9532C</color>
 </resources>
