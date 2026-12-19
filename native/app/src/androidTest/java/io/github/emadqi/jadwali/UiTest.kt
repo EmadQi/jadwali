@@ -11,6 +11,8 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -159,7 +161,7 @@ class UiTest {
         waitFor(hasText("تسجيل الضغط"))
         rule.onNode(hasSetTextAction() and hasText("الانقباضي (العالي)")).performTextInput("125")
         rule.onNode(hasSetTextAction() and hasText("الانبساطي (الواطي)")).performTextInput("82")
-        rule.onNodeWithText("حفظ القراءة").performScrollTo().performClick()
+        rule.onNodeWithText("حفظ القراءة").performScrollTo().performSemanticsAction(SemanticsActions.OnClick)  // الكيبورد ممكن يغطي الزر
         waitFor(hasText("تم تسجيل الضغط: 125/82"))
         val m = runBlocking { Store.get(ctx).read() }!!.arr("measures").objects().single()
         assertEquals("bp", m.optString("type")); assertEquals("manual", m.optString("source"))
@@ -179,7 +181,7 @@ class UiTest {
         rule.onNodeWithContentDescription("إضافة موعد").performClick()
         waitFor(hasText("موعد جديد"))
         rule.onNode(hasSetTextAction() and hasText("عنوان الموعد")).performTextInput("موعد المحاكي")
-        rule.onNodeWithText("إضافة الموعد").performScrollTo().performClick()
+        rule.onNodeWithText("إضافة الموعد").performScrollTo().performSemanticsAction(SemanticsActions.OnClick)  // الكيبورد ممكن يغطي الزر
         waitFor(hasText("تمت إضافة الموعد"))
         val a = runBlocking { Store.get(ctx).read() }!!.arr("appointments").objects().single()
         assertEquals("موعد المحاكي", a.optString("title")); assertEquals(LocalDate.now().plusDays(1).toString(), a.optString("date"))

@@ -51,7 +51,7 @@ run sameAsOldApp HijriTest
 
 step "شاشة الجدول بعد الاستيراد (نهاري وليلي)"
 adb shell am force-stop "$PKG"
-screen home "جدولي" "الخط الزمني" "الفجر" "إضافة مهمة"
+screen home "جدولي" "خط زمني" "الفجر" "إضافة مهمة"
 adb shell am force-stop "$PKG"
 adb shell cmd uimode night yes
 screen home-dark "جدولي" "الفجر"
@@ -138,7 +138,7 @@ if [ -n "$RELEASE" ] && [ -f "$RELEASE" ]; then
   step "النسخة الموقّعة (المصغّرة) تفتح"
   adb uninstall "$PKG.test" > /dev/null; adb uninstall "$PKG" > /dev/null
   adb install "$RELEASE" || bad "تثبيت النسخة الموقّعة"
-  screen release "جدولي" "الخط الزمني" "إضافة مهمة"
+  screen release "جدولي" "خط زمني" "إضافة مهمة"
 fi
 
 echo
