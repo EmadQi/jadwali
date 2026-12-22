@@ -97,12 +97,15 @@ const STRENGTH = /(\d+(?:[.,]\d+)?)\s?(mg|mcg|µg|μg|g|ml|iu|units?|%|ملغ|م
 
 const normUnit = (u) => ({ 'µg': 'mcg', 'μg': 'mcg', iu: 'IU', unit: 'units', units: 'units', 'ملغ': 'mg', 'مجم': 'mg', 'مل': 'ml' }[u.toLowerCase()] || u.toLowerCase());
 
+// «50,000 IU» آلاف، مو 50. والفاصلة مع رقم أو رقمين كسر («2,5 mg»)
+const toNum = (s) => (/^[1-9]\d{0,2},\d{3}$/.test(s) ? s.replace(',', '') : s.replace(',', '.'));
+
 function findStrengths(text) {
   const out = [];
   for (const m of text.matchAll(STRENGTH)) {
-    const num = m[1].replace(',', '.');
+    const num = toNum(m[1]);
     let s = `${num} ${normUnit(m[2])}`;
-    if (m[4]) s += `/${m[3] ? `${m[3].replace(',', '.')} ` : ''}${normUnit(m[4])}`;
+    if (m[4]) s += `/${m[3] ? `${toNum(m[3])} ` : ''}${normUnit(m[4])}`;
     if (!out.includes(s)) out.push(s);
   }
   return out;

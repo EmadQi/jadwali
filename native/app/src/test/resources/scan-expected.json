@@ -1,0 +1,787 @@
+{
+ "codes": [
+  {
+   "raw": "01062850740001231727033110AB12\u001d21SER99",
+   "out": {
+    "gtin": "06285074000123",
+    "expiry": "2027-03-31",
+    "batch": "AB12",
+    "serial": "SER99"
+   }
+  },
+  {
+   "raw": "\u001d01062850740001231727020010LOT-7",
+   "out": {
+    "gtin": "06285074000123",
+    "expiry": "2027-02-28",
+    "batch": "LOT-7",
+    "serial": null
+   }
+  },
+  {
+   "raw": "]d201062850740001232112345\u001d1728123110X1",
+   "out": {
+    "gtin": "06285074000123",
+    "expiry": "2028-12-31",
+    "batch": "X1",
+    "serial": "12345"
+   }
+  },
+  {
+   "raw": "(01)06285074000123(17)270331(10)AB12(21)77",
+   "out": {
+    "gtin": "06285074000123",
+    "expiry": "2027-03-31",
+    "batch": "AB12",
+    "serial": "77"
+   }
+  },
+  {
+   "raw": "(01)06285074000123(17)271300",
+   "out": {
+    "gtin": "06285074000123",
+    "expiry": null,
+    "batch": null,
+    "serial": null
+   }
+  },
+  {
+   "raw": "0106285074000123",
+   "out": {
+    "gtin": "06285074000123",
+    "expiry": null,
+    "batch": null,
+    "serial": null
+   }
+  },
+  {
+   "raw": "010628507400012017270331",
+   "out": {
+    "gtin": null,
+    "expiry": "2027-03-31",
+    "batch": null,
+    "serial": null
+   }
+  },
+  {
+   "raw": "17270331",
+   "out": null
+  },
+  {
+   "raw": "6285074000123",
+   "out": {
+    "gtin": "06285074000123",
+    "expiry": null,
+    "batch": null,
+    "serial": null
+   }
+  },
+  {
+   "raw": "6281234567890",
+   "out": null
+  },
+  {
+   "raw": "5000158065772",
+   "out": {
+    "gtin": "05000158065772",
+    "expiry": null,
+    "batch": null,
+    "serial": null
+   }
+  },
+  {
+   "raw": "https://example.com/x",
+   "out": null
+  },
+  {
+   "raw": "",
+   "out": null
+  },
+  {
+   "raw": "  ",
+   "out": null
+  },
+  {
+   "raw": "0106285074000123172703",
+   "out": {
+    "gtin": "06285074000123",
+    "expiry": null,
+    "batch": null,
+    "serial": null
+   }
+  },
+  {
+   "raw": "0106285074000123\u001d240ZZ\u001d7112233\u001d17290600",
+   "out": {
+    "gtin": "06285074000123",
+    "expiry": "2029-06-30",
+    "batch": null,
+    "serial": null
+   }
+  },
+  {
+   "raw": "10AB\u001d17270331",
+   "out": {
+    "gtin": null,
+    "expiry": "2027-03-31",
+    "batch": "AB",
+    "serial": null
+   }
+  },
+  {
+   "raw": "21123\u001d0106285074000123",
+   "out": {
+    "gtin": "06285074000123",
+    "expiry": null,
+    "batch": null,
+    "serial": "123"
+   }
+  },
+  {
+   "raw": "99xx",
+   "out": null
+  },
+  {
+   "raw": "12345678",
+   "out": null
+  },
+  {
+   "raw": "96385074",
+   "out": {
+    "gtin": "00000096385074",
+    "expiry": null,
+    "batch": null,
+    "serial": null
+   }
+  },
+  {
+   "raw": "01062850740001231727033110A B\u001d",
+   "out": {
+    "gtin": "06285074000123",
+    "expiry": "2027-03-31",
+    "batch": "A B",
+    "serial": null
+   }
+  }
+ ],
+ "texts": [
+  {
+   "input": [
+    {
+     "text": "Panadol",
+     "height": 80
+    },
+    {
+     "text": "Extra",
+     "height": 40
+    },
+    {
+     "text": "Paracetamol 500 mg / Caffeine 65mg",
+     "height": 25
+    },
+    {
+     "text": "24 Tablets",
+     "height": 20
+    },
+    {
+     "text": "EXP 03/2027",
+     "height": 15
+    },
+    {
+     "text": "LOT: AB1234",
+     "height": 15
+    }
+   ],
+   "out": {
+    "names": [
+     "Panadol",
+     "Extra",
+     "Paracetamol / Caffeine"
+    ],
+    "strengths": [
+     "500 mg",
+     "65 mg"
+    ],
+    "form": "tablet",
+    "expiry": "2027-03-31",
+    "batch": "AB1234"
+   }
+  },
+  {
+   "input": [
+    {
+     "text": "GLUCOPHAGE®",
+     "height": 90
+    },
+    {
+     "text": "metformin hydrochloride",
+     "height": 30
+    },
+    {
+     "text": "1000 mg film-coated tablets",
+     "height": 28
+    },
+    {
+     "text": "Keep out of reach of children",
+     "height": 10
+    },
+    {
+     "text": "EXP: MAR 2028 B.No 7781Z",
+     "height": 12
+    }
+   ],
+   "out": {
+    "names": [
+     "Glucophage",
+     "metformin hydrochloride",
+     "out"
+    ],
+    "strengths": [
+     "1000 mg"
+    ],
+    "form": "tablet",
+    "expiry": "2028-03-31",
+    "batch": "7781Z"
+   }
+  },
+  {
+   "input": [
+    {
+     "text": "AUGMENTIN 1g",
+     "height": 70
+    },
+    {
+     "text": "amoxicillin/clavulanate",
+     "height": 30
+    },
+    {
+     "text": "Batch No. X-99-1\nExp. Date 31.03.27",
+     "height": 14
+    }
+   ],
+   "out": {
+    "names": [
+     "Augmentin",
+     "amoxicillin/clavulanate"
+    ],
+    "strengths": [
+     "1 g"
+    ],
+    "form": null,
+    "expiry": "2027-03-31",
+    "batch": "X-99-1"
+   }
+  },
+  {
+   "input": [
+    {
+     "text": "Ventolin",
+     "height": 60
+    },
+    {
+     "text": "Salbutamol Inhaler 100 mcg/dose",
+     "height": 30
+    },
+    {
+     "text": "200 puffs",
+     "height": 20
+    },
+    {
+     "text": "Use before 2027-11",
+     "height": 10
+    }
+   ],
+   "out": {
+    "names": [
+     "Ventolin",
+     "Salbutamol Inhaler",
+     "puffs",
+     "before"
+    ],
+    "strengths": [
+     "100 mcg/dose"
+    ],
+    "form": "inhaler",
+    "expiry": "2027-11-30",
+    "batch": null
+   }
+  },
+  {
+   "input": [
+    {
+     "text": "بنادول إكسترا",
+     "height": 60
+    },
+    {
+     "text": "٥٠٠ ملغ ٢٤ قرص",
+     "height": 30
+    },
+    {
+     "text": "تاريخ الانتهاء: ٠٣/٢٠٢٧",
+     "height": 12
+    },
+    {
+     "text": "رقم التشغيلة: KL889",
+     "height": 12
+    }
+   ],
+   "out": {
+    "names": [
+     "بنادول إكسترا",
+     "قرص",
+     "رقم Kl"
+    ],
+    "strengths": [
+     "500 mg"
+    ],
+    "form": "tablet",
+    "expiry": "2027-03-31",
+    "batch": "KL889"
+   }
+  },
+  {
+   "input": [
+    {
+     "text": "Adol Syrup",
+     "height": 50
+    },
+    {
+     "text": "120 mg/5 ml",
+     "height": 30
+    },
+    {
+     "text": "oral suspension 100ml",
+     "height": 20
+    },
+    {
+     "text": "best before 12-28",
+     "height": 10
+    }
+   ],
+   "out": {
+    "names": [
+     "Adol",
+     "best before"
+    ],
+    "strengths": [
+     "120 mg/5 ml",
+     "100 ml"
+    ],
+    "form": "syrup",
+    "expiry": "2028-12-31",
+    "batch": null
+   }
+  },
+  {
+   "input": [
+    {
+     "text": "Insulin Lantus",
+     "height": 50
+    },
+    {
+     "text": "100 units/ml",
+     "height": 30
+    },
+    {
+     "text": "pre-filled pen",
+     "height": 20
+    },
+    {
+     "text": "expiry 2027/6",
+     "height": 10
+    }
+   ],
+   "out": {
+    "names": [
+     "Insulin Lantus",
+     "pre-filled pen"
+    ],
+    "strengths": [
+     "100 units/ml"
+    ],
+    "form": "injection",
+    "expiry": "2027-06-30",
+    "batch": null
+   }
+  },
+  {
+   "input": [
+    {
+     "text": "Vitamin D3 50,000 IU",
+     "height": 50
+    },
+    {
+     "text": "Capsules",
+     "height": 20
+    },
+    {
+     "text": "www.example.com",
+     "height": 10
+    },
+    {
+     "text": "12345678",
+     "height": 30
+    }
+   ],
+   "out": {
+    "names": [
+     "Vitamin D"
+    ],
+    "strengths": [
+     "50000 IU"
+    ],
+    "form": "capsule",
+    "expiry": null,
+    "batch": null
+   }
+  },
+  {
+   "input": [
+    {
+     "text": "Fucidin",
+     "height": 44
+    },
+    {
+     "text": "cream 2%",
+     "height": 44
+    },
+    {
+     "text": "fusidic acid 20 mg/g",
+     "height": 20
+    },
+    {
+     "text": "exp 13/2027",
+     "height": 10
+    }
+   ],
+   "out": {
+    "names": [
+     "Fucidin",
+     "fusidic acid"
+    ],
+    "strengths": [
+     "2 %",
+     "20 mg/g"
+    ],
+    "form": "cream",
+    "expiry": null,
+    "batch": null
+   }
+  },
+  {
+   "input": [
+    {
+     "text": "made in Saudi Arabia",
+     "height": 90
+    },
+    {
+     "text": "SPIMACO",
+     "height": 40
+    },
+    {
+     "text": "Omez 20mg",
+     "height": 60
+    },
+    {
+     "text": "Exp SEPTEMBER 27",
+     "height": 10
+    },
+    {
+     "text": "lot#a12",
+     "height": 9
+    }
+   ],
+   "out": {
+    "names": [
+     "made in",
+     "Spimaco",
+     "Omez",
+     "September"
+    ],
+    "strengths": [
+     "20 mg"
+    ],
+    "form": null,
+    "expiry": "2027-09-30",
+    "batch": "A12"
+   }
+  },
+  {
+   "input": [
+    {
+     "text": "Otrivin Nasal Spray 0.1%",
+     "height": 50
+    },
+    {
+     "text": "10ml",
+     "height": 20
+    },
+    {
+     "text": "EXP 00/2027",
+     "height": 10
+    }
+   ],
+   "out": {
+    "names": [
+     "Otrivin Nasal Spray"
+    ],
+    "strengths": [
+     "0.1 %",
+     "10 ml"
+    ],
+    "form": "inhaler",
+    "expiry": null,
+    "batch": null
+   }
+  },
+  {
+   "input": [
+    {
+     "text": "ab",
+     "height": 10
+    },
+    {
+     "text": "12",
+     "height": 10
+    },
+    {
+     "text": "---",
+     "height": 9
+    }
+   ],
+   "out": {
+    "names": [],
+    "strengths": [],
+    "form": null,
+    "expiry": null,
+    "batch": null
+   }
+  },
+  {
+   "input": [],
+   "out": {
+    "names": [],
+    "strengths": [],
+    "form": null,
+    "expiry": null,
+    "batch": null
+   }
+  },
+  {
+   "input": "Brufen 400mg\nibuprofen\n30 tablets\nEXP 02/29\nLOT 55A",
+   "out": {
+    "names": [
+     "Brufen",
+     "ibuprofen"
+    ],
+    "strengths": [
+     "400 mg"
+    ],
+    "form": "tablet",
+    "expiry": "2029-02-28",
+    "batch": "55A"
+   }
+  },
+  {
+   "input": "x",
+   "out": {
+    "names": [],
+    "strengths": [],
+    "form": null,
+    "expiry": null,
+    "batch": null
+   }
+  },
+  {
+   "input": "",
+   "out": {
+    "names": [],
+    "strengths": [],
+    "form": null,
+    "expiry": null,
+    "batch": null
+   }
+  },
+  {
+   "input": "قطرة عين\nالانتهاء 05-2028",
+   "out": {
+    "names": [
+     "قطرة عين"
+    ],
+    "strengths": [],
+    "form": "drops",
+    "expiry": "2028-05-31",
+    "batch": null
+   }
+  },
+  {
+   "input": "EXPORT 03/2027 only",
+   "out": {
+    "names": [],
+    "strengths": [],
+    "form": null,
+    "expiry": null,
+    "batch": null
+   }
+  },
+  {
+   "input": "Tab 5 mg/tab\nTABLET",
+   "out": {
+    "names": [
+     "Tab"
+    ],
+    "strengths": [
+     "5 mg/tab"
+    ],
+    "form": "tablet",
+    "expiry": null,
+    "batch": null
+   }
+  },
+  {
+   "input": "2.5 mg 2,5 MG 2.5mgs 10 μg 10µg 5 مل",
+   "out": {
+    "names": [
+     "mgs"
+    ],
+    "strengths": [
+     "2.5 mg",
+     "10 mcg",
+     "5 ml"
+    ],
+    "form": null,
+    "expiry": null,
+    "batch": null
+   }
+  },
+  {
+   "input": "CO-AMOXICLAV   DUO forte plus max\nSYRUP/قطرة",
+   "out": {
+    "names": [
+     "CO-AMOXICLAV DUO forte plus max"
+    ],
+    "strengths": [],
+    "form": "syrup",
+    "expiry": null,
+    "batch": null
+   }
+  },
+  {
+   "input": "Date of exp: 1/1/2030",
+   "out": {
+    "names": [],
+    "strengths": [],
+    "form": null,
+    "expiry": "2030-01-01",
+    "batch": null
+   }
+  },
+  {
+   "input": "use by JUN.2031",
+   "out": {
+    "names": [
+     "Jun"
+    ],
+    "strengths": [],
+    "form": null,
+    "expiry": "2031-06-30",
+    "batch": null
+   }
+  },
+  {
+   "input": "B NO: 99-AB\nexpiration date - 07.2029",
+   "out": {
+    "names": [
+     "B 99-Ab",
+     "expiration"
+    ],
+    "strengths": [],
+    "form": null,
+    "expiry": "2029-07-31",
+    "batch": "99-AB"
+   }
+  },
+  {
+   "input": "Éxelon Patch\nExelon patch",
+   "out": {
+    "names": [
+     "Éxelon Patch",
+     "Exelon patch"
+    ],
+    "strengths": [],
+    "form": null,
+    "expiry": null,
+    "batch": null
+   }
+  },
+  {
+   "input": "ينتهي 2028.02 تشغيلة",
+   "out": {
+    "names": [],
+    "strengths": [],
+    "form": null,
+    "expiry": "2028-02-29",
+    "batch": null
+   }
+  }
+ ],
+ "known": [
+  "Glucophage",
+  "بنادول",
+  "Augmentin",
+  "Vi"
+ ],
+ "match": [
+  {
+   "c": [
+    "Glucophaqe",
+    "Augmentn",
+    "بنادل",
+    "Zyrtec",
+    "V",
+    ""
+   ],
+   "out": [
+    {
+     "name": "Glucophage",
+     "known": true
+    },
+    {
+     "name": "Augmentin",
+     "known": true
+    },
+    {
+     "name": "بنادول",
+     "known": true
+    },
+    {
+     "name": "Zyrtec",
+     "known": false
+    },
+    {
+     "name": "V",
+     "known": false
+    },
+    {
+     "name": "",
+     "known": false
+    }
+   ]
+  },
+  {
+   "c": [
+    "GLUCOPHAGE XR"
+   ],
+   "out": [
+    {
+     "name": "Glucophage",
+     "known": true
+    }
+   ]
+  },
+  {
+   "c": [],
+   "out": []
+  }
+ ]
+}

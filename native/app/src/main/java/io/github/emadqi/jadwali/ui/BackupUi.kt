@@ -51,7 +51,7 @@ private sealed interface Dlg {
 class BackupActions(val startImport: () -> Unit, val startExport: () -> Unit)
 
 private fun readText(ctx: Context, uri: Uri): String =
-    ctx.contentResolver.openInputStream(uri)!!.use { String(it.readBytes(), Charsets.UTF_8) }
+    ctx.contentResolver.openInputStream(uri)!!.use { Backup.readLimited(it) }
 
 /** الاستيراد والحفظ (نفس صيغة التطبيق القديم). يرجّع أزرار التشغيل ويرسم النوافذ */
 @Composable
@@ -72,7 +72,12 @@ fun rememberBackup(): BackupActions {
         if (uri == null) return@rememberLauncherForActivityResult
         scope.launch {
             dlg = Dlg.Busy("أقرأ الملف…")
-            val text = withContext(Dispatchers.IO) { runCatching { readText(ctx, uri) }.getOrNull() }
+            val read = withContext(Dispatchers.IO) { runCatching { readText(ctx, uri) } }
+            if (read.exceptionOrNull() is Backup.TooBig) {
+                dlg = Dlg.Message("الملف كبير جداً", "أكبر من 50 ميقا، ونسخ جدولي أصغر من كذا بكثير. تأكد إنك اخترت الملف الصحيح.")
+                return@launch
+            }
+            val text = read.getOrNull()
             when (val r = if (text == null) Backup.Parsed.Invalid else Backup.parse(text)) {
                 is Backup.Parsed.Plain -> gotData(r.data)
                 is Backup.Parsed.Locked -> dlg = Dlg.ImportPassword(r.box)

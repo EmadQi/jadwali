@@ -69,6 +69,15 @@ dependencies {
     ksp("androidx.room:room-compiler:2.8.5")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.11.0")
 
+    // قراءة علبة الدواء داخل الجوال: النماذج من خدمات قوقل، عشان حجم التطبيق يبقى صغير (نفس نسخ التطبيق القديم)
+    implementation("com.google.android.gms:play-services-mlkit-barcode-scanning:18.3.1")
+    implementation("com.google.android.gms:play-services-mlkit-text-recognition:19.0.1")
+    // قراءات الساعة (قراءة بس)
+    implementation("androidx.health.connect:connect-client:1.1.0")
+    constraints {
+        implementation("com.google.guava:guava:33.7.2-android") { because("GHSA-xxph-c9ww-hj94") }
+    }
+
     // اختبارات على الكمبيوتر: org.json الحقيقي (نسخة أندرويد فاضية خارج الجوال)
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.json:json:20261213")

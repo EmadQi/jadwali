@@ -15,6 +15,24 @@ import javax.crypto.spec.SecretKeySpec
  */
 object Backup {
     const val ITER = 250_000
+    const val MAX_ITER = 2_000_000L
+    /** أكبر ملف نفتحه: نسخة سنتين حوالي 1.5 ميقا، فهذا أكثر من كافي */
+    const val MAX_BYTES = 50 * 1024 * 1024
+
+    class TooBig : java.io.IOException("backup too big")
+
+    /** يقرأ لين الحد بس، فالملف الضخم ما يعبّي ذاكرة الجوال */
+    fun readLimited(input: java.io.InputStream, max: Int = MAX_BYTES): String {
+        val out = java.io.ByteArrayOutputStream()
+        val buf = ByteArray(64 * 1024)
+        while (true) {
+            val n = input.read(buf)
+            if (n < 0) break
+            if (out.size() + n > max) throw TooBig()
+            out.write(buf, 0, n)
+        }
+        return String(out.toByteArray(), Charsets.UTF_8)
+    }
 
     sealed interface Parsed {
         data class Plain(val data: JSONObject) : Parsed
@@ -24,7 +42,11 @@ object Backup {
 
     fun parse(text: String): Parsed {
         val o = runCatching { JSONObject(text.trim().removePrefix("\uFEFF")) }.getOrNull() ?: return Parsed.Invalid
-        if (o.optString("enc") == "aes-gcm") return Parsed.Locked(o)
+        if (o.optString("enc") == "aes-gcm") {
+            // عدد الدورات من الملف نفسه: رقم ضخم (ملف معدّل عمداً) كان يعلّق التطبيق وقت فك القفل
+            val iter = o.optJSONObject("kdf")?.let { if (it.has("iter")) it.optLong("iter", -1) else ITER.toLong() } ?: -1
+            return if (iter in 1..MAX_ITER) Parsed.Locked(o) else Parsed.Invalid
+        }
         return if (isBackup(o)) Parsed.Plain(o) else Parsed.Invalid
     }
 

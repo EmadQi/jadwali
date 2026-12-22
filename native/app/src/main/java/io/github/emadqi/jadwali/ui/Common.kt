@@ -29,7 +29,9 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.layout
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -256,4 +258,24 @@ internal fun Modifier.fitHeight(spacing: Dp) = layout { m, c ->
     val h = m.minIntrinsicHeight((c.maxWidth - spacing.roundToPx()).coerceAtLeast(0)).coerceIn(c.minHeight, c.maxHeight)
     val box = m.measure(c.copy(minHeight = h, maxHeight = h))
     layout(box.width, h) { box.place(0, 0) }
+}
+
+/**
+ * صف فيه عنصر أساسي (main) ياخذ العرض الباقي، والعناصر الثانية تمتد بطوله (fillMaxHeight).
+ * الأساسي ينقاس قياس حقيقي أول، فما ينقص منه شي: IntrinsicSize مع FlowRow يقدّر الارتفاع غلط لما ينزل سطر ثاني.
+ */
+@Composable
+internal fun MatchRow(main: Int, modifier: Modifier = Modifier, spacing: Dp = 0.dp, center: Boolean = false, content: @Composable () -> Unit) {
+    Layout(content, modifier) { items, c ->
+        val gap = spacing.roundToPx()
+        val widths = items.mapIndexed { i, m -> if (i == main) 0 else m.maxIntrinsicWidth(c.maxHeight) }
+        val room = (c.maxWidth - widths.sum() - gap * (items.size - 1)).coerceAtLeast(0)
+        val body = items[main].measure(Constraints(minWidth = room, maxWidth = room))
+        val h = maxOf(body.height, items.indices.filter { it != main }.maxOfOrNull { items[it].minIntrinsicHeight(widths[it]) } ?: 0)
+        val placed = items.mapIndexed { i, m -> if (i == main) body else m.measure(Constraints(maxWidth = widths[i], maxHeight = h)) }
+        layout(c.maxWidth, h) {
+            var x = 0
+            for (b in placed) { b.placeRelative(x, if (center) (h - b.height) / 2 else 0); x += b.width + gap }
+        }
+    }
 }

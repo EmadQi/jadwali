@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -97,10 +96,9 @@ fun ItemCard(item: Item, status: Status?, ctx: CardCtx, modifier: Modifier = Mod
     val c = hex(item.color)
     val done = ctx.isDone(item)
     val st = if (done) null else status
-    Row(modifier.fillMaxWidth().fitHeight(8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalAlignment = Alignment.CenterVertically) {
+    MatchRow(main = 0, modifier, spacing = 8.dp, center = true) {
         Column(
-            Modifier.weight(1f).alpha(if (done || (status == Status.PAST && item !is Item.DoseItem)) 0.62f else 1f)
+            Modifier.fillMaxWidth().alpha(if (done || (status == Status.PAST && item !is Item.DoseItem)) 0.62f else 1f)
                 .cardStyle(p, c, st == Status.NOW)
                 .clickable(role = Role.Button) { ctx.onOpen(item) }
                 .padding(horizontal = 14.dp, vertical = 11.dp),
@@ -177,7 +175,7 @@ fun CheckButton(item: Item, done: Boolean, c: Color, onClick: () -> Unit) {
 fun TimelineRow(item: Item, status: Status?, ctx: CardCtx, isToday: Boolean, now: Int) {
     val p = LocalPalette.current
     val parts = T.parts(item.start)
-    Row(Modifier.fillMaxWidth().padding(end = 12.dp).height(IntrinsicSize.Min)) {
+    MatchRow(main = 2, Modifier.padding(end = 12.dp)) {
         Column(Modifier.width(56.dp).padding(top = 10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             if (parts != null) {
                 Text(parts.time, style = MaterialTheme.typography.labelLarge, color = if (status == Status.NOW) p.accent else p.text)
@@ -185,7 +183,7 @@ fun TimelineRow(item: Item, status: Status?, ctx: CardCtx, isToday: Boolean, now
             } else Text("خلال\nاليوم", style = MaterialTheme.typography.bodySmall, color = p.muted)
         }
         Rail(if (item is Item.PrayerItem) null else hex(item.color), Modifier.width(22.dp).fillMaxHeight(), now = status == Status.NOW)
-        Box(Modifier.weight(1f).padding(start = 6.dp, bottom = 10.dp)) {
+        Box(Modifier.fillMaxWidth().padding(start = 6.dp, bottom = 10.dp)) {
             if (item is Item.PrayerItem) PrayerLine(item, isToday && now >= (T.toMin(item.start) ?: 0))
             else ItemCard(item, status, ctx)
         }

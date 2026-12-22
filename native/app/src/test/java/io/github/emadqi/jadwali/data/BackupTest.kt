@@ -71,4 +71,19 @@ class BackupTest {
         assertEquals(5, n.getJSONArray("categories").length())
         assertEquals("s-main", n.getString("activeSchedule"))
     }
+
+    @Test fun hugeIterationCountIsRejected() {
+        val box = Backup.encrypt("{}", "x")
+        for (bad in listOf<Any>(2_000_000_001L, 0, -5, "كثير")) {
+            box.getJSONObject("kdf").put("iter", bad)
+            assertTrue("$bad", Backup.parse(box.toString()) is Backup.Parsed.Invalid)
+        }
+        box.getJSONObject("kdf").put("iter", Backup.ITER)
+        assertTrue(Backup.parse(box.toString()) is Backup.Parsed.Locked)
+    }
+
+    @Test fun hugeFileIsRejected() {
+        assertEquals("abc", Backup.readLimited("abc".byteInputStream(), 3))
+        assertTrue(runCatching { Backup.readLimited("abcd".byteInputStream(), 3) }.exceptionOrNull() is Backup.TooBig)
+    }
 }
