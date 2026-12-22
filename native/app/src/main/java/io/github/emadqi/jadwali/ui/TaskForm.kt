@@ -181,7 +181,7 @@ internal fun TimeBox(label: String, value: String, modifier: Modifier, onClear: 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun TimeDialog(initial: String, onDismiss: () -> Unit, onPick: (String) -> Unit) {
-    val m = T.toMin(initial) ?: (8 * 60)
+    val m = T.toMin(initial)?.takeIf { it in 0..1439 } ?: (8 * 60)
     val state = rememberTimePickerState(initialHour = m / 60, initialMinute = m % 60, is24Hour = false)
     AlertDialog(
         onDismissRequest = onDismiss,

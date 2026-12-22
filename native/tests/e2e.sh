@@ -175,6 +175,15 @@ for mode in dark light; do
   adb exec-out cat "/sdcard/Android/data/$PKG/files/widget.png" > "$OUT/widget-$mode.png"
 done
 
+step "بيانات تالفة: التطبيق يفتح، وينبّه المستخدم، والتنبيهات ما توقف"
+for v in "gps:موقع أوقات الصلاة" "appt-date:موعد: موعد"; do
+  adb shell am force-stop "$PKG"
+  adb shell am instrument -w -e case "${v%%:*}" -e tab schedule -e htab meds -e class io.github.emadqi.jadwali.HardSeed#seed "$PKG.test/androidx.test.runner.AndroidJUnitRunner" | grep -q "^OK (" || bad "تجهيز ${v%%:*}"
+  adb shell am force-stop "$PKG"; adb logcat -c
+  screen issues "جدولي" "غير صحيح" "${v#*:}"
+  sleep 2; if adb logcat -d | grep -q "sync failed"; then bad "التنبيهات توقفت"; else echo "✓ التنبيهات تحدّثت"; fi
+done
+
 step "الساعة الذكية: قراءات Health Connect تنسحب، وما تتكرر، وتبقى بعد القتل"
 adb shell am force-stop "$PKG"
 run watchNeedsPermission HealthTest

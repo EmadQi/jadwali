@@ -92,9 +92,15 @@ object Prayer {
         }
     }
 
+    fun validGps(cfg: org.json.JSONObject): Boolean {
+        fun ok(k: String, max: Double) = (cfg.opt(k) as? Number)?.toDouble()?.let { it in -max..max } == true
+        return ok("lat", 90.0) && ok("lng", 180.0) && ((cfg.opt("tz") as? Number)?.toDouble() ?: 0.0) in -14.0..14.0
+    }
+
     /** الموقع من الإعدادات: مدينة من القائمة أو موقع الجهاز */
     fun locationOf(cfg: org.json.JSONObject?): Loc {
-        if (cfg?.optString("mode") == "gps" && cfg.opt("lat") is Number) {
+        // موقع تالف كان يطيّح التطبيق مع كل فتح: نرجع للمدينة
+        if (cfg?.optString("mode") == "gps" && validGps(cfg)) {
             val tz = (cfg.opt("tz") as? Number)?.toDouble()
                 ?: (java.util.TimeZone.getDefault().getOffset(System.currentTimeMillis()) / 3_600_000.0)
             val label = cfg.opt("label") as? String

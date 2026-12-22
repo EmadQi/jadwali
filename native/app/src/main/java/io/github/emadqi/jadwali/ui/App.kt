@@ -65,6 +65,7 @@ import io.github.emadqi.jadwali.data.Dose
 import io.github.emadqi.jadwali.data.Measures
 import io.github.emadqi.jadwali.data.arr
 import io.github.emadqi.jadwali.data.objects
+import io.github.emadqi.jadwali.data.Issues
 import io.github.emadqi.jadwali.data.Sched
 import io.github.emadqi.jadwali.data.Store
 import io.github.emadqi.jadwali.notify.Reminders
@@ -272,6 +273,8 @@ private fun Main(s: JSONObject, store: Store) {
             SaveErrorBar(msg, onRetry = { scope.launch { store.retry() } }, onBackup = { backup.startExport() }, modifier = Modifier.padding(12.dp))
         }
         if (!settingsOpen && Demo.isOn(s)) DemoBar(demo)
+        val issues = remember(s) { Issues.find(s) }
+        if (!settingsOpen && issues.isNotEmpty()) IssuesBar(issues)
         if (settingsOpen) {
             Spacer(Modifier.height(12.dp))
             SettingsScreen(s,

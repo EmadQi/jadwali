@@ -65,6 +65,7 @@ fun rememberBackup(): BackupActions {
 
     fun gotData(data: JSONObject) {
         if (!Backup.isBackup(data)) { dlg = Dlg.Message("الملف مو صحيح", "الملف هذا مو نسخة احتياطية من جدولي."); return }
+        Backup.withoutDemoFlag(data)
         dlg = Dlg.ConfirmImport(data, Counts.of(Model.normalize(data)), Counts.of(store.state.value ?: Model.defaults()))
     }
 

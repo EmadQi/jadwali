@@ -148,6 +148,18 @@ fun SaveErrorBar(text: String, onRetry: () -> Unit, onBackup: () -> Unit, modifi
     }
 }
 
+/** عناصر فيها تاريخ أو وقت تالف: ما ننبّه عليها، ولازم المستخدم يعرف */
+@Composable
+fun IssuesBar(items: List<String>) {
+    val p = LocalPalette.current
+    Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp).background(mix(p.bg, p.danger, .12f), RoundedCornerShape(12.dp)).padding(12.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Text("فيه تاريخ أو وقت غير صحيح، وتنبيهاته ممكن ما تجي", color = p.danger, style = MaterialTheme.typography.titleMedium)
+        Text(items.take(3).joinToString("\n") + if (items.size > 3) "\nو${items.size - 3} غيرها" else "", style = MaterialTheme.typography.bodyMedium)
+        Text("افتحها وصحّح التاريخ أو الوقت. باقي التنبيهات شغّالة.", color = p.muted, style = MaterialTheme.typography.bodySmall)
+    }
+}
+
 @Composable
 fun PasswordDialog(
     title: String, message: String, confirm: Boolean, error: String?,
@@ -173,7 +185,9 @@ fun PasswordDialog(
         confirmButton = {
             Button(onClick = {
                 when {
-                    p1.length < 4 -> err = "كلمة السر لازم تكون 4 خانات أو أكثر"
+                    // النسخ القديمة ممكن كلمتها 4 خانات، فتنفتح. الجديدة 8 أو أكثر
+                    confirm && p1.length < 8 -> err = "كلمة السر لازم تكون 8 خانات أو أكثر"
+                    p1.isEmpty() -> err = "اكتب كلمة السر"
                     confirm && p1 != p2 -> err = "كلمتين السر مو متطابقة"
                     else -> onOk(p1)
                 }

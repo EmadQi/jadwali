@@ -1,19 +1,20 @@
 #!/bin/bash
-# فحص المتانة على المحاكي (من security.yml): بيانات تالفة ومتطرفة، والقتل أثناء الحفظ، وتغيير المنطقة الزمنية. يبلّغ بس.
+# فحص المتانة على المحاكي (من security.yml): بيانات تالفة ومتطرفة، والقتل أثناء الحفظ، وتغيير المنطقة الزمنية. يفشل لو انهار التطبيق أو توقفت التنبيهات.
+bad=0
 PKG=io.github.emadqi.jadwali.next
 T="$PKG.test/androidx.test.runner.AndroidJUnitRunner"; C=io.github.emadqi.jadwali.HardSeed
 adb install -r "$1" > /dev/null && adb install -r "$2" > /dev/null || { echo "فشل التثبيت"; exit 1; }
 adb shell settings put global hide_error_dialogs 1
-t() { local m=$1; shift; adb shell am instrument -w "$@" -e class "$C#$m" "$T" > /tmp/t.txt 2>&1; if grep -q "^OK (" /tmp/t.txt; then echo "  ✓ $m"; else echo "  ✗ $m"; grep -m3 -E "Error|Exception" /tmp/t.txt; fi; }
+t() { local m=$1; shift; adb shell am instrument -w "$@" -e class "$C#$m" "$T" > /tmp/t.txt 2>&1; if grep -q "^OK (" /tmp/t.txt; then echo "  ✓ $m"; else bad=1; echo "  ✗ $m"; grep -m3 -E "Error|Exception" /tmp/t.txt; fi; }
 open() {  # يفتح التطبيق الحقيقي مرتين (الثانية تكشف القفل المتكرر)
   for i in 1 2; do
     adb shell am force-stop $PKG; adb logcat -c
     adb shell am start -W -n $PKG/io.github.emadqi.jadwali.MainActivity > /dev/null; sleep 5
-    if [ -n "$(adb shell pidof $PKG)" ] && ! adb logcat -d | grep -q "FATAL EXCEPTION"; then r="يعمل"; else r="انهار"; fi
+    if [ -n "$(adb shell pidof $PKG)" ] && ! adb logcat -d | grep -q "FATAL EXCEPTION"; then r="يعمل"; else r="انهار"; bad=1; fi
     echo "  فتح $i: $r"
   done
   adb logcat -d | grep -E "FATAL EXCEPTION" -A2 | grep -vE "FATAL|Process:" | head -1 | cut -c1-200
-  adb logcat -d | grep -E "sync failed|ANR in" | head -2 | cut -c1-160
+  if adb logcat -d | grep -E "sync failed|ANR in" | head -2 | cut -c1-160 | grep .; then bad=1; fi
 }
 while read -r -u 3 case tab htab view; do
   echo "== $case ($tab $htab $view)"
@@ -55,4 +56,5 @@ for i in 1 2 3 4 5; do
   adb shell am force-stop $PKG; wait
   t afterKill; echo "  $(adb exec-out cat /sdcard/Android/data/$PKG/files/hard-kill.txt)"
 done
-exit 0
+[ $bad = 0 ] && echo "كل تجارب المتانة نجحت" || echo "فيه تجارب فشلت"
+exit $bad

@@ -53,7 +53,7 @@ object Measures {
         if (cfg == null || !cfg.optBoolean("on")) return emptyList()
         val from = T.toMin(cfg.optString("from")) ?: return emptyList()
         val to = T.toMin(cfg.optString("to")) ?: return emptyList()
-        val every = (cfg.opt("every") as? Number)?.toInt()?.takeIf { it > 0 } ?: return emptyList()
+        val every = (cfg.opt("every") as? Number)?.toInt()?.takeIf { it in 1..24 } ?: return emptyList()
         val out = ArrayList<Int>()
         var m = from
         val end = if (to >= from) to else to + 1440

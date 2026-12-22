@@ -10,6 +10,11 @@ import java.time.LocalDate
 */
 
 fun JSONObject.str(k: String): String? = (opt(k) as? String)?.takeIf { it.isNotEmpty() }
+/** تاريخ صحيح (2026-12-22) أو null: التاريخ التالف ما يطيّح الحساب ولا التنبيهات، و data/Issues.kt يبلّغ عنه */
+fun JSONObject.isoDate(k: String): String? = str(k)?.takeIf(::validDate)
+fun validDate(s: String) = s.length == 10 && runCatching { LocalDate.parse(s) }.isSuccess
+private val CLOCK = Regex("([01][0-9]|2[0-3]):[0-5][0-9]")
+fun validTime(s: String?) = s != null && CLOCK.matches(s)
 fun JSONObject.arr(k: String): JSONArray = opt(k) as? JSONArray ?: JSONArray()
 fun JSONArray.objects(): List<JSONObject> = (0 until length()).mapNotNull { opt(it) as? JSONObject }
 fun JSONArray.ints(): List<Int> = (0 until length()).mapNotNull { (opt(it) as? Number)?.toInt() }
@@ -38,8 +43,10 @@ class Med(val o: JSONObject) {
     val color get() = o.str("color") ?: "#DB2777"
     val times get() = o.arr("times").strings()
     val days get() = o.arr("days").ints()
-    val startDate get() = o.str("startDate")
-    val endDate get() = o.str("endDate")
+    val startDate get() = o.isoDate("startDate")
+    val endDate get() = o.isoDate("endDate")
+    /** موقوف وتاريخ إيقافه تالف: ما نعرف متى، فما نعرض له جرعات ولا ننبّه */
+    val stoppedUnknown get() = stopped && endDate == null && o.str("endDate") != null
     val expiryDate get() = o.str("expiryDate")
     val past get() = o.optBoolean("past", false)
     val stopped get() = o.optBoolean("stopped", false)
@@ -67,7 +74,7 @@ class Dose(val med: Med, val time: String, val date: String, val log: JSONObject
 class Appt(val o: JSONObject) {
     val id get() = o.opt("id")?.toString() ?: ""
     val title get() = o.str("title") ?: ""
-    val date get() = o.str("date")
+    val date get() = o.isoDate("date")
     val time get() = o.str("time")
     val place get() = o.str("place")
     val note get() = o.str("note")
@@ -116,7 +123,7 @@ object Sched {
     fun medsForDate(s: JSONObject, date: LocalDate): List<Med> {
         val day = T.dayOf(date); val d = date.toString()
         return s.arr("meds").objects().map(::Med).filter { m ->
-            !m.past && day in m.days &&
+            !m.past && !m.stoppedUnknown && day in m.days &&
                 (m.startDate == null || m.startDate!! <= d) && (m.endDate == null || m.endDate!! >= d) &&
                 !(m.stopped && m.endDate != null && d >= m.endDate!!)
         }

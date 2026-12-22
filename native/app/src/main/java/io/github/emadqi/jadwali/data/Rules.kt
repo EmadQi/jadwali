@@ -23,33 +23,38 @@ object Rules {
         else -> true
     }
 
+    /** عنصر تالف واحد ما يوقف تنبيهات الباقي (كان خطأ التاريخ يوقف كل التنبيهات بصمت) */
+    private inline fun each(items: List<JSONObject>, body: (JSONObject) -> Unit) {
+        for (o in items) try { body(o) } catch (e: Exception) { android.util.Log.w("JadwaliReminders", "skipped item: ${e.javaClass.simpleName}") }
+    }
+
     /** القواعد من بيانات المستخدم. اللي انتهى من قبل أمس ما نرسله */
     fun build(s: JSONObject, today: LocalDate): List<JSONObject> {
         val yesterday = today.minusDays(1).toString()
         val rules = ArrayList<JSONObject>()
-        for (o in s.arr("meds").objects()) {
+        each(s.arr("meds").objects()) { o ->
             val m = Med(o)
-            val times = m.times.filter { it.isNotEmpty() }.distinct()
-            if (m.past || !truthy(o.opt("remind")) || times.isEmpty() || m.days.isEmpty()) continue
+            val times = m.times.filter(::validTime).distinct()
+            if (m.past || m.stoppedUnknown || !truthy(o.opt("remind")) || times.isEmpty() || m.days.isEmpty()) return@each
             // الموقوف: جرعاته تختفي من يوم الإيقاف نفسه
             val end = if (m.stopped && m.endDate != null) LocalDate.parse(m.endDate).minusDays(1).toString() else m.endDate ?: ""
-            if (end.isNotEmpty() && end < yesterday) continue
+            if (end.isNotEmpty() && end < yesterday) return@each
             rules += JSONObject()
                 .put("key", "med:${m.id}").put("kind", "dose").put("title", "وقت الجرعة: ${m.name}")
                 .put("body", listOf(m.subtitle(), m.note ?: "").filter { it.isNotEmpty() }.joinToString(" · "))
                 .put("name", m.name).put("dose", m.dose ?: "").put("times", JSONArray(times)).put("days", JSONArray(m.days))
                 .put("start", m.startDate ?: "").put("end", end)
         }
-        for (o in s.arr("appointments").objects()) {
+        each(s.arr("appointments").objects()) { o ->
             val a = Appt(o)
-            val date = a.date ?: continue
-            if (date < yesterday) continue
+            val date = a.date ?: return@each
+            if (date < yesterday) return@each
             val body = listOf(a.time?.let(T::fmt) ?: "", a.place ?: "", a.note ?: "").filter { it.isNotEmpty() }.joinToString(" · ")
             val day = LocalDate.parse(date)
             if (truthy(o.opt("remindDay"))) rules += JSONObject()
                 .put("key", "appt:${a.id}:day").put("kind", "appt").put("title", "بكرة: ${a.title}")
                 .put("body", body.ifEmpty { T.fmtDateLong(day) }).put("at", "${day.minusDays(1)}T20:00")
-            val tm = T.toMin(a.time)
+            val tm = T.toMin(a.time?.takeIf(::validTime))
             if (truthy(o.opt("remindHour")) && tm != null) {
                 val min = tm - 60
                 rules += JSONObject()
@@ -59,14 +64,14 @@ object Rules {
         }
         // المهام اللي فيها «نبّهني»، في الجداول الظاهرة بس (لو رمضان يحل محل الباقي، ننبّه على مهامه هو)
         val shown = Sched.visibleIds(s)
-        for (o in s.arr("tasks").objects()) {
+        each(s.arr("tasks").objects()) { o ->
             val t = Task(o)
             val remind = o.opt("remind")
             // Number.isInteger: رقم صحيح بس
-            if (remind !is Number || remind.toDouble() != Math.floor(remind.toDouble())) continue
+            if (remind !is Number || remind.toDouble() != Math.floor(remind.toDouble())) return@each
             val r = remind.toInt()
-            val start = T.toMin(t.start) ?: continue
-            if (t.days.isEmpty() || t.scheduleId !in shown) continue
+            val start = T.toMin(t.start?.takeIf(::validTime)) ?: return@each
+            if (t.days.isEmpty() || t.scheduleId !in shown) return@each
             val min = start - r
             // لو التنبيه قبل نص الليل، يصير في اليوم اللي قبله
             val days = if (min < 0) t.days.map { (it + 6) % 7 } else t.days

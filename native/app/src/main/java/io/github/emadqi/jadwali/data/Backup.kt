@@ -50,6 +50,9 @@ object Backup {
         return if (isBackup(o)) Parsed.Plain(o) else Parsed.Invalid
     }
 
+    /** علامة «بيانات تجريبية» في الملف كانت توقف التنبيهات والنسخ (بيانات المستخدم الأصلية ما لها ملف): تنشال */
+    fun withoutDemoFlag(o: JSONObject): JSONObject = o.also { it.optJSONObject("settings")?.remove("demo") }
+
     // نفس شرط التطبيق القديم: لازم فيه قائمة مهام
     fun isBackup(o: JSONObject) = o.opt("tasks") is org.json.JSONArray
 
