@@ -61,7 +61,10 @@
    - 🔨 2ج (19 ديسمبر) التنبيهات وخصوصية شاشة القفل: data/Rules.kt نسخة buildRules (RulesTest يقارن بنتيجة reminders.js، scripts/make_rules_expected.mjs)، وnotify/Reminders.kt نسخة محرّك القديم (منبّه واحد دقيق، أزرار «أخذتها» و«ذكّرني»، publicVersion لشاشة القفل). «أخذتها» من التنبيه تنحفظ في pending وبعدها في القاعدة، وما تنشال من pending إلا بعد Result.Ok. وقت التجربة مقفلة (prefs on=false) لين يشغّلها من الإعدادات > «التنبيهات». الودجت (widgetMedName) في المرحلة 4.
 3. 🔨 (19 ديسمبر) ✅ البطاقات والشبكة والقائمة (ui/Views.kt، settings.view بالخمس طرق)، ✅ البحث (data/Search.kt نسخة searchAll، ui/SearchUi.kt). 🔨 التصدير صورة وPDF (ui/Export.kt: المحتوى يتركّب مخفي ويتسجّل في GraphicsLayer، PDF بـ PdfDocument A4 والقص بين الصفوف، المشاركة بـ FileProvider من cache/export، والحفظ بـ CreateDocument). الباقي:  وزجاج والأصلي، والخطوط والأحجام، والنسخة الاحتياطية الكاملة، والبيانات التجريبية، و«راسل المبرمج».
    - 🔨 (22 ديسمبر) البيانات التجريبية: data/Demo.kt نسخة demo.js (DemoTest يقارن بـ backup-plain.json عنصر بعنصر)، وui/DemoUi.kt. بيانات المستخدم تنحفظ في files/before-demo.json قبل التحميل وترجع عند المسح، والعلامة settings.demo داخل البيانات. التنبيهات والودجت والنسخة الاحتياطية تاخذ دايمًا من Demo.real، و«أخذتها» من التنبيه وقت التجربة تبقى معلّقة لين المسح.
-4. 🔨 (22 ديسمبر) الودجت: widget/Widget.kt بدون مكتبة جديدة (RemoteCollectionItems من أندرويد 12، وصفوف ثابتة للأقدم)، وWidgetTest على المحاكي يضيف ودجت حقيقي. الباقي: الكاميرا (ML Kit) وHealth Connect، مكتبات جديدة على هذا التطبيق وتنتظر موافقة عماد.
+4. 🔨 (22 ديسمبر) الودجت: widget/Widget.kt بدون مكتبة جديدة (RemoteCollectionItems من أندرويد 12، وصفوف ثابتة للأقدم)، وWidgetTest على المحاكي يضيف ودجت حقيقي. 
+   - 🔨 (22 ديسمبر، وافق عماد على المكتبتين) تصوير العلبة: data/Scan.kt نسخة parse.js (ScanTest يقارن بـ scan-expected.json من scripts/make_scan_expected.mjs)، وhealth/Scanner.kt (ML Kit من خدمات قوقل)، وui/ScanUi.kt. الكاميرا كاميرا الجوال (TakePicture) بدون صلاحية، والصورة في cache/scan وتنحذف بعد القراءة.
+   - 🔨 (22 ديسمبر) الساعة: health/Watch.kt (قراءة بس من Health Connect)، وdata/WatchData.kt نسخة toMeasures (معرّف ثابت hc-…)، وui/WatchUi.kt (البطاقة في القياسات، والمزامنة عند الفتح والرجوع). صلاحيات الكتابة في src/debug بس.
+   - المكتبتان تجيبان INTERNET وACCESS_NETWORK_STATE وخدمات datatransport (إحصائيات قوقل): كلها مشالة في AndroidManifest بـ tools:node="remove"، وnative.yml يوقف لو رجعت للنسخة الموقّعة. لا تشيل الأسطر هذي.
 5. فحص الأمان كامل، والتبديل، وحذف الويب.
 
 ### كيف يشتغل
@@ -106,7 +109,7 @@
 
 ### الحذف يوم التبديل (وافق عليه المستخدم 17 ديسمبر)
 - ✅ (18 ديسمبر) GitHub Pages توقف، والرابط يطلع 404 في نافذة خاصة.
-- يوم التبديل: www/، android/ (Capacitor)، capacitor.config.json، package.json، package-lock.json، scripts/serve.py، scripts/phosphor_icons.py (تنبدل بنسخة للجديد)، scripts/make_backup_fixture.mjs، scripts/make_meds_expected.mjs، scripts/make_rules_expected.mjs، tests/android.mjs، android.yml (ينبدل بـ native.yml)، أقسام الويب وCapacitor في README وهذا الملف.
+- يوم التبديل: www/، android/ (Capacitor)، capacitor.config.json، package.json، package-lock.json، scripts/serve.py، scripts/phosphor_icons.py (تنبدل بنسخة للجديد)، scripts/make_backup_fixture.mjs، scripts/make_meds_expected.mjs، scripts/make_rules_expected.mjs، scripts/make_scan_expected.mjs، tests/android.mjs، android.yml (ينبدل بـ native.yml)، أقسام الويب وCapacitor في README وهذا الملف.
 
 ## نسخة أندرويد الحالية (Capacitor، تبقى لين التبديل)
 كل مرحلة تنتهي وتنختبر، وبعدها ملخص قصير بالعربي للمستخدم قبل ما تبدأ اللي بعدها. لا تنشر على Google Play.
@@ -178,3 +181,6 @@
 - (22 ديسمبر) الخط الزمني في التطبيق الجديد كان بدون هامش من جهة اليسار (زر «تم» لاصق بالحافة) من المرحلة 1 وما انتبهت له: صار padding(end = 12.dp) في TimelineRow. افحص حافتي الشاشة في كل صورة.
 - (22 ديسمبر) فك النسخة المشفّرة فشل لأن السجل يطبع أوامر الخطوة نفسها (فيها APK-KEY وAPK-BEGIN) قبل القيم: شيل أسطر الأوامر الملوّنة (`[36;1m`) من السجل أول، وتأكد من رقم النسخة قبل ما ترسلها (الملف القديم يبقى في out/).
 - (22 ديسمبر) «منتهي الصلاحية» اختفى من بطاقة الجرعة لما ضاقت 12dp: height(IntrinsicSize.Min) مع spacedBy ما يحسب المسافات، فالسطر الثاني ينقص. أي صف فيه spacedBy يستخدم Modifier.fitHeight(مجموع المسافات) في ui/Common.kt، وCardTest يجرّب كل عرض من 280 إلى 400.
+- (22 ديسمبر) fitHeight ما كفى: FlowRow داخل IntrinsicSize يقدّر ارتفاعه غلط لما ينزل سطر ثاني (اختفى التنبيه على عرض 317). بطاقة الجرعة وصف الخط الزمني صاروا على MatchRow في ui/Common.kt (يقيس المحتوى قياس حقيقي أول). لا تستخدم IntrinsicSize مع FlowRow.
+- (22 ديسمبر، فحص الأمان) ملف نسخة احتياطية معدّل كان يقدر يطلب عدد دورات ضخم ويعلّق التطبيق، وملف ضخم يعبّي الذاكرة: Backup.MAX_ITER (مليونين) وMAX_BYTES (50 ميقا).
+- (22 ديسمبر) «50,000 IU» كانت تنقرا 50.000: الفاصلة مع ثلاث أرقام = آلاف (toNum في parse.js وnum في Scan.kt). وفي نقل regex من جافاسكربت لأندرويد: \b و\d يشملون العربي في أندرويد، وtrim في كوتلن يشيل فاصل GS1.
