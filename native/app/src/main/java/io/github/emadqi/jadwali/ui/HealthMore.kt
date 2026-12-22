@@ -92,6 +92,7 @@ internal fun LazyListScope.measuresItems(s: JSONObject, today: LocalDate, setOpe
             }
         }
     }
+    item { WatchCard(s, today) }
 }
 
 @Composable
@@ -165,7 +166,7 @@ fun MeasureDetailSheet(s: JSONObject, type: String, onDismiss: () -> Unit, onAdd
             item { Panel(null) { Chart(t, rows) } }
             item {
                 Panel(null) {
-                    SwitchRow("ذكّرني أقيس", "التنبيهات تشتغل في التحديث الجاي", cfg.optBoolean("on")) { onReminder(JSONObject(cfg.toString()).put("on", it)) }
+                    SwitchRow("ذكّرني أقيس", "تحتاج «التنبيهات» مشغّلة من الإعدادات", cfg.optBoolean("on")) { onReminder(JSONObject(cfg.toString()).put("on", it)) }
                     if (cfg.optBoolean("on")) {
                         FieldLabel("كل")
                         FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -435,7 +436,7 @@ fun ApptFormSheet(appt: Appt?, today: LocalDate, onDismiss: () -> Unit, onSave: 
             FieldLabel("التذكير")
             SwitchRow("قبلها بيوم", "تنبيه الساعة 8 مساءً في اليوم السابق", remindDay) { remindDay = it }
             SwitchRow("قبلها بساعة", "لو حدّدت وقت الموعد", remindHour) { remindHour = it }
-            Text("التنبيهات تشتغل في التحديث الجاي.", style = MaterialTheme.typography.bodySmall, color = p.muted)
+            Text("تحتاج «التنبيهات» مشغّلة من الإعدادات.", style = MaterialTheme.typography.bodySmall, color = p.muted)
             FieldLabel("اللون")
             Swatches(TASK_COLORS, color) { color = it }
             OutlinedTextField(note, { note = it.take(300) }, Modifier.fillMaxWidth(), label = { Text("ملاحظة") },

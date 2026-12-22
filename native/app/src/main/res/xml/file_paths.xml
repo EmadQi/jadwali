@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- ملفات التصدير (صورة وPDF) للمشاركة بس، من cache/export -->
+<!-- ملفات التصدير (صورة وPDF) للمشاركة، وصورة العلبة اللي تكتبها كاميرا الجوال (تنحذف بعد القراءة) -->
 <paths>
     <cache-path name="export" path="export/" />
+    <cache-path name="scan" path="scan/" />
 </paths>

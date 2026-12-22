@@ -52,7 +52,7 @@ import java.time.LocalDate
 /** نموذج الدواء (مثل openMedForm في meds.js). template: تعبئة مبدئية لدواء جديد، مثل تكرار كورس */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun MedFormSheet(med: Med?, template: JSONObject?, today: LocalDate, onDismiss: () -> Unit, onSave: (JSONObject) -> Unit) {
+fun MedFormSheet(med: Med?, template: JSONObject?, today: LocalDate, meds: List<Med>, onExpiryOnly: (Med, String, String) -> Unit, onDismiss: () -> Unit, onSave: (JSONObject) -> Unit) {
     val p = LocalPalette.current
     val src = med ?: template?.let(::Med)
     var name by remember { mutableStateOf(src?.name ?: "") }
@@ -65,6 +65,9 @@ fun MedFormSheet(med: Med?, template: JSONObject?, today: LocalDate, onDismiss: 
     var end by remember { mutableStateOf(src?.endDate ?: "") }
     var expiry by remember { mutableStateOf(src?.expiryDate ?: "") }
     var batch by remember { mutableStateOf(src?.o?.optString("batch") ?: "") }
+    var gtin by remember { mutableStateOf(src?.o?.optString("gtin") ?: "") }
+    var scan by remember { mutableStateOf(false) }
+    var scanned by remember { mutableStateOf(false) }
     var color by remember { mutableStateOf(src?.color ?: "#DB2777") }
     var remind by remember { mutableStateOf(src?.remind ?: true) }
     var note by remember { mutableStateOf(src?.note ?: "") }
@@ -74,6 +77,9 @@ fun MedFormSheet(med: Med?, template: JSONObject?, today: LocalDate, onDismiss: 
 
     Sheet(if (med != null) "تعديل الدواء" else "دواء جديد", onDismiss, tall = true) {
         Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Action(Ic.Camera, "صوّر العلبة") { scan = true }
+            Text(if (scanned) "تمت التعبئة من الصورة، راجعها وكمّل الأوقات." else "يقرأ الاسم والتركيز وتاريخ الانتهاء. الصورة ما تطلع من الجوال.",
+                style = MaterialTheme.typography.bodySmall, color = if (scanned) p.accent else p.muted)
             OutlinedTextField(name, { name = it.take(60) }, Modifier.fillMaxWidth(), label = { Text("اسم الدواء") },
                 placeholder = { Text("مثال: جلوكوفاج") }, singleLine = true)
             OutlinedTextField(dose, { dose = it.take(40) }, Modifier.fillMaxWidth(), label = { Text("الجرعة") },
@@ -115,7 +121,7 @@ fun MedFormSheet(med: Med?, template: JSONObject?, today: LocalDate, onDismiss: 
 
             FieldLabel("اللون")
             Swatches(TASK_COLORS, color) { color = it }
-            SwitchRow("تنبيه وقت الجرعة", "التنبيهات تشتغل في التحديث الجاي", remind) { remind = it }
+            SwitchRow("تنبيه وقت الجرعة", "تحتاج «التنبيهات» مشغّلة من الإعدادات", remind) { remind = it }
             OutlinedTextField(note, { note = it.take(300) }, Modifier.fillMaxWidth(), label = { Text("ملاحظة") },
                 placeholder = { Text("مثال: لا يؤخذ مع الحليب") }, minLines = 2)
 
@@ -137,7 +143,7 @@ fun MedFormSheet(med: Med?, template: JSONObject?, today: LocalDate, onDismiss: 
                 f.put("name", name.trim()).put("dose", dose.trim()).put("form", form).put("times", JSONArray(ts))
                     .put("days", JSONArray(days.distinct().sorted())).put("food", food).put("startDate", start).put("endDate", end)
                     .put("color", color).put("note", note.trim()).put("remind", remind)
-                    .put("expiryDate", expiry).put("batch", batch.trim()).put("gtin", src?.o?.optString("gtin") ?: "")
+                    .put("expiryDate", expiry).put("batch", batch.trim()).put("gtin", gtin)
                     // الموقوف يبقى موقوف إلا لو تغيّر تاريخ نهايته
                     .put("stopped", if (med?.stopped == true && end == (med.endDate ?: "")) true else JSONObject.NULL)
                 onSave(f)
@@ -148,6 +154,15 @@ fun MedFormSheet(med: Med?, template: JSONObject?, today: LocalDate, onDismiss: 
         }
     }
 
+    if (scan) ScanSheet(meds, today, onDismiss = { scan = false }, onExpiryOnly = onExpiryOnly) { r ->
+        if (r.name.isNotEmpty()) name = r.name
+        if (r.dose.isNotEmpty()) dose = r.dose
+        r.form?.let { form = it }
+        if (r.expiry.isNotEmpty()) expiry = r.expiry
+        if (r.batch.isNotEmpty()) batch = r.batch
+        if (r.gtin.isNotEmpty()) gtin = r.gtin
+        scan = false; scanned = true
+    }
     pickTime?.let { i ->
         TimeDialog(times.getOrElse(i) { "08:00" }, onDismiss = { pickTime = null }) { t ->
             times = times.mapIndexed { j, x -> if (j == i) t else x }; pickTime = null

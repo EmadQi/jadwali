@@ -175,6 +175,25 @@ for mode in dark light; do
   adb exec-out cat "/sdcard/Android/data/$PKG/files/widget.png" > "$OUT/widget-$mode.png"
 done
 
+step "الساعة الذكية: قراءات Health Connect تنسحب، وما تتكرر، وتبقى بعد القتل"
+adb shell am force-stop "$PKG"
+run watchNeedsPermission HealthTest
+for p in READ_HEART_RATE READ_RESTING_HEART_RATE READ_OXYGEN_SATURATION READ_BLOOD_PRESSURE READ_BLOOD_GLUCOSE READ_WEIGHT READ_BODY_TEMPERATURE \
+  WRITE_HEART_RATE WRITE_OXYGEN_SATURATION WRITE_BLOOD_PRESSURE WRITE_BLOOD_GLUCOSE WRITE_WEIGHT; do adb shell pm grant "$PKG" "android.permission.health.$p"; done
+run watchSyncs HealthTest
+adb shell am force-stop "$PKG"
+run watchSurvivesRestart HealthTest
+run watchCard HealthTest
+adb shell am force-stop "$PKG"
+screen measures "القياسات" "72.4" "121/79"
+
+step "تصوير العلبة: المراجعة تعبّي النموذج، والقارئ الحقيقي ما يعلّق ولا يطيح"
+adb shell am force-stop "$PKG"
+run scanReview HealthTest
+run scanReads HealthTest
+adb exec-out cat "/sdcard/Android/data/$PKG/files/scan.txt"; echo
+for f in watch-card scan-review; do adb exec-out cat "/sdcard/Android/data/$PKG/files/$f.png" > "$OUT/$f.png"; done
+
 step "التنبيهات: مقفلة وقت التجربة، وبعد التشغيل تنبيه جرعة حقيقي و«أخذتها» منه، وبعد القتل باقية"
 adb shell am force-stop "$PKG"
 run offByDefault NotifyTest

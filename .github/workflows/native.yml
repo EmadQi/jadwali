@@ -58,6 +58,10 @@ jobs:
           if [ -n "${KEYSTORE_FILE:-}" ]; then
             cp app/build/outputs/apk/release/app-release.apk out/jadwali-next.apk
             $ANDROID_HOME/build-tools/$(ls $ANDROID_HOME/build-tools | sort -V | tail -1)/apksigner verify --print-certs out/jadwali-next.apk | grep -i "SHA-256"
+            # بيانات الصحة ما تطلع من الجوال: ما فيه إنترنت، ولا كتابة في Health Connect
+            perms=$($ANDROID_HOME/build-tools/$(ls $ANDROID_HOME/build-tools | sort -V | tail -1)/aapt2 dump permissions out/jadwali-next.apk)
+            echo "$perms"
+            if echo "$perms" | grep -qE "permission\.(INTERNET|ACCESS_NETWORK_STATE)|health\.WRITE"; then echo "::error::صلاحية ممنوعة في النسخة"; exit 1; fi
           fi
           ls -l out
       - if: steps.key.outputs.signed == 'true'
@@ -107,7 +111,7 @@ jobs:
       - name: صور مصغّرة في السجل
         if: always() && matrix.api == '35'
         run: |
-          for f in view-cards view-grid view-list view-list-dark export-day export-pdf export-week demo widget-light widget-dark; do
+          for f in view-cards view-grid view-list view-list-dark export-day export-pdf export-week demo measures watch-card scan-review widget-light widget-dark; do
             [ -f "test-output/$f.png" ] || continue
             # ffmpeg يصغّرها لو موجود، وإلا الصورة الأصلية
             if command -v ffmpeg > /dev/null && ffmpeg -loglevel error -y -i "test-output/$f.png" -vf scale=360:-1 -q:v 6 "/tmp/$f.jpg"; then img="/tmp/$f.jpg"; else img="test-output/$f.png"; fi

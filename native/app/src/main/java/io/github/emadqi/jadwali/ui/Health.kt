@@ -298,7 +298,14 @@ fun HealthSheets(s: JSONObject, today: LocalDate, now: Int, open: HOpen?, setOpe
     val logs = s.arr("medLog").objects()
     when (val o = open) {
         null -> {}
-        is HOpen.MedForm -> MedFormSheet(o.med, o.template, today, onDismiss = { setOpen(null) }) { f ->
+        is HOpen.MedForm -> MedFormSheet(o.med, o.template, today, s.arr("meds").objects().map(::Med), onExpiryOnly = { m, exp, batch ->
+            setOpen(null)
+            save("تم تحديث صلاحية ${m.name}", null) {
+                val f = JSONObject().put("expiryDate", exp)
+                if (batch.isNotEmpty()) f.put("batch", batch)
+                Meds.saveMed(it, m.id, f, today)
+            }
+        }, onDismiss = { setOpen(null) }) { f ->
             setOpen(null)
             save(if (o.med != null) "تم حفظ الدواء" else "تمت إضافة الدواء", null) { Meds.saveMed(it, o.med?.id, f, today) }
         }

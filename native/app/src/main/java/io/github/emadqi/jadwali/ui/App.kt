@@ -146,6 +146,7 @@ private fun Main(s: JSONObject, store: Store) {
     val saveError by store.saveError.collectAsState()
     val backup = rememberBackup()
     val demo = rememberDemo(s)
+    WatchSync()
 
     var today by remember { mutableStateOf(LocalDate.now()) }
     var now by remember { mutableIntStateOf(nowMin()) }
