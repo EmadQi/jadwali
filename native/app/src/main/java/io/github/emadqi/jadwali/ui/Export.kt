@@ -343,7 +343,7 @@ private fun ExportDay(
                     Text(period.name, style = MaterialTheme.typography.titleSmall)
                 }
                 for (row in list.chunked(if (pairs) 2 else 1)) {
-                    Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min).then(mark(row.first().key)), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Row(Modifier.fillMaxWidth().fitHeight(if (pairs) 10.dp else 0.dp).then(mark(row.first().key)), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         for (it in row) Tile(it, status[it.key], ctx, Modifier.weight(1f).fillMaxHeight())
                         if (pairs && row.size == 1) Spacer(Modifier.weight(1f))
                     }
@@ -363,7 +363,7 @@ private fun ExportDay(
 @Composable
 private fun ExportGrid(s: JSONObject, today: LocalDate, ctxFor: (LocalDate) -> CardCtx) {
     val p = LocalPalette.current
-    Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    Row(Modifier.fillMaxWidth().fitHeight(8.dp * (T.WEEK.size - 1)), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         for (d in T.WEEK) {
             val date = T.dateOf(d, today)
             val ctx = ctxFor(date)

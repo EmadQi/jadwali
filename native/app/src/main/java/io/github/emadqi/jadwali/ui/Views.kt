@@ -100,7 +100,7 @@ fun CardsDay(s: JSONObject, date: LocalDate, today: LocalDate, now: Int, ctx: Ca
         for ((period, list) in groups) {
             item(key = "p:${period.name}") { PeriodTitle(period.icon, period.name, list.size) }
             items(list.chunked(2), key = { row -> row.joinToString { it.key } }) { row ->
-                Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min).padding(horizontal = 16.dp, vertical = 5.dp),
+                Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 5.dp).fitHeight(10.dp),
                     horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     for (it in row) Tile(it, status[it.key], ctx, Modifier.weight(1f).fillMaxHeight())
                     if (row.size == 1) Spacer(Modifier.weight(1f))

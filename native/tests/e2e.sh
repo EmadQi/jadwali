@@ -142,6 +142,10 @@ adb shell cmd uimode night yes
 screen view-list-dark "جدولي" "الفجر"
 adb shell cmd uimode night no
 
+step "بطاقة الجرعة: تنبيه الصلاحية يظهر على كل العروض والتصاميم"
+adb shell am force-stop "$PKG"
+run expiryNeverHidden CardTest
+
 step "البحث"
 adb shell am force-stop "$PKG"
 run searchFinds UiTest

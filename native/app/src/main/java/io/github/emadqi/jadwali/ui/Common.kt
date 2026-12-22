@@ -28,6 +28,8 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.layout.layout
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -245,3 +247,13 @@ fun FieldLabel(text: String) {
 
 @Composable
 fun SectionGap() = Spacer(Modifier.height(4.dp))
+
+/**
+ * بديل height(IntrinsicSize.Min) لصف فيه spacedBy: الصف ما يحسب المسافات بين عناصره وهو يقدّر الارتفاع،
+ * فالنص اللي ينزل سطر زيادة كان ينقص. spacing = مجموع المسافات بين العناصر.
+ */
+internal fun Modifier.fitHeight(spacing: Dp) = layout { m, c ->
+    val h = m.minIntrinsicHeight((c.maxWidth - spacing.roundToPx()).coerceAtLeast(0)).coerceIn(c.minHeight, c.maxHeight)
+    val box = m.measure(c.copy(minHeight = h, maxHeight = h))
+    layout(box.width, h) { box.place(0, 0) }
+}

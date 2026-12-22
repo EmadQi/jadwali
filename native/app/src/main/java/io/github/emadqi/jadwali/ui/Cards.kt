@@ -97,7 +97,7 @@ fun ItemCard(item: Item, status: Status?, ctx: CardCtx, modifier: Modifier = Mod
     val c = hex(item.color)
     val done = ctx.isDone(item)
     val st = if (done) null else status
-    Row(modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(8.dp),
+    Row(modifier.fillMaxWidth().fitHeight(8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.CenterVertically) {
         Column(
             Modifier.weight(1f).alpha(if (done || (status == Status.PAST && item !is Item.DoseItem)) 0.62f else 1f)
