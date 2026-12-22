@@ -23,6 +23,7 @@ import androidx.lifecycle.compose.LifecycleEventEffect
 import io.github.emadqi.jadwali.data.Sched
 import io.github.emadqi.jadwali.data.T
 import io.github.emadqi.jadwali.notify.Reminders
+import io.github.emadqi.jadwali.widget.JadwaliWidget
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -103,5 +104,30 @@ fun RemindersPanels(s: JSONObject, onSetting: (String, Any?) -> Unit) {
             if (lock) "اسم الدواء والموعد يطلع والجوال مقفل" else "مقفلة: يطلع «تذكير جرعة» بس، والتفاصيل بعد فتح القفل",
             lock,
         ) { onSetting("privacy", JSONObject(privacy.toString()).put("lockDetails", it)) }
+        val name = privacy.optBoolean("widgetMedName", true)
+        SwitchRow(
+            "اسم الدواء في الودجت",
+            if (name) "الجرعة الجاية تطلع باسم الدواء" else "يطلع وقت الجرعة بس، بدون اسم الدواء",
+            name,
+        ) { onSetting("privacy", JSONObject(privacy.toString()).put("widgetMedName", it)) }
+    }
+    WidgetPanel()
+}
+
+/** الودجت: زر يطلب من الشاشة الرئيسية تضيفه، ولو ما تدعم الطلب نشرح الطريقة */
+@Composable
+private fun WidgetPanel() {
+    val ctx = LocalContext.current
+    val p = LocalPalette.current
+    val toast = LocalToast.current
+    val scope = rememberCoroutineScope()
+    val manual = "اضغط مطولاً على مكان فاضي في الشاشة الرئيسية، ثم «الأدوات» (Widgets)، وابحث عن «جدولي الجديد»."
+    val count = remember { JadwaliWidget.ids(ctx).size }
+    Panel("الودجت") {
+        Text(if (count > 0) "مضاف على الشاشة الرئيسية ✓ يعرض مهام اليوم والجرعة الجاية." else "مهام اليوم والجرعة الجاية على الشاشة الرئيسية، بدون ما تفتح التطبيق.",
+            style = MaterialTheme.typography.bodyMedium)
+        if (remember { JadwaliWidget.canPin(ctx) }) Action(Ic.Plus, if (count > 0) "أضف ودجت ثاني" else "أضف الودجت للشاشة الرئيسية") {
+            if (!runCatching { JadwaliWidget.pin(ctx) }.getOrDefault(false)) scope.launch { toast.showSnackbar(manual) }
+        } else Text(manual, style = MaterialTheme.typography.bodySmall, color = p.muted)
     }
 }

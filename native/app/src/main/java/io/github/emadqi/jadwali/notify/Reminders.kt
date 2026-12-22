@@ -27,6 +27,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableStateFlow
+import io.github.emadqi.jadwali.widget.JadwaliWidget
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.launch
@@ -183,6 +184,7 @@ object Reminders {
         // المستحق بالقواعد القديمة أول، عشان ما يضيع تنبيه لو تزامن مع الحفظ
         run(c)
         save(c, "rules", rules)
+        JadwaliWidget.save(c, s, today)
         val keys = rules.map { it.getString("key") }.toSet() + "test"
         val done = done(c)
         save(c, "extra", list(c, "extra").filter { it.getString("key") in keys && it.getString("id") !in done })
@@ -273,6 +275,16 @@ object Reminders {
     @Synchronized
     fun hasRules(c: Context) = list(c, "rules").isNotEmpty()
 
+    /** الجرعة الجاية بس (للودجت): اللي ما تسجّلت، أو المؤجلة بـ«ذكّرني» */
+    @Synchronized
+    fun nextDose(c: Context): JSONObject? {
+        val now = System.currentTimeMillis()
+        val done = done(c)
+        val ok = { it: JSONObject -> it.optString("kind") == "dose" && it.getString("key") != "test" && it.getString("id") !in done }
+        val rules = each(c, day(now)) { s -> listOfNotNull(s.firstOrNull { it.getLong("due") > now && ok(it) }) }
+        return (rules + list(c, "extra").filter(ok)).minByOrNull { it.getLong("due") }
+    }
+
     private fun dismiss(c: Context, id: String) = NotificationManagerCompat.from(c).cancel(id, NOTIFICATION_ID)
 
     private fun alarmIntent(c: Context) = PendingIntent.getBroadcast(
@@ -281,6 +293,11 @@ object Reminders {
     )
 
     private fun arm(c: Context, now: Long) {
+        armAlarm(c, now)
+        try { JadwaliWidget.refresh(c) } catch (e: Exception) { Log.e(TAG, "widget refresh failed", e) }
+    }
+
+    private fun armAlarm(c: Context, now: Long) {
         val am = c.getSystemService(AlarmManager::class.java)
         val pi = alarmIntent(c)
         val at = (if (isOn(c)) next(c, now)?.getLong("due") else null) ?: return am.cancel(pi)

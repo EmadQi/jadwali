@@ -163,6 +163,14 @@ run demoClear UiTest
 adb shell am force-stop "$PKG"
 run demoClearedAfterRestart UiTest
 
+step "الودجت: يعرض مهام اليوم والجرعة الجاية، ويتحدّث بعد «تم» (نهاري وليلي)"
+for mode in dark light; do
+  adb shell am force-stop "$PKG"
+  adb shell cmd uimode night $([ $mode = dark ] && echo yes || echo no)
+  run widgetShowsToday WidgetTest
+  adb exec-out cat "/sdcard/Android/data/$PKG/files/widget.png" > "$OUT/widget-$mode.png"
+done
+
 step "التنبيهات: مقفلة وقت التجربة، وبعد التشغيل تنبيه جرعة حقيقي و«أخذتها» منه، وبعد القتل باقية"
 adb shell am force-stop "$PKG"
 run offByDefault NotifyTest
