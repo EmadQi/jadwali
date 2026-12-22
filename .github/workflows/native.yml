@@ -122,23 +122,34 @@ jobs:
 
   # نسخة التجربة في Releases (pre-release باسم jadwali-next)، بعد ما تنجح كل اختبارات المحاكي.
   # تنزل من رابط ثابت، وتنرسل لعماد من الجلسة (ملفات Artifacts ما تنزل من هناك). ما تتعلّم «Latest».
+  # النسخة الموقّعة توصل لجلسة Claude عن طريق السجل، مشفّرة بمفتاح عام (native/tests/apk-transfer.pub)
+  # مفتاحه الخاص في الجلسة بس. ما فيه أي رابط أو Release علني (قرار عماد 19 ديسمبر).
   publish:
-    name: نسخة التجربة في Releases
+    name: نسخة التجربة (مشفّرة في السجل)
     needs: [build, test]
     if: github.event_name == 'push' && github.ref != 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
       contents: write
     steps:
+      - uses: actions/checkout@v6
+        with:
+          sparse-checkout: native/tests/apk-transfer.pub
+          sparse-checkout-cone-mode: false
       - uses: actions/download-artifact@v8
         with:
           name: jadwali-next-apk
           path: apk
+      # الإصدار العلني القديم (jadwali-next) ينشال لو موجود
       - env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
-        run: |
-          printf 'نسخة تجريبية من «جدولي الجديد» (تتثبت جنب التطبيق الحالي).\nآخر تحديث: %s\n' "${GITHUB_SHA::7}" > notes.md
-          gh release view jadwali-next > /dev/null 2>&1 || gh release create jadwali-next --prerelease --latest=false --target "$GITHUB_SHA" --title "جدولي الجديد (تجربة)" --notes-file notes.md
-          gh release edit jadwali-next --prerelease --latest=false --notes-file notes.md
-          gh release upload jadwali-next apk/jadwali-next.apk --clobber
+        run: gh release delete jadwali-next --yes --cleanup-tag || true
+      - run: |
+          openssl rand 32 > k.bin
+          openssl enc -aes-256-cbc -pbkdf2 -iter 100000 -salt -in apk/jadwali-next.apk -out apk.enc -pass file:k.bin
+          openssl pkeyutl -encrypt -pubin -inkey native/tests/apk-transfer.pub -pkeyopt rsa_padding_mode:oaep -pkeyopt rsa_oaep_md:sha256 -in k.bin -out k.enc
+          rm k.bin
+          echo "APK-SHA256 $(sha256sum apk/jadwali-next.apk | cut -d' ' -f1)"
+          echo "APK-KEY $(base64 -w 0 k.enc)"
+          echo "APK-BEGIN"; base64 -w 0 apk.enc; echo; echo "APK-END"

@@ -1,0 +1,13 @@
+# خريطة Graphify للكود بس: بدون الخطوط والصور وملفات الاختبار الكبيرة والمكتبات
+native/app/src/main/assets/
+native/app/src/test/resources/
+native/app/src/androidTest/assets/
+native/licenses/
+www/licenses/
+www/vendor/
+www/fonts/
+android/app/src/main/assets/
+**/build/
+node_modules/
+.claude/skills/
+out/

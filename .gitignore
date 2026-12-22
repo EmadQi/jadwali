@@ -9,3 +9,7 @@ test-output/
 *.jks
 # خط ثمانية: ينزل وقت بناء APK بس (رخصته تمنع رفعه في مكان عام)
 www/fonts/thmanyah-*
+/out/
+
+# خريطة Graphify (تنرسم محليًا في كل جلسة)
+graphify-out/
