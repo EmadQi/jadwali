@@ -6,6 +6,8 @@ plugins {
 
 // رقم النسخة = عدد الـ commits (يزيد دائماً، وأكبر من رقم التطبيق القديم 1.0.x)
 val code = (System.getenv("VERSION_CODE") ?: "1").toInt()
+// نسخة التبديل: تتثبت فوق التطبيق القديم (نفس معرّفه) وتاخذ بياناته. بدونها: نسخة التجربة جنبه
+val switchOver = System.getenv("JADWALI_SWITCH") == "true"
 val keystorePath: String? = System.getenv("KEYSTORE_FILE")
 
 android {
@@ -15,9 +17,9 @@ android {
     }
 
     defaultConfig {
-        // وقت التجربة: معرّف مختلف عشان يتثبت جنب التطبيق الحالي (io.github.emadqi.jadwali) بدون ما يلمسه.
-        // يوم التبديل يرجع للمعرّف الأصلي (شوف CLAUDE.md)
-        applicationId = "io.github.emadqi.jadwali.next"
+        // نسخة التجربة لها معرّف مختلف عشان تتثبت جنب التطبيق الحالي بدون ما تلمسه (شوف data/Switch.kt)
+        applicationId = if (switchOver) "io.github.emadqi.jadwali" else "io.github.emadqi.jadwali.next"
+        resValue("string", "app_name", if (switchOver) "جدولي" else "جدولي الجديد")
         minSdk = 26
         targetSdk = 37
         versionCode = code
@@ -48,7 +50,7 @@ android {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
-    buildFeatures { compose = true }
+    buildFeatures { compose = true; resValues = true }
     testOptions { unitTests.isReturnDefaultValues = true }
 }
 

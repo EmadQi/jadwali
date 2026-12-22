@@ -68,6 +68,7 @@ class UiTest {
         waitFor(hasText("مهمة جديدة"))
         rule.onNode(hasSetTextAction() and hasText("العنوان")).performTextInput("مهمة المحاكي")
         rule.onNodeWithText("بدون وقت محدد").performClick()
+        rule.waitUntil("«بدون وقت محدد» ما اشتغل", 10_000) { rule.onAllNodesWithText("النهاية (اختياري)").fetchSemanticsNodes().isEmpty() }
         rule.onNodeWithText("إضافة المهمة").performScrollTo().performClick()
         waitFor(hasText("تمت إضافة المهمة"))
 

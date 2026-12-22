@@ -5,6 +5,7 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import io.github.emadqi.jadwali.data.Switch
 import io.github.emadqi.jadwali.notify.Reminders
 import io.github.emadqi.jadwali.ui.App
 import org.json.JSONObject
@@ -15,6 +16,7 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         Reminders.watch(this)
         if (savedInstanceState == null) opened(intent)
+        Switch.loadNotice(this)
         setContent { App() }
     }
 

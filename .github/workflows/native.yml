@@ -49,19 +49,28 @@ jobs:
       - name: البناء
         env:
           KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-        run: ./gradlew --no-daemon assembleDebug assembleDebugAndroidTest ${KEYSTORE_FILE:+assembleRelease}
+        run: |
+          ./gradlew --no-daemon assembleDebug assembleDebugAndroidTest ${KEYSTORE_FILE:+assembleRelease}
+          if [ -n "${KEYSTORE_FILE:-}" ]; then
+            mkdir -p out && cp app/build/outputs/apk/release/app-release.apk out/jadwali-next.apk
+            # نسخة التبديل: بمعرّف التطبيق القديم، تتثبت فوقه وتاخذ بياناته
+            JADWALI_SWITCH=true ./gradlew --no-daemon assembleRelease
+            cp app/build/outputs/apk/release/app-release.apk out/jadwali.apk
+          fi
       - name: تجهيز الملفات
         run: |
-          mkdir out
+          mkdir -p out
           cp app/build/outputs/apk/debug/app-debug.apk out/
           cp app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk out/
           if [ -n "${KEYSTORE_FILE:-}" ]; then
-            cp app/build/outputs/apk/release/app-release.apk out/jadwali-next.apk
             $ANDROID_HOME/build-tools/$(ls $ANDROID_HOME/build-tools | sort -V | tail -1)/apksigner verify --print-certs out/jadwali-next.apk | grep -i "SHA-256"
             # بيانات الصحة ما تطلع من الجوال: ما فيه إنترنت، ولا كتابة في Health Connect
             perms=$($ANDROID_HOME/build-tools/$(ls $ANDROID_HOME/build-tools | sort -V | tail -1)/aapt2 dump permissions out/jadwali-next.apk)
             echo "$perms"
             if echo "$perms" | grep -qE "permission\.(INTERNET|ACCESS_NETWORK_STATE)|health\.WRITE"; then echo "::error::صلاحية ممنوعة في النسخة"; exit 1; fi
+            AAPT=$ANDROID_HOME/build-tools/$(ls $ANDROID_HOME/build-tools | sort -V | tail -1)/aapt2
+            $AAPT dump badging out/jadwali.apk | grep "^package: name='io.github.emadqi.jadwali' "
+            [ "$($AAPT dump permissions out/jadwali.apk | sed 's/jadwali.next/jadwali/g')" = "$(echo "$perms" | sed 's/jadwali.next/jadwali/g')" ] || { echo "::error::صلاحيات النسختين تختلف"; exit 1; }
           fi
           ls -l out
       - name: تشفير النسخ
@@ -91,6 +100,9 @@ jobs:
       - name: فك النسخ
         env: { KEYSTORE_BASE64: "${{ secrets.ANDROID_KEYSTORE_BASE64 }}" }
         run: bash native/tests/bundle.sh open enc/bundle.enc apk && ls -l apk
+      - name: آخر إصدار من التطبيق القديم (لتجربة التبديل)
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: gh release download v1.0.63 -R "$GITHUB_REPOSITORY" -p jadwali.apk -O apk/old.apk
       - name: تسريع المحاكي
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
@@ -109,7 +121,7 @@ jobs:
       - name: صور مصغّرة في السجل
         if: always() && matrix.api == '35'
         run: |
-          for f in view-cards view-grid view-list view-list-dark export-day export-pdf export-week demo issues measures watch-card scan-review widget-light widget-dark; do
+          for f in switch switch-home switch-old view-cards view-grid view-list view-list-dark export-day export-pdf export-week demo issues measures watch-card scan-review widget-light widget-dark; do
             [ -f "test-output/$f.png" ] || continue
             # ffmpeg يصغّرها لو موجود، وإلا الصورة الأصلية
             if command -v ffmpeg > /dev/null && ffmpeg -loglevel error -y -i "test-output/$f.png" -vf scale=360:-1 -q:v 6 "/tmp/$f.jpg"; then img="/tmp/$f.jpg"; else img="test-output/$f.png"; fi
@@ -127,6 +139,9 @@ jobs:
   publish:
     name: نسخة التجربة (مشفّرة في السجل)
     needs: [build, test]
+    strategy:
+      matrix:
+        apk: [jadwali-next, jadwali]
     if: github.event_name == 'push' && github.ref != 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
@@ -152,9 +167,9 @@ jobs:
         run: gh release delete jadwali-next --yes --cleanup-tag || true
       - run: |
           openssl rand 32 > k.bin
-          openssl enc -aes-256-cbc -pbkdf2 -iter 100000 -salt -in apk/jadwali-next.apk -out apk.enc -pass file:k.bin
+          openssl enc -aes-256-cbc -pbkdf2 -iter 100000 -salt -in apk/${{ matrix.apk }}.apk -out apk.enc -pass file:k.bin
           openssl pkeyutl -encrypt -pubin -inkey native/tests/apk-transfer.pub -pkeyopt rsa_padding_mode:oaep -pkeyopt rsa_oaep_md:sha256 -in k.bin -out k.enc
           rm k.bin
-          echo "APK-SHA256 $(sha256sum apk/jadwali-next.apk | cut -d' ' -f1)"
+          echo "APK-SHA256 $(sha256sum apk/${{ matrix.apk }}.apk | cut -d' ' -f1)"
           echo "APK-KEY $(base64 -w 0 k.enc)"
           echo "APK-BEGIN"; base64 -w 0 apk.enc; echo; echo "APK-END"

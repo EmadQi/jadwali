@@ -148,6 +148,13 @@ fun SaveErrorBar(text: String, onRetry: () -> Unit, onBackup: () -> Unit, modifi
     }
 }
 
+/** نتيجة نقل البيانات من التطبيق القديم (تطلع مرة وحدة) */
+@Composable
+fun SwitchDialog(text: String, onOk: () -> Unit) = AlertDialog(
+    onDismissRequest = {}, title = { Text("أهلاً بك في جدولي") }, text = { Text(text) },
+    confirmButton = { Button(onClick = onOk) { Text("تمام") } },
+)
+
 /** عناصر فيها تاريخ أو وقت تالف: ما ننبّه عليها، ولازم المستخدم يعرف */
 @Composable
 fun IssuesBar(items: List<String>) {

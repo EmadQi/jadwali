@@ -29,11 +29,26 @@ class Store(private val ctx: Context, private val db: JadwaliDb) {
 
     suspend fun load(): JSONObject = lock.withLock {
         _state.value?.let { return it }
-        val fromDb = read()
-        val s = fromDb ?: Model.defaults()
-        if (fromDb != null) for (k in Model.ORDER) written[k] = str(s.get(k))
+        first()
+    }
+
+    /** أول قراءة (والقفل ممسوك): من القاعدة، أو من التطبيق القديم في نسخة التبديل، أو بداية جديدة */
+    private suspend fun first(): JSONObject {
+        read()?.let { s ->
+            for (k in Model.ORDER) written[k] = str(s.get(k))
+            _state.value = s
+            return s
+        }
+        val old = Switch.read(ctx)
+        val s = (old as? Switch.Old.Data)?.state ?: Model.defaults()
         _state.value = s
-        s
+        when (old) {
+            // لو فشل الحفظ: الشريط الأحمر يطلع، والقاعدة تبقى فاضية فنحاول من جديد في الفتحة الجاية
+            is Switch.Old.Data -> (write(s, full = true) as? Result.Ok)?.let { Switch.setNotice(ctx, Switch.okText(it.counts)) }
+            is Switch.Old.Unreadable -> Switch.setNotice(ctx, Switch.failText(old.why))
+            Switch.Old.None -> {}
+        }
+        return s
     }
 
     /** يقرا كل شي من القاعدة. null لو القاعدة فاضية (أول مرة) */
@@ -60,7 +75,7 @@ class Store(private val ctx: Context, private val db: JadwaliDb) {
 
     /** تعديل عادي: mutate يغيّر نسخة من الحالة، وبعدها نحفظ ونتأكد */
     suspend fun update(mutate: (JSONObject) -> Unit): Result = lock.withLock {
-        val cur = _state.value ?: read() ?: Model.defaults()
+        val cur = _state.value ?: first()
         val next = JSONObject(cur.toString())
         mutate(next)
         _state.value = next

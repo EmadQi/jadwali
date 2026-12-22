@@ -218,6 +218,8 @@ if [ -n "$RELEASE" ] && [ -f "$RELEASE" ]; then
   screen release "جدولي" "خط زمني" "إضافة مهمة"
 fi
 
+if [ -f apk/old.apk ] && [ -f apk/jadwali.apk ]; then bash native/tests/switch.sh apk/old.apk apk/jadwali.apk || fail=1; fi
+
 echo
 [ $fail = 0 ] && echo "كل الاختبارات نجحت" || echo "فيه اختبارات فشلت"
 exit $fail

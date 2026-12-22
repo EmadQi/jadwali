@@ -68,6 +68,9 @@ import io.github.emadqi.jadwali.data.objects
 import io.github.emadqi.jadwali.data.Issues
 import io.github.emadqi.jadwali.data.Sched
 import io.github.emadqi.jadwali.data.Store
+import io.github.emadqi.jadwali.data.Switch
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import io.github.emadqi.jadwali.notify.Reminders
 import io.github.emadqi.jadwali.data.T
 import io.github.emadqi.jadwali.data.Task
@@ -108,6 +111,12 @@ fun App() {
     val dark = when (theme) { "dark" -> true; "light" -> false; else -> isSystemInDarkTheme() }
     val design = Design.of(s?.let { Sched.settings(it).str("design") })
     val toast = remember { SnackbarHostState() }
+    val notice by Switch.notice.collectAsState()
+    val remindersTick by Reminders.changed.collectAsState()
+    val askNotify = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { Reminders.changed.value++ }
+    LaunchedEffect(remindersTick, notice) {
+        if (notice == null && Reminders.shouldAsk(ctx)) askNotify.launch(android.Manifest.permission.POST_NOTIFICATIONS)
+    }
     // أيقونات شريط الحالة: غامقة فوق خلفية فاتحة (زجاج النهاري)، وفاتحة فوق الشريط الغامق (رمل وقهوة)
     val activity = LocalContext.current as? android.app.Activity
     SideEffect {
@@ -130,6 +139,7 @@ fun App() {
                 }
             }) {
                 if (s != null) Main(s, store)
+                notice?.let { SwitchDialog(it) { Switch.setNotice(ctx, null) } }
                 SnackbarHost(toast, Modifier.align(Alignment.BottomCenter).windowInsetsPadding(WindowInsets.navigationBars).padding(bottom = 150.dp)) {
                     Snackbar(it, containerColor = LocalPalette.current.text, contentColor = LocalPalette.current.bg)
                 }

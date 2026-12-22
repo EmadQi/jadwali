@@ -21,6 +21,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import io.github.emadqi.jadwali.data.Sched
+import io.github.emadqi.jadwali.data.Switch
 import io.github.emadqi.jadwali.data.T
 import io.github.emadqi.jadwali.notify.Reminders
 import io.github.emadqi.jadwali.widget.JadwaliWidget
@@ -62,10 +63,11 @@ fun RemindersPanels(s: JSONObject, onSetting: (String, Any?) -> Unit) {
     fun openSystem() = ctx.startActivity(Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, ctx.packageName))
 
     val st = status
+    val main = Switch.isMain(ctx)
     Panel("التنبيهات") {
         val on = st?.on == true
         SwitchRow(
-            "تنبيهات جدولي الجديد",
+            if (main) "تنبيهات جدولي" else "تنبيهات جدولي الجديد",
             "الجرعات والمواعيد والقياسات والمهام، حتى والتطبيق مقفل",
             on,
         ) { want ->
@@ -77,6 +79,7 @@ fun RemindersPanels(s: JSONObject, onSetting: (String, Any?) -> Unit) {
         Text(
             when {
                 st == null -> ""
+                !on && main -> "مقفلة: ما يوصلك أي تذكير."
                 !on -> "وقت التجربة: التطبيق الحالي للحين ينبّهك، فلو شغّلتها هنا يجيك كل تنبيه مرتين."
                 !st.allowed -> "إذن التنبيهات مقفل من الجوال، فما راح يوصلك تذكير."
                 st.next != null -> nextText(st.next)
@@ -92,7 +95,7 @@ fun RemindersPanels(s: JSONObject, onSetting: (String, Any?) -> Unit) {
                     toast.showSnackbar("اقفل الشاشة، يوصلك تنبيه بعد 10 ثواني")
                 }
             }
-            Text("لو تأخرت التنبيهات: من إعدادات الجوال > البطارية، خل «جدولي الجديد» بدون قيود. و«إيقاف إجباري» للتطبيق يوقفها لين تفتحه.",
+            Text("لو تأخرت التنبيهات: من إعدادات الجوال > البطارية، خل «${if (main) "جدولي" else "جدولي الجديد"}» بدون قيود. و«إيقاف إجباري» للتطبيق يوقفها لين تفتحه.",
                 style = MaterialTheme.typography.bodySmall, color = p.muted)
         }
     }

@@ -112,9 +112,11 @@ fun SettingsScreen(s: JSONObject, onSetting: (String, Any?) -> Unit, onPrayer: (
             Action(Ic.Note, "راسل المبرمج") { feedback = true }
         }
         Panel("عن التطبيق") {
-            Text("جدولي الجديد ${BuildConfigInfo.version(androidx.compose.ui.platform.LocalContext.current)}", style = MaterialTheme.typography.bodyMedium)
-            Text("نسخة تجريبية تتثبت جنب التطبيق الحالي. بياناتك ما تطلع من الجوال، والتطبيق ما فيه صلاحية إنترنت. " +
-                "التنبيهات مقفلة هنا إلا لو شغّلتها من «التنبيهات» فوق.", style = MaterialTheme.typography.bodySmall, color = p.muted)
+            val c = androidx.compose.ui.platform.LocalContext.current
+            val main = io.github.emadqi.jadwali.data.Switch.isMain(c)
+            Text("${if (main) "جدولي" else "جدولي الجديد"} ${BuildConfigInfo.version(c)}", style = MaterialTheme.typography.bodyMedium)
+            Text("بياناتك ما تطلع من الجوال، والتطبيق ما فيه صلاحية إنترنت." + if (main) "" else
+                " نسخة تجريبية تتثبت جنب التطبيق الحالي، والتنبيهات مقفلة هنا إلا لو شغّلتها من «التنبيهات» فوق.", style = MaterialTheme.typography.bodySmall, color = p.muted)
         }
         Spacer(Modifier.height(24.dp))
     }

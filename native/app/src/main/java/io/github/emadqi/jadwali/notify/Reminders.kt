@@ -22,6 +22,7 @@ import io.github.emadqi.jadwali.data.Med
 import io.github.emadqi.jadwali.data.Rules
 import io.github.emadqi.jadwali.data.Sched
 import io.github.emadqi.jadwali.data.Store
+import io.github.emadqi.jadwali.data.Switch
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.FlowPreview
@@ -75,8 +76,15 @@ object Reminders {
     fun token(c: Context): String = prefs(c).getString("token", null)
         ?: java.util.UUID.randomUUID().toString().also { prefs(c).edit().putString("token", it).commit() }
 
-    /** مشغّلة من الإعدادات (وقت التجربة الافتراضي مقفلة) */
-    fun isOn(c: Context) = prefs(c).getBoolean("on", false)
+    /** مشغّلة من الإعدادات. الافتراضي: مقفلة في نسخة التجربة (القديم ينبّه)، ومشغّلة في الأساسية */
+    fun isOn(c: Context) = prefs(c).getBoolean("on", Switch.isMain(c))
+
+    /** أول مرة يصير فيه شي ينبّه عنه وما عندنا الإذن: نطلبه مرة وحدة (النسخة الأساسية) */
+    fun shouldAsk(c: Context): Boolean {
+        if (Build.VERSION.SDK_INT < 33 || !Switch.isMain(c) || !isOn(c) || prefs(c).getBoolean("asked", false) || !hasRules(c)) return false
+        if (c.checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) == android.content.pm.PackageManager.PERMISSION_GRANTED) return false
+        return prefs(c).edit().putBoolean("asked", true).commit()
+    }
 
     fun setOn(c: Context, on: Boolean) {
         prefs(c).edit().putBoolean("on", on).commit()
@@ -391,6 +399,9 @@ class ReminderReceiver : BroadcastReceiver() {
                 when (intent.action) {
                     Reminders.ACTION_TAKEN -> item?.let { Reminders.taken(context, it) }
                     Reminders.ACTION_SNOOZE -> item?.let { Reminders.addExtra(context, it) }
+                    // بعد التحديث: القواعد من البيانات من جديد (وفي التبديل تنتقل بيانات القديم هنا، قبل ما ينفتح التطبيق)
+                    Intent.ACTION_MY_PACKAGE_REPLACED -> try { Reminders.sync(context, runBlocking { Store.get(context).load() }) }
+                        catch (e: Exception) { Log.e("JadwaliReminders", "replaced", e); Reminders.run(context) }
                     else -> Reminders.run(context)
                 }
             } catch (e: Exception) {
