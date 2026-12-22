@@ -1,0 +1,35 @@
+# رابط تحميل خاص لعماد (طلبه 22 ديسمبر): مسودة إصدار (draft) ما يشوفها ولا ينزّل منها إلا اللي له صلاحية تعديل المستودع.
+# لا تشيل --draft: النشر يخلي النسخة علنية (قرار عماد: ما فيه نسخة علنية).
+# لنسخة جديدة: بدّل الرقم والبصمة بعد نجاح native.yml ومعاينة الصور.
+name: رابط تحميل خاص
+on:
+  push:
+    paths: ['.github/workflows/link.yml']
+permissions:
+  contents: write
+  actions: read
+env:
+  VERSION: 2.0.105
+  SHA256: 44d18e02a47b6ee7c4c7cbdd2904690a22d3bb3123b39670cebf690604c02845
+jobs:
+  link:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: فك النسخة والتأكد من البصمة
+        env:
+          GH_TOKEN: ${{ github.token }}
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: |
+          id=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=jadwali-next-bundle&per_page=1" --jq '.artifacts[0].id')
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > a.zip && unzip -q a.zip && bash native/tests/bundle.sh open bundle.enc apk
+          mv apk/jadwali-next.apk "jadwali-$VERSION.apk"
+          echo "$SHA256  jadwali-$VERSION.apk" | sha256sum -c
+      - name: المسودة
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh release delete jadwali-next-private --yes 2>/dev/null || true
+          gh release create jadwali-next-private "jadwali-$VERSION.apk" --draft --prerelease --title "جدولي الجديد $VERSION (تجربة خاصة، لا تنشرها)" --notes "نسخة تجربة لعماد. تبقى مسودة."
+          gh api "repos/$GITHUB_REPOSITORY/releases?per_page=10" --jq '.[]|select(.tag_name=="jadwali-next-private")|"LINK draft=\(.draft) \(.html_url) \(.assets[0].browser_download_url) \(.assets[0].size)"'
