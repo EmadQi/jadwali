@@ -27,6 +27,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import io.github.emadqi.jadwali.data.Backup
 import io.github.emadqi.jadwali.data.Counts
+import io.github.emadqi.jadwali.data.Demo
 import io.github.emadqi.jadwali.data.Model
 import io.github.emadqi.jadwali.data.Store
 import kotlinx.coroutines.Dispatchers
@@ -88,7 +89,8 @@ fun rememberBackup(): BackupActions {
             dlg = Dlg.Busy("أحفظ النسخة…")
             val ok = withContext(Dispatchers.Default) {
                 runCatching {
-                    val s = store.state.value ?: Model.defaults()
+                    // وقت التجربة نحفظ بيانات المستخدم الأصلية، مو التجريبية
+                    val s = store.state.value?.let { Demo.real(ctx, it)!! } ?: Model.defaults()
                     var text = Backup.export(s, Instant.now().toString())
                     if (pass != null) text = Backup.encrypt(text, pass).toString()
                     ctx.contentResolver.openOutputStream(uri, "wt")!!.use { it.write(text.toByteArray(Charsets.UTF_8)) }
@@ -179,5 +181,8 @@ fun rememberBackup(): BackupActions {
             confirmButton = { Button(onClick = { dlg = null }) { Text("تمام") } },
         )
     }
-    return remember { BackupActions(startImport = { pickFile.launch(arrayOf("*/*")) }, startExport = { dlg = Dlg.ExportChoice }) }
+    return remember { BackupActions(startImport = {
+        if (Demo.isOn(store.state.value)) dlg = Dlg.Message("امسح البيانات التجريبية أول", "بياناتك الأصلية محفوظة على جنب. امسح التجريبية من الإعدادات، وبعدها استورد النسخة.")
+        else pickFile.launch(arrayOf("*/*"))
+    }, startExport = { dlg = Dlg.ExportChoice }) }
 }

@@ -17,6 +17,7 @@ import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import io.github.emadqi.jadwali.MainActivity
 import io.github.emadqi.jadwali.R
+import io.github.emadqi.jadwali.data.Demo
 import io.github.emadqi.jadwali.data.Med
 import io.github.emadqi.jadwali.data.Rules
 import io.github.emadqi.jadwali.data.Sched
@@ -169,7 +170,9 @@ object Reminders {
 
     /** القواعد من البيانات (بعد كل حفظ، ووقت فتح التطبيق). */
     @Synchronized
-    fun sync(c: Context, s: JSONObject) {
+    fun sync(c: Context, state: JSONObject) {
+        // وقت البيانات التجريبية تبقى التنبيهات على بيانات المستخدم الأصلية
+        val s = Demo.real(c, state) ?: return
         val today = LocalDate.now()
         val rules = Rules.build(s, today)
         val p = Sched.settings(s).optJSONObject("privacy")
@@ -205,7 +208,7 @@ object Reminders {
             store.load()
             drain(app)
             store.state.filterNotNull().debounce(400).collect {
-                try { sync(app, it) } catch (e: Exception) { Log.e(TAG, "sync failed", e) }
+                try { drain(app); sync(app, it) } catch (e: Exception) { Log.e(TAG, "sync failed", e) }
             }
         }
     }
@@ -234,7 +237,8 @@ object Reminders {
         val items = synchronized(this) { list(c, "pending") }
         if (items.isEmpty()) return
         val store = Store.get(c)
-        store.load()
+        // وقت التجربة تبقى معلّقة، وتنتقل لبيانات المستخدم بعد ما يمسح التجريبية
+        if (Demo.isOn(store.load())) return
         val r = store.update { s ->
             for (it in items) {
                 val medId = it.getString("key").removePrefix("med:")

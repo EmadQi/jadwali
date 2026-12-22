@@ -153,6 +153,16 @@ for f in export-day export-pdf export-week; do
   adb exec-out cat "/sdcard/Android/data/$PKG/files/$f.png" > "$OUT/$f.png" && [ -s "$OUT/$f.png" ] && echo "✓ $f" || bad "ملف $f ما طلع"
 done
 
+step "البيانات التجريبية: تحميل، وقتل، ومسح، وبيانات المستخدم ترجع كما هي"
+adb shell am force-stop "$PKG"
+run demoLoad UiTest
+adb shell am force-stop "$PKG"
+screen demo "جدولي" "بيانات تجريبية"
+adb shell am force-stop "$PKG"
+run demoClear UiTest
+adb shell am force-stop "$PKG"
+run demoClearedAfterRestart UiTest
+
 step "التنبيهات: مقفلة وقت التجربة، وبعد التشغيل تنبيه جرعة حقيقي و«أخذتها» منه، وبعد القتل باقية"
 adb shell am force-stop "$PKG"
 run offByDefault NotifyTest

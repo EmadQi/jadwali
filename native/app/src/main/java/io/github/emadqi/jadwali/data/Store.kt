@@ -68,11 +68,11 @@ class Store(private val ctx: Context, private val db: JadwaliDb) {
     }
 
     /** يستبدل كل البيانات بنسخة مستوردة (بعد تحويلها للشكل الحالي)، ويتأكد إنها وصلت */
-    suspend fun replaceAll(data: JSONObject): Result = lock.withLock {
+    suspend fun replaceAll(data: JSONObject, keepCurrent: Boolean = true): Result = lock.withLock {
         val next = Model.normalize(data)
-        // نحتفظ بالبيانات الحالية احتياطاً قبل الاستبدال
+        // نحتفظ بالبيانات الحالية احتياطاً قبل الاستبدال (Demo عنده ملفه، فما يكتب فوق هذا)
         val current = _state.value
-        if (current != null && !sameJson(current, Model.defaults())) {
+        if (keepCurrent && current != null && !sameJson(current, Model.defaults())) {
             try { writeFileSafely(File(ctx.filesDir, BEFORE_IMPORT), current.toString()) }
             catch (e: Exception) { return@withLock Result.Failed("ما قدرت أحفظ نسخة من بياناتك الحالية قبل الاستيراد، فوقفت. ما تغيّر شي.") }
         }

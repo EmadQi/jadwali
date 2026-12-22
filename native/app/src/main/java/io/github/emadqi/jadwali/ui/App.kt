@@ -58,6 +58,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import io.github.emadqi.jadwali.data.Item
+import io.github.emadqi.jadwali.data.Demo
 import io.github.emadqi.jadwali.data.Med
 import io.github.emadqi.jadwali.data.Appt
 import io.github.emadqi.jadwali.data.Dose
@@ -144,6 +145,7 @@ private fun Main(s: JSONObject, store: Store) {
     val toast = LocalToast.current
     val saveError by store.saveError.collectAsState()
     val backup = rememberBackup()
+    val demo = rememberDemo(s)
 
     var today by remember { mutableStateOf(LocalDate.now()) }
     var now by remember { mutableIntStateOf(nowMin()) }
@@ -268,6 +270,7 @@ private fun Main(s: JSONObject, store: Store) {
         saveError?.let { msg ->
             SaveErrorBar(msg, onRetry = { scope.launch { store.retry() } }, onBackup = { backup.startExport() }, modifier = Modifier.padding(12.dp))
         }
+        if (!settingsOpen && Demo.isOn(s)) DemoBar(demo)
         if (settingsOpen) {
             Spacer(Modifier.height(12.dp))
             SettingsScreen(s,
@@ -280,7 +283,7 @@ private fun Main(s: JSONObject, store: Store) {
                         if (k == "city") pr.put("mode", "city")
                     }
                 },
-                onLayers = { open = Open.Layers })
+                onLayers = { open = Open.Layers }, demo = demo)
         } else if (tab == "health") {
             val zoom = ZOOM[st.str("healthSize")] ?: 1f
             val d = LocalDensity.current

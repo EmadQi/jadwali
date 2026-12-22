@@ -18,6 +18,7 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import io.github.emadqi.jadwali.data.Demo
 import io.github.emadqi.jadwali.data.Model
 import io.github.emadqi.jadwali.data.Sched
 import io.github.emadqi.jadwali.data.Store
@@ -271,6 +272,42 @@ class UiTest {
         pdfPage(await("jadwali-day-$today", ".pdf"), "export-pdf.png")
         rule.onNodeWithText("الأسبوع كامل").performClick()
         pdfPage(await("jadwali-week-", ".pdf"), "export-week.png")
+    }
+
+    /** البيانات التجريبية: التحميل من الإعدادات، وبيانات المستخدم محفوظة في ملفها */
+    @Test fun demoLoad() {
+        val mine = seed()
+        runBlocking { assertTrue(Store.get(ctx).replaceAll(mine) is Store.Result.Ok) }
+        waitFor(hasText("دواء المحاكي"))
+        rule.onNodeWithContentDescription("الإعدادات").performClick()
+        waitFor(hasText("تحميل بيانات تجريبية"))
+        rule.onNodeWithText("تحميل بيانات تجريبية").performScrollTo().performClick()
+        waitFor(hasText("تحميل"))
+        rule.onNodeWithText("تحميل").performClick()
+        rule.waitUntil(30_000) { Demo.isOn(runBlocking { Store.get(ctx).read() }) }
+        val real = Demo.real(ctx, runBlocking { Store.get(ctx).read() }!!)!!
+        assertTrue("بيانات المستخدم ما انحفظت", real.arr("meds").objects().any { it.optString("id") == "m-test" })
+    }
+
+    /** بعد القتل: التجريبية باقية، والمسح من الشريط يرجّع بيانات المستخدم */
+    @Test fun demoClear() {
+        val back = runBlocking { Store.get(ctx).read() }!!
+        assertTrue(Demo.isOn(back))
+        assertTrue(back.arr("measures").length() > 2000)
+        waitFor(hasText("بيانات تجريبية"))
+        rule.onNodeWithText("مسح").performClick()
+        waitFor(hasText("مسح البيانات التجريبية"))
+        rule.onAllNodesWithText("مسح").let { all -> all[all.fetchSemanticsNodes().size - 1].performClick() }
+        waitFor(hasText("تم المسح ورجعت بياناتك"))
+    }
+
+    @Test fun demoClearedAfterRestart() {
+        val back = runBlocking { Store.get(ctx).read() }!!
+        assertTrue(!Demo.isOn(back))
+        assertEquals(1, back.arr("meds").length())
+        assertEquals("m-test", back.arr("meds").objects()[0].optString("id"))
+        assertEquals(0, back.arr("measures").length())
+        assertTrue("الملف المؤقت باقي", !java.io.File(ctx.filesDir, Demo.FILE).exists())
     }
 
     @Test fun healthSurvivesRestart() {

@@ -40,6 +40,7 @@ import io.github.emadqi.jadwali.data.Counts
 import io.github.emadqi.jadwali.data.Prayer
 import io.github.emadqi.jadwali.data.Sched
 import io.github.emadqi.jadwali.data.str
+import io.github.emadqi.jadwali.data.Demo
 import org.json.JSONObject
 
 /** خيارات متجاورة (مثل التبويب) */
@@ -59,7 +60,7 @@ fun Segmented(options: List<Pair<String, String>>, value: String?, onPick: (Stri
 
 /** الإعدادات: المظهر، وحجم الجدول، وأوقات الصلاة، والجداول، والنسخ الاحتياطي */
 @Composable
-fun SettingsScreen(s: JSONObject, onSetting: (String, Any?) -> Unit, onPrayer: (String, Any?) -> Unit, onLayers: () -> Unit) {
+fun SettingsScreen(s: JSONObject, onSetting: (String, Any?) -> Unit, onPrayer: (String, Any?) -> Unit, onLayers: () -> Unit, demo: () -> Unit) {
     val p = LocalPalette.current
     val st = Sched.settings(s)
     val prayer = st.optJSONObject("prayer") ?: JSONObject()
@@ -99,6 +100,12 @@ fun SettingsScreen(s: JSONObject, onSetting: (String, Any?) -> Unit, onPrayer: (
             Action(Ic.Download, "استيراد نسخة احتياطية") { backup.startImport() }
             Action(Ic.Copy, "حفظ نسخة احتياطية") { backup.startExport() }
             Text("الاستيراد يستبدل كل البيانات اللي هنا، ونفس الملف ينفتح في التطبيق الحالي.", style = MaterialTheme.typography.bodySmall, color = p.muted)
+        }
+        Panel("البيانات التجريبية") {
+            val on = Demo.isOn(s)
+            Text(if (on) "التطبيق الحين فيه بيانات تجريبية. بياناتك محفوظة وترجع لما تمسحها." else "جدول وأدوية وقياسات لسنتين عشان تجرّب كل شي. بياناتك تنحفظ وترجع لما تمسحها.",
+                style = MaterialTheme.typography.bodyMedium)
+            if (on) Action(Ic.Trash, "مسح البيانات التجريبية", "danger") { demo() } else Action(Ic.Download, "تحميل بيانات تجريبية") { demo() }
         }
         Panel("رأيك في جدولي") {
             Text("عندك اقتراح أو مشكلة؟ يهمني أسمع منك.", style = MaterialTheme.typography.bodyMedium)
