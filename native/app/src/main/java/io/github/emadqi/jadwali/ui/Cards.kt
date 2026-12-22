@@ -177,7 +177,7 @@ fun CheckButton(item: Item, done: Boolean, c: Color, onClick: () -> Unit) {
 fun TimelineRow(item: Item, status: Status?, ctx: CardCtx, isToday: Boolean, now: Int) {
     val p = LocalPalette.current
     val parts = T.parts(item.start)
-    Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min)) {
+    Row(Modifier.fillMaxWidth().padding(end = 12.dp).height(IntrinsicSize.Min)) {
         Column(Modifier.width(56.dp).padding(top = 10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             if (parts != null) {
                 Text(parts.time, style = MaterialTheme.typography.labelLarge, color = if (status == Status.NOW) p.accent else p.text)
