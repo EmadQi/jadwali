@@ -69,6 +69,8 @@ release_scan() {  # من الواجهة: صحتي > إضافة دواء > صوّ
   if tap "صحتي" && tap "إضافة دواء" && tap "صوّر العلبة"; then
     for try in 1 2 3; do
       tap "من الصور" && tap "(Photo|Media|Image|صورة).*(taken|20[0-9][0-9]).*" || break
+      # أندرويد 17: الصورة تتحدد بس، ولازم «Done» بعدها
+      if ui | grep -q 'text="Done"'; then tap "Done"; fi
       for i in $(seq 1 20); do
         x=$(ui); echo "$x" | grep -qE "يتجهّز|صار خطأ|راجع المعلومات|ما قدرت أقرأ" && break; sleep 1
       done
