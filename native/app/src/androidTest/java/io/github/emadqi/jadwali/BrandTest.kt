@@ -90,7 +90,7 @@ class BrandTest {
             Column(Modifier.testTag("s").width(400.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 for (d in Design.entries) for (k in listOf(false, true)) JadwaliTheme(k, d) {
                     val p = LocalPalette.current
-                    Row(Modifier.fillMaxWidth().background(p.bg).headerBg(p).padding(12.dp, 8.dp, 12.dp, if (d == Design.RAML) 34.dp else 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Row(Modifier.fillMaxWidth().background(p.bg).headerBg(p).padding(12.dp, 8.dp, 12.dp, if (d == Design.RAML) 36.dp else 8.dp), verticalAlignment = Alignment.CenterVertically) {
                         BrandMark(p); Spacer(Modifier.size(8.dp))
                         for (f in listOf(1f, 1.3f)) CompositionLocalProvider(LocalDensity provides Density(dens, f)) {
                             BrandTitle("جدولي", "الثلاثاء · 13 رجب 1448", p, Modifier.weight(f))

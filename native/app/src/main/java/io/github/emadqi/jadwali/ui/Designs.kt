@@ -84,7 +84,7 @@ fun BrandMark(p: Palette) {
  */
 @Composable
 fun BrandTitle(title: String, sub: String, p: Palette, modifier: Modifier = Modifier) {
-    Column(modifier, verticalArrangement = Arrangement.spacedBy(with(LocalDensity.current) { 5.sp.toDp() })) {
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(with(LocalDensity.current) { 8.sp.toDp() })) {
         Text(title, Modifier.semantics { heading() }, style = MaterialTheme.typography.titleLarge, color = p.onBand)
         Text(sub, style = MaterialTheme.typography.bodySmall, color = mix(p.onBand, p.band, .25f))
     }

@@ -258,7 +258,7 @@ private fun Main(s: JSONObject, store: Store) {
     Column(Modifier.fillMaxSize()) {
         // الشريط العلوي (شكله حسب التصميم، Designs.kt). في قهوة الأيام داخله
         val qahwaDays = p.design == Design.QAHWA && !settingsOpen && tab == "schedule" && !isWide(viewMode)
-        Column(Modifier.fillMaxWidth().headerBg(p).padding(bottom = when { p.design == Design.RAML -> 26.dp; qahwaDays -> 14.dp; else -> 0.dp })) {
+        Column(Modifier.fillMaxWidth().headerBg(p).padding(bottom = when { p.design == Design.RAML -> 30.dp; qahwaDays -> 14.dp; else -> 0.dp })) {
         Row(Modifier.fillMaxWidth().windowInsetsPadding(WindowInsets.statusBars).padding(start = 16.dp, end = 6.dp, top = 6.dp, bottom = 6.dp),
             verticalAlignment = Alignment.CenterVertically) {
             if (settingsOpen) {
