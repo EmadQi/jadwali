@@ -3,12 +3,16 @@ package io.github.emadqi.jadwali.ui
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -20,10 +24,13 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 
 /*
  * الفروق بين التصاميم الثلاثة في مكان واحد: الشريط العلوي، وعلامة التصنيف، وشكل البطاقة، وزر الإضافة.
@@ -68,6 +75,18 @@ fun BrandMark(p: Palette) {
         Design.RAML -> Diamond(p.gold, 11)
         Design.ZUJAJ -> Box(Modifier.size(11.dp).background(p.accent, RoundedCornerShape(3.dp)))
         Design.QAHWA -> Box(Modifier.size(9.dp).background(p.accent, CircleShape))
+    }
+}
+
+/**
+ * اسم التطبيق وتحته التاريخ في الشريط العلوي. نقطتا الياء في «جدولي» تنزل تحت سطرها في خط ثمانية (0.47 من حجم الحرف،
+ * والسطر يحسب 0.25 بس)، فالمسافة هنا مقصودة، وبوحدة sp عشان تكبر مع خط الجوال. BrandTest يقيسها.
+ */
+@Composable
+fun BrandTitle(title: String, sub: String, p: Palette, modifier: Modifier = Modifier) {
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(with(LocalDensity.current) { 5.sp.toDp() })) {
+        Text(title, Modifier.semantics { heading() }, style = MaterialTheme.typography.titleLarge, color = p.onBand)
+        Text(sub, style = MaterialTheme.typography.bodySmall, color = mix(p.onBand, p.band, .25f))
     }
 }
 

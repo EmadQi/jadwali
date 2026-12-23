@@ -146,6 +146,13 @@ step "بطاقة الجرعة: تنبيه الصلاحية يظهر على كل 
 adb shell am force-stop "$PKG"
 run expiryNeverHidden CardTest
 
+step "اسم التطبيق ما يتداخل مع التاريخ (التصاميم الثلاثة، نهاري وليلي، وتكبير الخط)"
+adb shell am force-stop "$PKG"
+run titleClearOfDate BrandTest
+adb logcat -d | grep -o "BRAND .*" | tail -24
+run brandSheet BrandTest
+adb exec-out run-as "$PKG" cat files/brand.png > "$OUT/brand.png"
+
 step "البحث"
 adb shell am force-stop "$PKG"
 run searchFinds UiTest

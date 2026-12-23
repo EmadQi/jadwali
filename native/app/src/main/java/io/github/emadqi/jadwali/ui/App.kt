@@ -267,10 +267,7 @@ private fun Main(s: JSONObject, store: Store) {
             } else {
                 BrandMark(p)
                 Spacer(Modifier.size(8.dp))
-                Column(Modifier.weight(1f)) {
-                    Text("جدولي", Modifier.semantics { heading() }, style = MaterialTheme.typography.titleLarge, color = p.onBand)
-                    Text("${T.DAY_NAMES[T.dayOf(today)]} · ${Hijri.format(today)}", style = MaterialTheme.typography.bodySmall, color = mix(p.onBand, p.band, .25f))
-                }
+                BrandTitle("جدولي", "${T.DAY_NAMES[T.dayOf(today)]} · ${Hijri.format(today)}", p, Modifier.weight(1f))
                 if (tab == "schedule") IconButton(onClick = { open = Open.Export }) { Icon(Ic.Share, "تصدير ومشاركة", tint = p.onBand) }
                 IconButton(onClick = { open = Open.Search }) { Icon(Ic.Search, "بحث", tint = p.onBand) }
                 IconButton(onClick = { open = Open.Layers }) { Icon(Ic.Layers, "جداولي", tint = p.onBand) }
