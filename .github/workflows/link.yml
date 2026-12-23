@@ -10,8 +10,8 @@ permissions:
   contents: write
   actions: read
 env:
-  VERSION: 2.0.111
-  SHA256: 98ce3d8d9c557bcd53e6c45e5049cd0c27fcac38d7a175dffc0a0514eeff0d94
+  VERSION: 2.0.122
+  SHA256: 08320062c61593eaee504ad94b3b2ed1b80855bc5a619d3d7a22ad705a87da64
 jobs:
   link:
     runs-on: ubuntu-latest
