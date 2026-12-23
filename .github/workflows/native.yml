@@ -64,10 +64,12 @@ jobs:
           cp app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk out/
           if [ -n "${KEYSTORE_FILE:-}" ]; then
             $ANDROID_HOME/build-tools/$(ls $ANDROID_HOME/build-tools | sort -V | tail -1)/apksigner verify --print-certs out/jadwali-next.apk | grep -i "SHA-256"
-            # بيانات الصحة ما تطلع من الجوال: ما فيه إنترنت، ولا كتابة في Health Connect
+            # تصوير العلبة يحتاج أصناف ML Kit كاملة بعد التصغير
+            bash tests/dex_check.sh out/jadwali-next.apk out/jadwali.apk
+            # INTERNET لإرسال «راسل المبرمج» بس (guard.py يحصره). ممنوع: حالة الشبكة (إحصائيات المكتبة) والكتابة في Health Connect
             perms=$($ANDROID_HOME/build-tools/$(ls $ANDROID_HOME/build-tools | sort -V | tail -1)/aapt2 dump permissions out/jadwali-next.apk)
             echo "$perms"
-            if echo "$perms" | grep -qE "permission\.(INTERNET|ACCESS_NETWORK_STATE)|health\.WRITE"; then echo "::error::صلاحية ممنوعة في النسخة"; exit 1; fi
+            if echo "$perms" | grep -qE "permission\.ACCESS_NETWORK_STATE|health\.WRITE"; then echo "::error::صلاحية ممنوعة في النسخة"; exit 1; fi
             AAPT=$ANDROID_HOME/build-tools/$(ls $ANDROID_HOME/build-tools | sort -V | tail -1)/aapt2
             $AAPT dump badging out/jadwali.apk | grep "^package: name='io.github.emadqi.jadwali' "
             [ "$($AAPT dump permissions out/jadwali.apk | sed 's/jadwali.next/jadwali/g')" = "$(echo "$perms" | sed 's/jadwali.next/jadwali/g')" ] || { echo "::error::صلاحيات النسختين تختلف"; exit 1; }
@@ -121,7 +123,7 @@ jobs:
       - name: صور مصغّرة في السجل
         if: always() && matrix.api == '35'
         run: |
-          for f in brand switch switch-home switch-old view-cards view-grid view-list view-list-dark export-day export-pdf export-week demo issues measures watch-card scan-review widget-light widget-dark; do
+          for f in brand feedback feedback-dark release-scan switch switch-home switch-old view-cards view-grid view-list view-list-dark export-day export-pdf export-week demo issues measures watch-card scan-review widget-light widget-dark; do
             [ -f "test-output/$f.png" ] || continue
             # ffmpeg يصغّرها لو موجود، وإلا الصورة الأصلية
             if command -v ffmpeg > /dev/null && ffmpeg -loglevel error -y -i "test-output/$f.png" -vf scale=360:-1 -q:v 6 "/tmp/$f.jpg"; then img="/tmp/$f.jpg"; else img="test-output/$f.png"; fi

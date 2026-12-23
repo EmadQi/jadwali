@@ -5,6 +5,7 @@ import collections, os, re, shutil, subprocess, sys, tempfile
 from concurrent.futures import ThreadPoolExecutor
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 M, G, K = "native/app/src/main/AndroidManifest.xml", "native/app/build.gradle.kts", "native/app/src/main/java/Planted.kt"
+N = "native/app/src/main/java/io/github/emadqi/jadwali/data/Feedback.kt"
 PERM = '<uses-permission android:name="android.permission.%s" />\n    <application'
 
 def swap(f, a, b):
@@ -32,7 +33,10 @@ CASES = [
     ("صلاحية الكاميرا", swap(M, "<application", PERM % "CAMERA"), {}, "صلاحية لم يوافق عليها"),
     ("كتابة الصحة في نسخة المستخدم", swap(M, "<application", PERM % "health.WRITE_WEIGHT"), {}, "صلاحية لم يوافق عليها"),
     ("ملف صلاحيات جديد", add("native/app/src/release/AndroidManifest.xml", '<manifest xmlns:android="http://schemas.android.com/apk/res/android"><uses-permission android:name="android.permission.INTERNET"/></manifest>'), {}, "صلاحية لم يوافق عليها"),
-    ("حذف سطر إزالة الإنترنت", drop(M, r'<uses-permission android:name="android\.permission\.INTERNET" tools:node="remove" />'), {}, "اختفى سطر إزالة android.permission.INTERNET"),
+    ("حذف سطر إزالة حالة الشبكة", drop(M, r'<uses-permission android:name="android\.permission\.ACCESS_NETWORK_STATE" tools:node="remove" />'), {}, "اختفى سطر إزالة android.permission.ACCESS_NETWORK_STATE"),
+    ("اتصال من ملف آخر", add(K, "import java.ne" + "t.URL\n"), {}, "اتصال بالإنترنت خارج"),
+    ("مكتبة اتصال", swap(G, "dependencies {", 'dependencies {\n    implementation("com.squareup.okh' + 'ttp3:x:1")'), {}, "اتصال بالإنترنت خارج"),
+    ("إرسال إلى عنوان آخر", swap(N, "https://docs.google.com/forms", "https://example.com/forms"), {}, "عنوان غير نموذج"),
     ("حذف إزالة الإحصائيات", drop(M, r'<service android:name="[\w.]*TransportBackendDiscovery" tools:node="remove" />'), {}, "اختفى سطر إزالة TransportBackendDiscovery"),
     ("كلمة سر", add(K, 'val pass' + 'word = "Planted' + '12345"\n'), {}, "كلمة سر أو مفتاح"),
     ("مفتاح خدمة", add("notes.md", "gh" + "p_" + "a1B2" * 9), {}, "مفتاح خدمة"),

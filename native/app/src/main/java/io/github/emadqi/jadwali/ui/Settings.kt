@@ -115,12 +115,12 @@ fun SettingsScreen(s: JSONObject, onSetting: (String, Any?) -> Unit, onPrayer: (
             val c = androidx.compose.ui.platform.LocalContext.current
             val main = io.github.emadqi.jadwali.data.Switch.isMain(c)
             Text("${if (main) "جدولي" else "جدولي الجديد"} ${BuildConfigInfo.version(c)}", style = MaterialTheme.typography.bodyMedium)
-            Text("بياناتك ما تطلع من الجوال، والتطبيق ما فيه صلاحية إنترنت." + if (main) "" else
+            Text("بياناتك ما تطلع من الجوال. التطبيق يتصل بالإنترنت لما ترسل رسالة من «راسل المبرمج» بس." + if (main) "" else
                 " نسخة تجريبية تتثبت جنب التطبيق الحالي، والتنبيهات مقفلة هنا إلا لو شغّلتها من «التنبيهات» فوق.", style = MaterialTheme.typography.bodySmall, color = p.muted)
         }
         Spacer(Modifier.height(24.dp))
     }
-    if (feedback) FeedbackSheet { feedback = false }
+    if (feedback) FeedbackSheet(onDismiss = { feedback = false })
     if (pickCity) AlertDialog(
         onDismissRequest = { pickCity = false },
         title = { Text("المدينة") },

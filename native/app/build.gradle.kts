@@ -42,7 +42,7 @@ android {
             // يصغّر الملف (R8). الاختبار على المحاكي يشغّل نسخة release نفسها عشان نتأكد إنه ما كسر شي
             isMinifyEnabled = true
             isShrinkResources = true
-            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
             if (keystorePath != null) signingConfig = signingConfigs.getByName("release")
         }
     }

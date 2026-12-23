@@ -138,7 +138,7 @@ class HealthTest {
             "قرأ: " + raw.blocks.joinToString(" / ") { it.text }
         } catch (e: Scanner.NotReady) { "النموذج ما نزل في المحاكي (NotReady): ${e.cause}" } finally { f.delete() }
         assertTrue("علّق", System.currentTimeMillis() - start < 45_000)
-        // لو المكتبة جدولت إرسال إحصائيات بدون صلاحية إنترنت كان التطبيق يطيح بعدها
+        // لو المكتبة جدولت إرسال إحصائيات وخدماتها مشالة كان التطبيق يطيح بعدها
         Thread.sleep(5000)
         java.io.File(ctx.getExternalFilesDir(null)!!, "scan.txt").writeText(out)
     }

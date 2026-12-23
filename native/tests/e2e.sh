@@ -50,6 +50,40 @@ screen() {  # $1 = اسم الصورة، الباقي نصوص لازم تظهر
   if [ -n "$ok" ]; then echo "✓ الشاشة $name فيها: $*"; else bad "الشاشة $name ما فيها: $*"; fi
 }
 
+ui() { adb shell uiautomator dump /sdcard/t.xml > /dev/null 2>&1 && adb exec-out cat /sdcard/t.xml 2>/dev/null; }
+tap() {  # يضغط أول عنصر text أو content-desc يطابق النمط $1، وينتظره لين 20 ثانية
+  local i b
+  for i in $(seq 1 10); do
+    b=$(ui | tr '>' '\n' | grep -E "(text|content-desc)=\"($1)\"" | head -1 | grep -o 'bounds="[^"]*"' | grep -o '[0-9]\+' | tr '\n' ' ')
+    set -- "$1" $b
+    if [ $# -eq 5 ]; then adb shell input tap $(( ($2 + $4) / 2 )) $(( ($3 + $5) / 2 )); sleep 2; return 0; fi
+    set -- "$1"; close_anr || sleep 1
+  done
+  echo "ما لقيت: $1"; return 1
+}
+release_scan() {  # من الواجهة: صحتي > إضافة دواء > صوّر العلبة > من الصور. النموذج ممكن ما ينزل في المحاكي، بس «صار خطأ» = المكتبة مكسورة
+  local x="" i try
+  adb push native/tests/box.png /sdcard/Pictures/box.png > /dev/null
+  adb shell content call --uri content://media --method scan_volume --arg external_primary > /dev/null 2>&1
+  adb logcat -c
+  if tap "صحتي" && tap "إضافة دواء" && tap "صوّر العلبة"; then
+    for try in 1 2 3; do
+      tap "من الصور" && tap "(Photo|Media|Image|صورة).*(taken|20[0-9][0-9]).*" || break
+      for i in $(seq 1 20); do
+        x=$(ui); echo "$x" | grep -qE "يتجهّز|صار خطأ|راجع المعلومات|ما قدرت أقرأ" && break; sleep 1
+      done
+      echo "$x" | grep -q "يتجهّز" || break
+      sleep 20
+    done
+  fi
+  adb exec-out screencap -p > "$OUT/release-scan.png"; ui > "$OUT/release-scan.xml"
+  adb logcat -d -s JadwaliScan:W | tail -25
+  if echo "$x" | grep -q "صار خطأ"; then bad "قراءة العلبة في النسخة المصغّرة: صار خطأ"
+  elif echo "$x" | grep -qi "PANADOL"; then echo "✓ قرأ العلبة في النسخة المصغّرة"
+  elif echo "$x" | grep -q "يتجهّز"; then echo "✓ المكتبة تشتغل في النسخة المصغّرة، والنموذج ما نزل في المحاكي"
+  else bad "تصوير العلبة في النسخة المصغّرة: ما وصل لنتيجة"; grep -oE '(text|content-desc)="[^"]+"' "$OUT/release-scan.xml" | head -40; fi
+}
+
 step "تجهيز المحاكي"
 # نافذة «X isn't responding» من تطبيقات المحاكي نفسه (مثل Pixel Launcher) تغطّي الشاشة وتفشّل الصور والضغط
 adb shell settings put global hide_error_dialogs 1
@@ -210,6 +244,12 @@ run scanReads HealthTest
 adb exec-out cat "/sdcard/Android/data/$PKG/files/scan.txt"; echo
 for f in watch-card scan-review; do adb exec-out cat "/sdcard/Android/data/$PKG/files/$f.png" > "$OUT/$f.png"; done
 
+step "راسل المبرمج: الفشل يبان والنص يبقى، والنجاح يطلع (إرسال وهمي)"
+adb shell am force-stop "$PKG"
+run feedbackLight FeedbackUiTest
+run feedbackDark FeedbackUiTest
+for f in feedback feedback-dark; do adb exec-out cat "/sdcard/Android/data/$PKG/files/$f.png" > "$OUT/$f.png"; done
+
 step "التنبيهات: مقفلة وقت التجربة، وبعد التشغيل تنبيه جرعة حقيقي و«أخذتها» منه، وبعد القتل باقية"
 adb shell am force-stop "$PKG"
 run offByDefault NotifyTest
@@ -223,6 +263,8 @@ if [ -n "$RELEASE" ] && [ -f "$RELEASE" ]; then
   adb uninstall "$PKG.test" > /dev/null; adb uninstall "$PKG" > /dev/null
   adb install "$RELEASE" || bad "تثبيت النسخة الموقّعة"
   screen release "جدولي" "خط زمني" "إضافة مهمة"
+  step "تصوير العلبة في النسخة المصغّرة نفسها (القارئ يشتغل، أو يقول إنه يتجهّز)"
+  release_scan
 fi
 
 if [ -f apk/old.apk ] && [ -f apk/jadwali.apk ]; then bash native/tests/switch.sh apk/old.apk apk/jadwali.apk || fail=1; fi

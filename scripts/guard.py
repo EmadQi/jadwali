@@ -14,11 +14,14 @@ READ = {"health.READ_" + x for x in ("HEART_RATE", "RESTING_HEART_RATE", "OXYGEN
 ALARM = {"POST_NOTIFICATIONS", "RECEIVE_BOOT_COMPLETED", "USE_EXACT_ALARM", "SCHEDULE_EXACT_ALARM"}
 WRITE = {"health.WRITE_" + x for x in ("HEART_RATE", "OXYGEN_SATURATION", "BLOOD_PRESSURE", "BLOOD_GLUCOSE", "WEIGHT")}  # نسخة الاختبار فقط، ولا تصل إلى المستخدم
 PERMISSIONS = {
-    MAIN_MANIFEST: READ | ALARM,
+    MAIN_MANIFEST: READ | ALARM | {"INTERNET"},  # الإنترنت لإرسال «راسل المبرمج» فقط (وافق عماد 23 ديسمبر 2026)
     "native/app/src/debug/AndroidManifest.xml": WRITE,
 }
 # مكتبة قراءة العلبة تضيف هذه، فيجب أن يبقى سطر إزالة كل واحدة في التطبيق الجديد
-REMOVED = ("android.permission.INTERNET", "android.permission.ACCESS_NETWORK_STATE", "TransportBackendDiscovery", "JobInfoSchedulerService", "AlarmManagerSchedulerBroadcastReceiver")
+REMOVED = ("android.permission.ACCESS_NETWORK_STATE", "TransportBackendDiscovery", "JobInfoSchedulerService", "AlarmManagerSchedulerBroadcastReceiver")
+# الاتصال بالإنترنت في هذا الملف وحده، وإلى نموذج «رأيك في جدولي» وحده
+NETWORK_FILE = "native/app/src/main/java/io/github/emadqi/jadwali/data/Feedback.kt"
+FORM = "https://docs.google.com/forms/d/e/1FAIpQLSfglYDCrQIMyGv_fLbGaSbCPzuNQ4GAp3U-v_tekp1D1auUiQ/formResponse"
 # قرار عماد (23 ديسمبر 2026): ملفات الخط الثلاثة هذه تبقى مكانها. القرار لها وحدها، وأي ملف خط ثمانية آخر يُكشف
 APPROVED_FONTS = {f"native/app/src/main/assets/fonts/thmanyahsans-{w}.otf" for w in ("Regular", "Medium", "Bold")}
 # ليست أسرارًا: كلمة سر ملف الاختبار المعلنة في CLAUDE.md، وقيمة وهمية في اختبار سكل gradle-run الجاهز
@@ -34,6 +37,7 @@ SECRETS = {
 }
 ASSIGNED = re.compile(r"""(?i)(?:password|passwd|secret|api_?key|access_?token|auth_?token)["']?\s*[:=]\s*["']([^"'$\s{}]{6,})["']""")
 TRACKERS = re.compile(r"(?i)firebase|crashlytics|google-services|play-services-(?:ads|analytics|measurement)|sentry|appsflyer|mixpanel|\bamplitude\b|bugsnag|facebook-(?:core|android-sdk)")
+NETWORK = re.compile(r"(?i)\bjavax?\.net\b|\bopenConnection\b|\bopenStream\b|\bSocket(?:Channel)?\b|\bandroid\.net\.http\b|\bDownloadManager\b|okhttp|retrofit|\bktor\b|\bvolley\b|cronet")
 EMOJI = re.compile("[\U0001F300-\U0001FAFF\u2705\u274C\u2B50\u2764\u26A0]")
 
 def main():
@@ -58,6 +62,8 @@ def main():
                 if re.search(rx, line): err(f, f"{name} مكتوب في الملف", n)
             if any(v not in KNOWN_VALUES for v in ASSIGNED.findall(line)): err(f, "كلمة سر أو مفتاح مكتوب في الملف", n)
             if low.endswith((".kt", ".java", ".kts", ".toml", ".gradle")) and TRACKERS.search(line): err(f, "مكتبة تتبع أو إعلانات أو تقارير أعطال", n)
+            if f != NETWORK_FILE and ("/src/main/" in f and low.endswith((".kt", ".java")) or low.endswith((".kts", ".toml", ".gradle"))) and NETWORK.search(line): err(f, "اتصال بالإنترنت خارج إرسال الرسالة", n)
+            if f == NETWORK_FILE and any(u != FORM for u in re.findall(r"https?://[^\s\"]+", line)): err(f, "عنوان غير نموذج «رأيك في جدولي»", n)
             if "/src/main/" in f and low.endswith((".kt", ".java", ".xml")):
                 if EMOJI.search(line): err(f, "رمز تعبيري بدل الأيقونة", n)
                 if re.search(r"\bandroid\.webkit\b|\bWebView\b", line): err(f, "صفحة ويب داخل التطبيق", n)
