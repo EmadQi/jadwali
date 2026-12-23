@@ -1,0 +1,19 @@
+# فحص سريع مع كل رفع، وفيه ملفات النصوص أيضًا. لا يبني التطبيق.
+name: الفحص الآلي
+on: [push, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  guard:
+    name: الأخطاء المعروفة
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - name: فحص الملفات
+        env: { REPO_PRIVATE: "${{ github.event.repository.private }}" }
+        run: python3 scripts/guard.py
+      # تعمل حتى لو كشف الفحص مشكلة قائمة، لنعرف أن الفحص نفسه سليم
+      - name: تجربة الفحص بأخطاء مقصودة
+        if: ${{ !cancelled() }}
+        run: python3 scripts/guard_test.py
