@@ -4,6 +4,7 @@
 name: رابط تحميل خاص
 on:
   push:
+    branches-ignore: [main]
     paths: ['.github/workflows/link.yml']
 permissions:
   contents: write
