@@ -6,12 +6,9 @@ import xml.etree.ElementTree as ET
 import xml.parsers.expat
 
 # ---- إعدادات جدولي ----
-APP_ID = "io.github.emadqi.jadwali"
 MAIN_MANIFEST = "native/app/src/main/AndroidManifest.xml"
-GRADLE = {  # المعرّف كما يُكتب في كل تطبيق: الجديد (يوم التبديل، ونسخة التجربة)، والقديم
-    "native/app/build.gradle.kts": r'applicationId = if \(\w+\) "io\.github\.emadqi\.jadwali" else "io\.github\.emadqi\.jadwali\.next"',
-    "android/app/build.gradle": r'applicationId "io\.github\.emadqi\.jadwali"\s*$',
-}
+GRADLE = "native/app/build.gradle.kts"  # المعرّف الأصلي لنسخة المستخدم، ومعرّف ثانٍ لنسخة التجربة
+GRADLE_ID = r'applicationId = if \(\w+\) "io\.github\.emadqi\.jadwali" else "io\.github\.emadqi\.jadwali\.next"'
 # كل صلاحية جديدة تحتاج موافقة عماد أولًا، ثم تُضاف هنا في ملفها
 READ = {"health.READ_" + x for x in ("HEART_RATE", "RESTING_HEART_RATE", "OXYGEN_SATURATION", "BLOOD_PRESSURE", "BLOOD_GLUCOSE", "WEIGHT", "BODY_TEMPERATURE")}
 ALARM = {"POST_NOTIFICATIONS", "RECEIVE_BOOT_COMPLETED", "USE_EXACT_ALARM", "SCHEDULE_EXACT_ALARM"}
@@ -19,14 +16,11 @@ WRITE = {"health.WRITE_" + x for x in ("HEART_RATE", "OXYGEN_SATURATION", "BLOOD
 PERMISSIONS = {
     MAIN_MANIFEST: READ | ALARM,
     "native/app/src/debug/AndroidManifest.xml": WRITE,
-    "android/app/src/main/AndroidManifest.xml": READ | ALARM | {"INTERNET", "ACCESS_COARSE_LOCATION", "ACCESS_FINE_LOCATION", "VIBRATE"},
-    "android/app/src/debug/AndroidManifest.xml": WRITE,
 }
 # مكتبة قراءة العلبة تضيف هذه، فيجب أن يبقى سطر إزالة كل واحدة في التطبيق الجديد
 REMOVED = ("android.permission.INTERNET", "android.permission.ACCESS_NETWORK_STATE", "TransportBackendDiscovery", "JobInfoSchedulerService", "AlarmManagerSchedulerBroadcastReceiver")
 # قرار عماد (23 ديسمبر 2026): ملفات الخط الثلاثة هذه تبقى مكانها. القرار لها وحدها، وأي ملف خط ثمانية آخر يُكشف
 APPROVED_FONTS = {f"native/app/src/main/assets/fonts/thmanyahsans-{w}.otf" for w in ("Regular", "Medium", "Bold")}
-OLD_APP = ("www/", "android/")  # التطبيق القديم صفحة ويب أصلًا، ويُحذف يوم التبديل: لا يُستثنى إلا من فحص صفحة الويب
 # ليست أسرارًا: كلمة سر ملف الاختبار المعلنة في CLAUDE.md، وقيمة وهمية في اختبار سكل gradle-run الجاهز
 KNOWN_VALUES = {"test1234", "secret-canary-274"}
 ARABIC_RULE = "اكتب لعماد دائمًا بعربية فصيحة"
@@ -66,7 +60,7 @@ def main():
             if low.endswith((".kt", ".java", ".kts", ".toml", ".gradle")) and TRACKERS.search(line): err(f, "مكتبة تتبع أو إعلانات أو تقارير أعطال", n)
             if "/src/main/" in f and low.endswith((".kt", ".java", ".xml")):
                 if EMOJI.search(line): err(f, "رمز تعبيري بدل الأيقونة", n)
-                if not f.startswith(OLD_APP) and re.search(r"\bandroid\.webkit\b|\bWebView\b", line): err(f, "صفحة ويب داخل التطبيق الأصلي", n)
+                if re.search(r"\bandroid\.webkit\b|\bWebView\b", line): err(f, "صفحة ويب داخل التطبيق", n)
         if not low.endswith(".xml"): continue
         try: xml.parsers.expat.ParserCreate().Parse(text.encode(), True)
         except xml.parsers.expat.ExpatError as e: err(f, f"ملف غير سليم، وقد يكون السبب شرطتين متتاليتين داخل تعليق ({e})"); continue
@@ -88,8 +82,7 @@ def main():
         gone = [e.get(A + "name") or "" for e in main_tree.iter() if e.get(NODE) == "remove"]
         for r in REMOVED:
             if not any(g.endswith(r) for g in gone): err(MAIN_MANIFEST, f"اختفى سطر إزالة {r}، فتعود صلاحية الشبكة أو إحصائيات المكتبة")
-    for g, rx in GRADLE.items():
-        if not os.path.isfile(g) or not re.search(r"^\s*" + rx, read(g), re.M): err(g, "تغيّر معرّف التطبيق، فلن يُثبَّت التحديث فوق القديم")
+    if not os.path.isfile(GRADLE) or not re.search(r"^\s*" + GRADLE_ID, read(GRADLE), re.M): err(GRADLE, "تغيّر معرّف التطبيق، فلن يُثبَّت التحديث فوق القديم")
     head = "\n".join(read("CLAUDE.md").split("\n")[:3]) if os.path.isfile("CLAUDE.md") else ""
     if ARABIC_RULE not in head: err("CLAUDE.md", "قاعدة الكلام مع عماد بالعربية ليست في أول الملف", 3)
 

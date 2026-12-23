@@ -7,7 +7,7 @@ on:
   push:
     branches-ignore: [main]
     paths: ['.github/workflows/security.yml']
-# سطر للتشغيل من جديد: 5
+# سطر للتشغيل من جديد: 6
 
 permissions:
   contents: read
@@ -32,10 +32,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - name: semgrep (javascript وkotlin وowasp-top-ten)
+      - name: semgrep (kotlin وowasp-top-ten)
         run: |
           docker run --rm -v "$PWD:/src" -w /src semgrep/semgrep semgrep scan --metrics off -q \
-            --config p/javascript --config p/kotlin --config p/owasp-top-ten --json -o /src/semgrep.json www/js android/app/src native/app/src || true
+            --config p/kotlin --config p/owasp-top-ten --json -o /src/semgrep.json native/app/src || true
           echo "عدد النتائج: $(jq '.results | length' semgrep.json)"
           jq -r '.results[] | "- [\(.extra.severity)] \(.check_id | split(".") | last) | \(.path):\(.start.line) | \(.extra.message[0:140])"' semgrep.json
 
@@ -44,29 +44,21 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
-        with: { node-version: 24 }
       - uses: actions/setup-java@v6
         with: { distribution: temurin, java-version: 21 }
-      - name: npm و Capacitor
-        run: npm ci --ignore-scripts && npx cap sync android
       - name: قفل نسخ Gradle (gradle.lockfile) عشان osv-scanner يقرأها
-        working-directory: android
-        run: |
-          cat > /tmp/lock.gradle <<'EOF'
-          allprojects { dependencyLocking { lockAllConfigurations() } }
-          EOF
-          ./gradlew --no-daemon -q --init-script /tmp/lock.gradle :app:dependencies --configuration releaseRuntimeClasspath --write-locks > /dev/null
-          ls -la app/gradle.lockfile
-      - name: قفل نسخ Gradle للتطبيق الجديد
         working-directory: native
         run: |
+          cat > /tmp/lock.gradle <<'EOT'
+          allprojects { dependencyLocking { lockAllConfigurations() } }
+          EOT
+          chmod +x gradlew
           ./gradlew --no-daemon -q --init-script /tmp/lock.gradle :app:dependencies --configuration releaseRuntimeClasspath --write-locks > /dev/null
           ls -la app/gradle.lockfile
       - name: osv-scanner
         run: |
           docker run --rm -v "$PWD:/src" ghcr.io/google/osv-scanner:latest scan source \
-            -L /src/package-lock.json -L /src/android/app/gradle.lockfile -L /src/native/app/gradle.lockfile --format table || true
+            -L /src/native/app/gradle.lockfile --format table || true
 
   apk:
     name: فحص APK (MobSF ثابت)

@@ -30,7 +30,6 @@ def font(d): add("native/app/src/main/assets/fonts/thmanyahsans-Black.otf", "x")
 # القيم المزيفة مقطّعة حتى لا يراها الفحص أسرارًا في هذا الملف
 CASES = [
     ("صلاحية الكاميرا", swap(M, "<application", PERM % "CAMERA"), {}, "صلاحية لم يوافق عليها"),
-    ("صلاحية في التطبيق القديم", swap("android/app/src/main/AndroidManifest.xml", "<application", PERM % "READ_CONTACTS"), {}, "صلاحية لم يوافق عليها"),
     ("كتابة الصحة في نسخة المستخدم", swap(M, "<application", PERM % "health.WRITE_WEIGHT"), {}, "صلاحية لم يوافق عليها"),
     ("ملف صلاحيات جديد", add("native/app/src/release/AndroidManifest.xml", '<manifest xmlns:android="http://schemas.android.com/apk/res/android"><uses-permission android:name="android.permission.INTERNET"/></manifest>'), {}, "صلاحية لم يوافق عليها"),
     ("حذف سطر إزالة الإنترنت", drop(M, r'<uses-permission android:name="android\.permission\.INTERNET" tools:node="remove" />'), {}, "اختفى سطر إزالة android.permission.INTERNET"),
@@ -38,7 +37,7 @@ CASES = [
     ("كلمة سر", add(K, 'val pass' + 'word = "Planted' + '12345"\n'), {}, "كلمة سر أو مفتاح"),
     ("مفتاح خدمة", add("notes.md", "gh" + "p_" + "a1B2" * 9), {}, "مفتاح خدمة"),
     ("مفتاح خاص", add("notes.txt", "-----BEGIN PRIV" + "ATE KEY-----"), {}, "مفتاح خاص"),
-    ("سر في ملفات الويب القديمة", add("www/js/planted.js", "const k='AI" + "za" + "x" * 35 + "'"), {}, "مفتاح خدمة"),
+    ("سر في ملف جافاسكربت", add("docs/planted.js", "const k='AI" + "za" + "x" * 35 + "'"), {}, "مفتاح خدمة"),
     ("ملف مفتاح", forced("native/key.p12"), {}, "ملف مفتاح"),
     ("ملف تطبيق مكشوف", forced("planted.apk"), {}, "ملف تطبيق مبني"),
     ("تتبع", swap(G, "dependencies {", 'dependencies {\n    implementation("com.google.fire' + 'base:x:1")'), {}, "مكتبة تتبع"),
@@ -47,8 +46,7 @@ CASES = [
     ("ملف غير سليم", add("native/app/src/main/res/values/planted.xml", "<resources><!-- a -- b --></resources>"), {}, "غير سليم"),
     ("نسخ سحابي", swap(M, 'allowBackup="false"', 'allowBackup="true"'), {}, "النسخ السحابي"),
     ("نقل بين الجوالات", drop(M, r'android:dataExtractionRules="@xml/no_transfer"'), {}, "النقل بين الجوالات"),
-    ("معرّف الجديد", swap(G, '"io.github.emadqi.jadwali" else', '"io.github.emadqi.jadwali2" else'), {}, "معرّف التطبيق"),
-    ("معرّف القديم", swap("android/app/build.gradle", 'applicationId "io.', 'applicationId "com.'), {}, "معرّف التطبيق"),
+    ("معرّف التطبيق", swap(G, '"io.github.emadqi.jadwali" else', '"io.github.emadqi.jadwali2" else'), {}, "معرّف التطبيق"),
     ("قاعدة العربية", swap("CLAUDE.md", "اكتب لعماد دائمًا بعربية فصيحة", "Hello"), {}, "قاعدة الكلام"),
     ("حالة مستودع مجهولة", font, {"GITHUB_ACTIONS": "true"}, "لم تُعرف حالة المستودع"),
     ("خط رابع في مستودع عام", font, {"REPO_PRIVATE": "false"}, "خط ثمانية"),
