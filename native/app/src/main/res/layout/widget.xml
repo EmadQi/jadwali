@@ -49,10 +49,17 @@
         android:paddingVertical="3dp"
         android:visibility="gone">
 
+        <ImageView
+            android:layout_width="16dp"
+            android:layout_height="16dp"
+            android:layout_marginEnd="5dp"
+            android:importantForAccessibility="no"
+            android:src="@drawable/widget_pill" />
+
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="💊 الجرعة الجاية:"
+            android:text="الجرعة الجاية:"
             android:textColor="@color/widget_accent"
             android:textSize="12sp"
             android:textStyle="bold" />

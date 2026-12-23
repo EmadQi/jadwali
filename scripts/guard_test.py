@@ -24,7 +24,8 @@ def drop(f, rx):
         p = os.path.join(d, f); t = open(p, encoding="utf-8").read(); new = re.sub(rx, "", t, count=1); assert new != t, (f, rx)
         open(p, "w", encoding="utf-8").write(new)
     return go
-def font(d): add("native/app/src/main/assets/planted/thmanyah-planted.otf", "x")(d)
+# الملفات الثلاثة الموافق عليها لا تُكشف، وأي ملف غيرها يُكشف ولو في المجلد نفسه
+def font(d): add("native/app/src/main/assets/fonts/thmanyahsans-Black.otf", "x")(d)
 
 # القيم المزيفة مقطّعة حتى لا يراها الفحص أسرارًا في هذا الملف
 CASES = [
@@ -50,16 +51,15 @@ CASES = [
     ("معرّف القديم", swap("android/app/build.gradle", 'applicationId "io.', 'applicationId "com.'), {}, "معرّف التطبيق"),
     ("قاعدة العربية", swap("CLAUDE.md", "اكتب لعماد دائمًا بعربية فصيحة", "Hello"), {}, "قاعدة الكلام"),
     ("حالة مستودع مجهولة", font, {"GITHUB_ACTIONS": "true"}, "لم تُعرف حالة المستودع"),
-    ("خط في مستودع عام", font, {"REPO_PRIVATE": "false"}, "خط ثمانية"),
+    ("خط رابع في مستودع عام", font, {"REPO_PRIVATE": "false"}, "خط ثمانية"),
 ]
 names = subprocess.run(["git", "-C", ROOT, "ls-files", "-co", "--exclude-standard", "-z"], capture_output=True, check=True).stdout.decode().split("\0")
 names = [f for f in names if f and os.path.isfile(os.path.join(ROOT, f))]
 
-def guard(plant, env, fonts=True):
+def guard(plant, env):
     """نتيجة الفحص على نسخة مؤقتة: رمز الخروج، والأخطاء دون أرقام الأسطر (الزرع يزيحها)"""
     with tempfile.TemporaryDirectory() as d:
         for f in names:
-            if not fonts and "thmanyah" in f.lower(): continue
             os.makedirs(os.path.dirname(os.path.join(d, f)), exist_ok=True); shutil.copy(os.path.join(ROOT, f), os.path.join(d, f))
         subprocess.run(["git", "init", "-q", d], check=True)
         if plant: plant(d)
@@ -70,8 +70,7 @@ def guard(plant, env, fonts=True):
 
 def case(c):
     name, plant, env, want = c
-    fonts = not env  # حالتا الخط تبدآن من نسخة بلا خط، ليكون المزروع هو الجديد
-    _, before = guard(None, env, fonts); code, after = guard(plant, env, fonts)
+    _, before = guard(None, env); code, after = guard(plant, env)
     new = list((after - before).elements())
     return name, code == 1 and len(new) == 1 and want in new[0] and not before - after, new
 

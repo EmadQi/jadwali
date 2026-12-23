@@ -24,6 +24,8 @@ PERMISSIONS = {
 }
 # مكتبة قراءة العلبة تضيف هذه، فيجب أن يبقى سطر إزالة كل واحدة في التطبيق الجديد
 REMOVED = ("android.permission.INTERNET", "android.permission.ACCESS_NETWORK_STATE", "TransportBackendDiscovery", "JobInfoSchedulerService", "AlarmManagerSchedulerBroadcastReceiver")
+# قرار عماد (23 ديسمبر 2026): ملفات الخط الثلاثة هذه تبقى مكانها. القرار لها وحدها، وأي ملف خط ثمانية آخر يُكشف
+APPROVED_FONTS = {f"native/app/src/main/assets/fonts/thmanyahsans-{w}.otf" for w in ("Regular", "Medium", "Bold")}
 OLD_APP = ("www/", "android/")  # التطبيق القديم صفحة ويب أصلًا، ويُحذف يوم التبديل: لا يُستثنى إلا من فحص صفحة الويب
 # ليست أسرارًا: كلمة سر ملف الاختبار المعلنة في CLAUDE.md، وقيمة وهمية في اختبار سكل gradle-run الجاهز
 KNOWN_VALUES = {"test1234", "secret-canary-274"}
@@ -92,7 +94,7 @@ def main():
     if ARABIC_RULE not in head: err("CLAUDE.md", "قاعدة الكلام مع عماد بالعربية ليست في أول الملف", 3)
 
     # في GitHub Actions تأتي حالة المستودع (خاص أم عام) من الحدث نفسه
-    fonts = [f for f in files if "thmanyah" in f.lower() and f.lower().endswith((".otf", ".ttf", ".woff", ".woff2"))]
+    fonts = [f for f in files if f not in APPROVED_FONTS and "thmanyah" in f.lower() and f.lower().endswith((".otf", ".ttf", ".woff", ".woff2"))]
     private = os.environ.get("REPO_PRIVATE", "")
     if fonts and private == "false": err(os.path.dirname(fonts[0]), f"خط ثمانية في مستودع عام ({len(fonts)} ملفات)، ورخصته تمنع إتاحته للتنزيل")
     if fonts and os.environ.get("GITHUB_ACTIONS") and private not in ("true", "false"): err(fonts[0], "لم تُعرف حالة المستودع: خاص أم عام")
