@@ -123,7 +123,7 @@ jobs:
       - name: صور مصغّرة في السجل
         if: always() && matrix.api == '35'
         run: |
-          for f in brand feedback feedback-dark release-scan switch switch-home switch-old view-cards view-grid view-list view-list-dark export-day export-pdf export-week demo issues measures watch-card scan-review widget-light widget-dark; do
+          for f in home home-dark daily health health-dark appts appts-dark design-Zujaj design-Zujaj-dark design-Qahwa design-Qahwa-dark settings input-task input-med input-measure input-arabic release brand feedback feedback-dark release-scan switch switch-home switch-old view-cards view-grid view-list view-list-dark export-day export-pdf export-week demo issues measures watch-card scan-review widget-light widget-dark; do
             [ -f "test-output/$f.png" ] || continue
             # ffmpeg يصغّرها لو موجود، وإلا الصورة الأصلية
             if command -v ffmpeg > /dev/null && ffmpeg -loglevel error -y -i "test-output/$f.png" -vf scale=360:-1 -q:v 6 "/tmp/$f.jpg"; then img="/tmp/$f.jpg"; else img="test-output/$f.png"; fi

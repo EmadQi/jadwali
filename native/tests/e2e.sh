@@ -35,6 +35,15 @@ run() {  # $1 = الاختبار، $2 = الصنف (الافتراضي StoreTest
   cat "$OUT/$1.txt"; bad "$1"
 }
 
+# خلل معروف معروض على عماد ولم يقرر بعد إصلاحه: يظهر في النتيجة بوضوح ولا يوقفها. بعد الإصلاح يتحول إلى run
+known() {  # $1 = الاختبار، $2 = الصنف، $3 = الوصف، $4 = نص الفشل المتوقع (أي فشل غيره = خطأ جديد)
+  close_anr
+  adb shell am instrument -w -e class "io.github.emadqi.jadwali.$2#$1" "$PKG.test/androidx.test.runner.AndroidJUnitRunner" > "$OUT/$1.txt" 2>&1
+  if grep -q "^OK (" "$OUT/$1.txt"; then bad "$1 صار ينجح: حوّله من known إلى run"
+  elif grep -q "$4" "$OUT/$1.txt"; then echo "! خلل معروف بانتظار قرار عماد: $3"
+  else cat "$OUT/$1.txt"; bad "$1 فشل لسبب غير الخلل المعروف"; fi
+}
+
 screen() {  # $1 = اسم الصورة، الباقي نصوص لازم تظهر
   local name=$1; shift
   adb shell am start -W -n "$PKG/io.github.emadqi.jadwali.MainActivity" > /dev/null
@@ -158,6 +167,18 @@ adb shell am force-stop "$PKG"
 adb shell cmd uimode night yes
 screen appts-dark "صحتي" "موعد المحاكي"
 adb shell cmd uimode night no
+
+step "المدخلات الخاطئة من الواجهة: رسالة واضحة، ولا شيء خاطئ ينحفظ، والصحيح يبقى بعد القتل (docs/CHECK.md)"
+for t in medForm measureForm apptForm settingsForms; do adb shell am force-stop "$PKG"; run $t InputTest; done
+adb shell am force-stop "$PKG"
+known arabicDigits InputTest "القياسات: الأرقام العربية (١٢٥) ما تنحفظ، وتطلع «اكتب قيمة»" "الأرقام العربية ما انحفظت"
+adb shell am force-stop "$PKG"
+run taskForm InputTest
+adb shell am force-stop "$PKG"
+run savedSurvivesRestart InputTest
+for f in input-task input-med input-measure input-arabic settings; do
+  adb exec-out cat "/sdcard/Android/data/$PKG/files/$f.png" > "$OUT/$f.png" && [ -s "$OUT/$f.png" ] || bad "صورة $f ما طلعت"
+done
 
 step "القياسات بالبيانات التجريبية (الرسم ينرسم)"
 adb shell am force-stop "$PKG"
