@@ -24,9 +24,8 @@ NETWORK_FILE = "native/app/src/main/java/io/github/emadqi/jadwali/data/Feedback.
 FORM = "https://docs.google.com/forms/d/e/1FAIpQLSfglYDCrQIMyGv_fLbGaSbCPzuNQ4GAp3U-v_tekp1D1auUiQ/formResponse"
 # قرار عماد (23 ديسمبر 2026): ملفات الخط الثلاثة هذه تبقى مكانها. القرار لها وحدها، وأي ملف خط ثمانية آخر يُكشف
 APPROVED_FONTS = {f"native/app/src/main/assets/fonts/thmanyahsans-{w}.otf" for w in ("Regular", "Medium", "Bold")}
-# ليست أسرارًا: كلمة سر ملف الاختبار المعلنة في CLAUDE.md، وقيمة وهمية في اختبار سكل gradle-run الجاهز
+# ليست أسرارًا: كلمة سر ملف الاختبار، وقيمة وهمية في اختبار سكل gradle-run الجاهز
 KNOWN_VALUES = {"test1234", "secret-canary-274"}
-ARABIC_RULE = "اكتب لعماد دائمًا بعربية فصيحة"
 
 A = "{http://schemas.android.com/apk/res/android}"
 NODE = "{http://schemas.android.com/tools}node"
@@ -89,8 +88,9 @@ def main():
         for r in REMOVED:
             if not any(g.endswith(r) for g in gone): err(MAIN_MANIFEST, f"اختفى سطر إزالة {r}، فتعود صلاحية الشبكة أو إحصائيات المكتبة")
     if not os.path.isfile(GRADLE) or not re.search(r"^\s*" + GRADLE_ID, read(GRADLE), re.M): err(GRADLE, "تغيّر معرّف التطبيق، فلن يُثبَّت التحديث فوق القديم")
-    head = "\n".join(read("CLAUDE.md").split("\n")[:3]) if os.path.isfile("CLAUDE.md") else ""
-    if ARABIC_RULE not in head: err("CLAUDE.md", "قاعدة الكلام مع عماد بالعربية ليست في أول الملف", 3)
+    # قرار عماد (25 ديسمبر 2026): ملاحظات العمل لا تُرفع إلى GitHub
+    for f in files:
+        if os.path.basename(f) == "CLAUDE.md": err(f, "ملف ملاحظات العمل لا يُرفع إلى GitHub")
 
     # في GitHub Actions تأتي حالة المستودع (خاص أم عام) من الحدث نفسه
     fonts = [f for f in files if f not in APPROVED_FONTS and "thmanyah" in f.lower() and f.lower().endswith((".otf", ".ttf", ".woff", ".woff2"))]

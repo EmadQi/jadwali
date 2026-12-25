@@ -51,7 +51,7 @@ CASES = [
     ("نسخ سحابي", swap(M, 'allowBackup="false"', 'allowBackup="true"'), {}, "النسخ السحابي"),
     ("نقل بين الجوالات", drop(M, r'android:dataExtractionRules="@xml/no_transfer"'), {}, "النقل بين الجوالات"),
     ("معرّف التطبيق", swap(G, '"io.github.emadqi.jadwali" else', '"io.github.emadqi.jadwali2" else'), {}, "معرّف التطبيق"),
-    ("قاعدة العربية", swap("CLAUDE.md", "اكتب لعماد دائمًا بعربية فصيحة", "Hello"), {}, "قاعدة الكلام"),
+    ("ملاحظات العمل", add("CLAUDE.md", "x"), {}, "ملاحظات العمل"),
     ("حالة مستودع مجهولة", font, {"GITHUB_ACTIONS": "true"}, "لم تُعرف حالة المستودع"),
     ("خط رابع في مستودع عام", font, {"REPO_PRIVATE": "false"}, "خط ثمانية"),
 ]
