@@ -34,7 +34,7 @@ native/app/src/main/java/io/github/emadqi/jadwali/
 native/tests/   اختبار المحاكي
 native/licenses/  رخص الخط والأيقونات
 scripts/     الفحص الآلي، وتوليد الأيقونات
-docs/        أدوات مفيدة
+docs/        الهدف (PRODUCT) والتصميم (DESIGN) والأمان (SECURITY) والفحص قبل كل نسخة (CHECK)
 ```
 
 النسخة القديمة (1.0.x) حُذفت ملفاتها في 23 ديسمبر 2026، وتبقى في سجل المستودع وفي صفحة الإصدارات.
