@@ -11,7 +11,7 @@ object Issues {
 
     /** أسماء العناصر، مثل «دواء: جلوكوفاج» */
     fun find(s: JSONObject): List<String> {
-        fun name(kind: String, n: String) = "$kind: ${n.take(40).ifBlank { "بدون اسم" }}"
+        fun name(kind: String, n: String) = "$kind: ${n.take(40).ifBlank { "دون اسم" }}"
         val out = ArrayList<String>()
         for (o in s.arr("meds").objects()) {
             val t = o.arr("times")

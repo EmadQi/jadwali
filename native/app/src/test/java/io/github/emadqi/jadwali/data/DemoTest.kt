@@ -2,6 +2,7 @@ package io.github.emadqi.jadwali
 
 import io.github.emadqi.jadwali.data.Demo
 import io.github.emadqi.jadwali.data.Model
+import io.github.emadqi.jadwali.data.OldWording
 import io.github.emadqi.jadwali.data.sameJson
 import org.json.JSONArray
 import org.json.JSONObject
@@ -14,7 +15,7 @@ import java.time.ZoneOffset
 /** البيانات التجريبية = نفس اللي طلّعها demo.js (backup-plain.json) في نفس الوقت، عنصر بعنصر */
 class DemoTest {
     @Test fun sameAsOldApp() {
-        val old = JSONObject(javaClass.getResource("/backup-plain.json")!!.readText())
+        val old = JSONObject(OldWording.demo(javaClass.getResource("/backup-plain.json")!!.readText()))
         val now = Instant.parse(old.getString("exportedAt"))
         val today = now.atZone(ZoneOffset.UTC).toLocalDate()
         val want = Model.normalize(old, today)

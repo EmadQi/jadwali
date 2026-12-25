@@ -162,7 +162,7 @@ fun CheckButton(item: Item, done: Boolean, c: Color, onClick: () -> Unit) {
             .clickable(role = Role.Checkbox, onClick = onClick)
             .semantics {
                 contentDescription = if (done) "إلغاء إنجاز ${item.label}" else "تم: ${item.label}"
-                stateDescription = if (done) "تم" else "ما تم"
+                stateDescription = if (done) "تم" else "لم يتم"
             },
         contentAlignment = Alignment.Center,
     ) {

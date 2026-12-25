@@ -57,8 +57,8 @@ fun WatchCard(s: JSONObject, today: LocalDate) {
     val ask = rememberLauncherForActivityResult(PermissionController.createRequestPermissionResultContract()) {
         scope.launch {
             refresh(); tick++
-            if (st.granted.isEmpty()) toast.showSnackbar("ما انسمح لجدولي يقرأ من Health Connect")
-            else setOn(true) { sync({ "انسحبت $it قراءة من الساعة" }, "انربطت. ما لقيت قراءات للحين", "انربطت، بس ما قدرت أسحب القراءات. جرّب «زامن الحين»") }
+            if (st.granted.isEmpty()) toast.showSnackbar("لم يُسمح لجدولي بالقراءة من Health Connect")
+            else setOn(true) { sync({ "عدد القراءات المستوردة من الساعة: $it" }, "تم الربط. لا توجد قراءات بعد", "تم الربط، لكن تعذّر استيراد القراءات. جرّب «زامن الآن»") }
         }
     }
     val w = Sched.settings(s).optJSONObject("watch")
@@ -66,16 +66,16 @@ fun WatchCard(s: JSONObject, today: LocalDate) {
     val at = runCatching { Instant.parse(w?.optString("at")).atZone(ZoneId.systemDefault()) }.getOrNull()
     Panel("الساعة الذكية") {
         Text(when {
-            linked -> "مربوطة عن طريق Health Connect" + (at?.let { " · آخر مزامنة ${if (it.toLocalDate() == today) "اليوم" else T.fmtDate(it.toLocalDate())} ${T.fmt(T.hhmm(it.hour, it.minute))}" } ?: "")
-            st.available == "ok" -> "اربطها وتنسحب قراءات الضغط والسكر والوزن والحرارة والأكسجين والنبض لحالها. تشتغل مع سامسونج وقوقل وأي ساعة تطبيقها يكتب في Health Connect. جدولي يقرأ بس، وما يكتب شي."
-            else -> "تحتاج تطبيق Health Connect من قوقل. اضغط وينفتح لك في المتجر."
+            linked -> "مربوطة عبر Health Connect" + (at?.let { " · آخر مزامنة ${if (it.toLocalDate() == today) "اليوم" else T.fmtDate(it.toLocalDate())} ${T.fmt(T.hhmm(it.hour, it.minute))}" } ?: "")
+            st.available == "ok" -> "اربطها لتُستورد قراءات الضغط والسكر والوزن والحرارة والأكسجين والنبض تلقائياً. تعمل مع سامسونج وقوقل وأي ساعة يكتب تطبيقها في Health Connect. جدولي يقرأ فقط ولا يكتب شيئاً."
+            else -> "يلزم تطبيق Health Connect من قوقل. اضغط لفتحه في المتجر."
         }, style = MaterialTheme.typography.bodySmall, color = p.muted)
         if (linked) {
-            Action(Ic.History, if (busy) "جاري السحب…" else "زامن الحين") { if (!busy) scope.launch { sync({ "انسحبت $it قراءة" }, "ما فيه قراءات جديدة", "ما قدرت أسحب القراءات") } }
-            Action(Ic.X, "إيقاف الربط") { setOn(false) { toast.showSnackbar("وقّفنا السحب. تقدر تشيل الإذن من Health Connect") } }
+            Action(Ic.History, if (busy) "جارٍ الاستيراد…" else "زامن الآن") { if (!busy) scope.launch { sync({ "عدد القراءات المستوردة: $it" }, "لا توجد قراءات جديدة", "تعذّر استيراد القراءات") } }
+            Action(Ic.X, "إيقاف الربط") { setOn(false) { toast.showSnackbar("توقف الاستيراد. يمكنك إزالة الإذن من Health Connect") } }
         } else Action(Ic.Pulse, if (st.available == "ok") "اربط الساعة" else "تثبيت Health Connect", "primary") {
             if (st.available == "ok") runCatching { ask.launch(Watch.PERMISSIONS) }
-            else if (!Watch.openSettings(ctx)) scope.launch { toast.showSnackbar("ما قدرت أفتح المتجر") }
+            else if (!Watch.openSettings(ctx)) scope.launch { toast.showSnackbar("تعذّر فتح المتجر") }
         }
     }
 }

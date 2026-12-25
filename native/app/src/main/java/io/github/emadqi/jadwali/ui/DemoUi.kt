@@ -46,7 +46,7 @@ fun rememberDemo(s: JSONObject): () -> Unit {
             val r = try { withContext(Dispatchers.IO) { if (on) Demo.clear(app, store) else Demo.load(app, store) } } finally { busy = false }
             toast.showSnackbar(when {
                 r is Store.Result.Failed -> r.reason
-                on -> "تم المسح ورجعت بياناتك"
+                on -> "تم المسح وعادت بياناتك"
                 else -> "تم تحميل البيانات التجريبية"
             })
         }
@@ -55,8 +55,8 @@ fun rememberDemo(s: JSONObject): () -> Unit {
         onDismissRequest = { ask = false },
         title = { Text(if (on) "مسح البيانات التجريبية" else "بيانات تجريبية") },
         text = {
-            Text(if (on) "تنمسح كل البيانات التجريبية (حتى اللي عدّلته عليها)، وترجع بياناتك اللي كانت قبل."
-                else "نعبّي التطبيق بجدول وأدوية وقياسات لسنتين عشان تجرّب كل شي. بياناتك الحالية تنحفظ وترجع لما تمسح التجريبية.")
+            Text(if (on) "ستُمسح كل البيانات التجريبية، ومنها ما عدّلته فيها، وتعود بياناتك السابقة."
+                else "سيُملأ التطبيق بجدول وأدوية وقياسات لسنتين لتجرّب كل شيء. بياناتك الحالية تُحفظ وتعود حين تمسح التجريبية.")
         },
         confirmButton = { Button(onClick = { go() }) { Text(if (on) "مسح" else "تحميل") } },
         dismissButton = { TextButton(onClick = { ask = false }) { Text("إلغاء") } },

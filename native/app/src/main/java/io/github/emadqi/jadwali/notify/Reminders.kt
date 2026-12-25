@@ -318,7 +318,7 @@ object Reminders {
     fun test(c: Context) {
         val now = System.currentTimeMillis()
         addExtra(c, JSONObject().put("key", "test").put("kind", "dose").put("id", "test|$now")
-            .put("title", "تنبيه تجريبي من جدولي").put("body", "التنبيهات شغّالة على جوالك")
+            .put("title", "تنبيه تجريبي من جدولي").put("body", "التنبيهات تعمل على جوالك")
             .put("date", day(now).toString()).put("time", ""), 10_000L)
     }
 
@@ -374,13 +374,13 @@ object Reminders {
             NotificationCompat.Builder(c, channel)
                 .setSmallIcon(R.drawable.ic_notify).setColor(c.getColor(R.color.notify))
                 .setContentTitle(PUBLIC_TITLES[kind] ?: "تذكير من جدولي")
-                .setContentText("افتح القفل عشان تشوف التفاصيل")
+                .setContentText("افتح القفل لترى التفاصيل")
                 .setWhen(item.getLong("due")).setShowWhen(true)
                 .build()
         )
         val real = item.optString("key") != "test"
         if (kind == "dose" && real) b.addAction(0, "أخذتها", button(ACTION_TAKEN))
-        if ((kind == "dose" || kind == "measure") && real) b.addAction(0, "ذكّرني بعد 10 دقايق", button(ACTION_SNOOZE))
+        if ((kind == "dose" || kind == "measure") && real) b.addAction(0, "ذكّرني بعد 10 دقائق", button(ACTION_SNOOZE))
         try {
             NotificationManagerCompat.from(c).notify(id, NOTIFICATION_ID, b.build())
         } catch (e: Exception) {

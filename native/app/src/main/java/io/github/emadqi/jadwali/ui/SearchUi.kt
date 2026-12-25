@@ -59,7 +59,7 @@ fun SearchSheet(s: JSONObject, today: LocalDate, now: Int, onDismiss: () -> Unit
             .semantics { liveRegion = LiveRegionMode.Polite }, verticalArrangement = Arrangement.spacedBy(8.dp)) {
             when {
                 q.isBlank() -> Text("اكتب كلمة من العنوان أو الملاحظة أو التصنيف.", color = p.muted)
-                list.isEmpty() -> Text("ما لقيت شي عن «${q.trim()}».", color = p.muted)
+                list.isEmpty() -> Text("لا توجد نتائج عن «${q.trim()}».", color = p.muted)
                 else -> for (r in list) {
                     val c = hex(r.color)
                     val (kind, icon) = when (r.kind) { "task" -> "مهمة" to Ic.Calendar; "med" -> "دواء" to Ic.Pill; else -> "موعد" to Ic.Pin }

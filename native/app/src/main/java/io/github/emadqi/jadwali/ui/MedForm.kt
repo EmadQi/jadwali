@@ -42,6 +42,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import io.github.emadqi.jadwali.data.Med
+import io.github.emadqi.jadwali.data.Measures
 import io.github.emadqi.jadwali.data.Meds
 import io.github.emadqi.jadwali.data.Sched
 import io.github.emadqi.jadwali.data.T
@@ -78,7 +79,7 @@ fun MedFormSheet(med: Med?, template: JSONObject?, today: LocalDate, meds: List<
     Sheet(if (med != null) "تعديل الدواء" else "دواء جديد", onDismiss, tall = true) {
         Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Action(Ic.Camera, "صوّر العلبة") { scan = true }
-            Text(if (scanned) "تمت التعبئة من الصورة، راجعها وكمّل الأوقات." else "يقرأ الاسم والتركيز وتاريخ الانتهاء. الصورة ما تطلع من الجوال.",
+            Text(if (scanned) "تمت التعبئة من الصورة. راجعها وأكمل الأوقات." else "يقرأ الاسم والتركيز وتاريخ الانتهاء. لا تخرج الصورة من الجوال.",
                 style = MaterialTheme.typography.bodySmall, color = if (scanned) p.accent else p.muted)
             OutlinedTextField(name, { name = it.take(60) }, Modifier.fillMaxWidth(), label = { Text("اسم الدواء") },
                 placeholder = { Text("مثال: جلوكوفاج") }, singleLine = true)
@@ -121,7 +122,7 @@ fun MedFormSheet(med: Med?, template: JSONObject?, today: LocalDate, meds: List<
 
             FieldLabel("اللون")
             Swatches(TASK_COLORS, color) { color = it }
-            SwitchRow("تنبيه وقت الجرعة", "تحتاج «التنبيهات» مشغّلة من الإعدادات", remind) { remind = it }
+            SwitchRow("تنبيه وقت الجرعة", "يلزم تشغيل «التنبيهات» من الإعدادات", remind) { remind = it }
             OutlinedTextField(note, { note = it.take(300) }, Modifier.fillMaxWidth(), label = { Text("ملاحظة") },
                 placeholder = { Text("مثال: لا يؤخذ مع الحليب") }, minLines = 2)
 
@@ -192,9 +193,9 @@ fun PastCourseSheet(existing: Med?, today: LocalDate, onDismiss: () -> Unit, onS
     var pickDate by remember { mutableStateOf<String?>(null) }
     val t = today.toString()
 
-    Sheet(if (existing != null) "تعديل كورس سابق" else "كورس سابق", onDismiss, tall = true) {
+    Sheet(if (existing != null) "تعديل دورة سابقة" else "دورة سابقة", onDismiss, tall = true) {
         Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text("لتسجيل دواء أخذته قبل. ما يظهر في الجدول ولا له تنبيهات.", style = MaterialTheme.typography.bodySmall, color = p.muted)
+            Text("لتسجيل دواء أخذته سابقاً. لا يظهر في الجدول ولا تصل له تنبيهات.", style = MaterialTheme.typography.bodySmall, color = p.muted)
             OutlinedTextField(name, { name = it.take(60) }, Modifier.fillMaxWidth(), label = { Text("اسم الدواء") },
                 placeholder = { Text("مثال: أوجمنتين") }, singleLine = true)
             OutlinedTextField(dose, { dose = it.take(40) }, Modifier.fillMaxWidth(), label = { Text("الجرعة (اختياري)") },
@@ -206,12 +207,12 @@ fun PastCourseSheet(existing: Med?, today: LocalDate, onDismiss: () -> Unit, onS
                 DateBox("إلى", end, Modifier.weight(1f)) { pickDate = "end" }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                OutlinedTextField(perDay, { perDay = it.filter(Char::isDigit).take(2) }, Modifier.weight(1f), label = { Text("كم مرة في اليوم (اختياري)") },
+                OutlinedTextField(perDay, { perDay = Measures.typed(it).take(2) }, Modifier.weight(1f), label = { Text("عدد المرات في اليوم (اختياري)") },
                     placeholder = { Text("مثال: 2") }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number))
-                OutlinedTextField(missed, { missed = it.filter(Char::isDigit).take(5) }, Modifier.weight(1f), label = { Text("جرعات فاتتك (اختياري)") },
+                OutlinedTextField(missed, { missed = Measures.typed(it).take(5) }, Modifier.weight(1f), label = { Text("جرعات فاتتك (اختياري)") },
                     placeholder = { Text("0") }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number))
             }
-            Text("لو كتبت كم مرة في اليوم، يحسب السجل عدد الجرعات المفروضة والناقصة.", style = MaterialTheme.typography.bodySmall, color = p.muted)
+            Text("إن كتبت عدد المرات في اليوم حسب السجل الجرعات المقررة والناقصة.", style = MaterialTheme.typography.bodySmall, color = p.muted)
             OutlinedTextField(note, { note = it.take(300) }, Modifier.fillMaxWidth(), label = { Text("ملاحظة") },
                 placeholder = { Text("مثال: التهاب حلق، وصفه د. خالد") }, minLines = 2)
 
@@ -222,11 +223,11 @@ fun PastCourseSheet(existing: Med?, today: LocalDate, onDismiss: () -> Unit, onS
                     name.isBlank() -> "اكتب اسم الدواء."
                     start.isEmpty() || end.isEmpty() -> "حدد تاريخ البداية والنهاية."
                     end < start -> "تاريخ النهاية قبل البداية."
-                    end > t -> "الكورس السابق لازم يكون منتهي."
-                    perDay.isNotEmpty() && (per == null || per !in 1..24) -> "عدد المرات في اليوم لازم يكون رقم من 1 إلى 24."
-                    missed.isNotEmpty() && miss == null -> "عدد الجرعات اللي فاتتك لازم يكون رقم."
-                    (miss ?: 0) > 0 && perDay.isEmpty() -> "اكتب كم مرة في اليوم عشان نحسب الجرعات اللي فاتتك."
-                    per != null && (miss ?: 0) > Meds.daysBetween(start, end) * per -> "الجرعات اللي فاتتك أكثر من جرعات الكورس كله."
+                    end > t -> "يجب أن تكون الدورة السابقة منتهية."
+                    perDay.isNotEmpty() && (per == null || per !in 1..24) -> "يجب أن يكون عدد المرات في اليوم رقماً من 1 إلى 24."
+                    missed.isNotEmpty() && miss == null -> "يجب أن يكون عدد الجرعات الفائتة رقماً."
+                    (miss ?: 0) > 0 && perDay.isEmpty() -> "اكتب عدد المرات في اليوم لحساب الجرعات الفائتة."
+                    per != null && (miss ?: 0) > Meds.daysBetween(start, end) * per -> "الجرعات الفائتة أكثر من جرعات الدورة كلها."
                     else -> null
                 }
                 if (error != null) return@Button
@@ -236,7 +237,7 @@ fun PastCourseSheet(existing: Med?, today: LocalDate, onDismiss: () -> Unit, onS
                     .put("perDay", per ?: 0).put("missed", if (per != null) miss ?: 0 else 0))
             }, modifier = Modifier.fillMaxWidth().height(52.dp)) {
                 Icon(Ic.Check, null, Modifier.size(18.dp)); Spacer(Modifier.size(6.dp))
-                Text(if (existing != null) "حفظ" else "إضافة للأرشيف")
+                Text(if (existing != null) "حفظ" else "إضافة إلى الأرشيف")
             }
         }
     }
@@ -274,7 +275,7 @@ fun DateBox(label: String, value: String, modifier: Modifier, onClear: (() -> Un
     Column(modifier, verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Text(label, style = MaterialTheme.typography.bodySmall, color = p.muted)
         Row(Modifier.fillMaxWidth().background(p.surface, RoundedCornerShape(12.dp)).border(1.dp, p.line, RoundedCornerShape(12.dp))
-            .clickable(role = Role.Button, onClick = onClick).semantics { contentDescription = "$label ${shown ?: "ما تحدد"}" }
+            .clickable(role = Role.Button, onClick = onClick).semantics { contentDescription = "$label ${shown ?: "لم يُحدّد"}" }
             .padding(horizontal = 12.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
             Icon(Ic.Calendar, null, Modifier.size(16.dp), tint = p.muted)
             Spacer(Modifier.size(6.dp))
@@ -297,7 +298,7 @@ fun DateDialog(initial: String, max: LocalDate? = null, onDismiss: () -> Unit, o
     DatePickerDialog(
         onDismissRequest = onDismiss,
         confirmButton = {
-            Button(onClick = { state.selectedDateMillis?.let { onPick(LocalDate.ofEpochDay(it / day).toString()) } ?: onDismiss() }) { Text("تمام") }
+            Button(onClick = { state.selectedDateMillis?.let { onPick(LocalDate.ofEpochDay(it / day).toString()) } ?: onDismiss() }) { Text("حسناً") }
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text("إلغاء") } },
     ) { DatePicker(state, showModeToggle = false) }

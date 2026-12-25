@@ -40,7 +40,7 @@ private class Status(val on: Boolean, val allowed: Boolean, val next: JSONObject
 private fun nextText(n: JSONObject): String {
     val d = Instant.ofEpochMilli(n.getLong("due")).atZone(ZoneId.systemDefault()).toLocalDateTime()
     val days = ChronoUnit.DAYS.between(LocalDate.now(), d.toLocalDate())
-    return "الجاي: ${n.optString("title")}، ${T.relDays(days)} ${T.fmt(T.hhmm(d.hour, d.minute))}"
+    return "القادم: ${n.optString("title")}، ${T.relDays(days)} ${T.fmt(T.hhmm(d.hour, d.minute))}"
 }
 
 /** الإعدادات > التنبيهات والخصوصية (مثل remindersSection وprivacySection في القديم) */
@@ -68,7 +68,7 @@ fun RemindersPanels(s: JSONObject, onSetting: (String, Any?) -> Unit) {
         val on = st?.on == true
         SwitchRow(
             if (main) "تنبيهات جدولي" else "تنبيهات جدولي الجديد",
-            "الجرعات والمواعيد والقياسات والمهام، حتى والتطبيق مقفل",
+            "الجرعات والمواعيد والقياسات والمهام، حتى حين يكون التطبيق مغلقاً",
             on,
         ) { want ->
             if (!want) scope.launch { withContext(Dispatchers.IO) { Reminders.setOn(ctx, false) } }
@@ -79,23 +79,23 @@ fun RemindersPanels(s: JSONObject, onSetting: (String, Any?) -> Unit) {
         Text(
             when {
                 st == null -> ""
-                !on && main -> "مقفلة: ما يوصلك أي تذكير."
-                !on -> "وقت التجربة: التطبيق الحالي للحين ينبّهك، فلو شغّلتها هنا يجيك كل تنبيه مرتين."
-                !st.allowed -> "إذن التنبيهات مقفل من الجوال، فما راح يوصلك تذكير."
+                !on && main -> "متوقفة: لن يصلك أي تذكير."
+                !on -> "في فترة التجربة ما زال التطبيق الحالي ينبّهك. إن شغّلتها هنا وصلك كل تنبيه مرتين."
+                !st.allowed -> "إذن التنبيهات متوقف في إعدادات الجوال، فلن يصلك أي تذكير."
                 st.next != null -> nextText(st.next)
-                else -> "شغّالة، وما فيه تذكيرات جاية."
+                else -> "تعمل، ولا توجد تذكيرات قادمة."
             },
             style = MaterialTheme.typography.bodySmall, color = if (on && st?.allowed == false) p.danger else p.muted,
         )
         if (on && st?.allowed == false) Action(Ic.Bell, "فتح إعدادات التنبيهات") { openSystem() }
         if (on && st?.allowed == true) {
-            Action(Ic.Bell, "جرّب تنبيه") {
+            Action(Ic.Bell, "جرّب تنبيهاً") {
                 scope.launch {
                     withContext(Dispatchers.IO) { Reminders.test(ctx) }
-                    toast.showSnackbar("اقفل الشاشة، يوصلك تنبيه بعد 10 ثواني")
+                    toast.showSnackbar("أغلق الشاشة، وسيصلك تنبيه بعد 10 ثوانٍ")
                 }
             }
-            Text("لو تأخرت التنبيهات: من إعدادات الجوال > البطارية، خل «${if (main) "جدولي" else "جدولي الجديد"}» بدون قيود. و«إيقاف إجباري» للتطبيق يوقفها لين تفتحه.",
+            Text("إن تأخرت التنبيهات فاجعل «${if (main) "جدولي" else "جدولي الجديد"}» دون قيود من إعدادات الجوال > البطارية. و«الإيقاف الإجباري» للتطبيق يوقفها حتى تفتحه.",
                 style = MaterialTheme.typography.bodySmall, color = p.muted)
         }
     }
@@ -104,13 +104,13 @@ fun RemindersPanels(s: JSONObject, onSetting: (String, Any?) -> Unit) {
     Panel("الخصوصية") {
         SwitchRow(
             "تفاصيل التنبيه على شاشة القفل",
-            if (lock) "اسم الدواء والموعد يطلع والجوال مقفل" else "مقفلة: يطلع «تذكير جرعة» بس، والتفاصيل بعد فتح القفل",
+            if (lock) "يظهر اسم الدواء والموعد والجوال مقفل" else "مخفية: يظهر «تذكير جرعة» فقط، والتفاصيل بعد فتح القفل",
             lock,
         ) { onSetting("privacy", JSONObject(privacy.toString()).put("lockDetails", it)) }
         val name = privacy.optBoolean("widgetMedName", true)
         SwitchRow(
             "اسم الدواء في الودجت",
-            if (name) "الجرعة الجاية تطلع باسم الدواء" else "يطلع وقت الجرعة بس، بدون اسم الدواء",
+            if (name) "تظهر الجرعة القادمة باسم الدواء" else "يظهر وقت الجرعة فقط، دون اسم الدواء",
             name,
         ) { onSetting("privacy", JSONObject(privacy.toString()).put("widgetMedName", it)) }
     }
@@ -124,12 +124,12 @@ private fun WidgetPanel() {
     val p = LocalPalette.current
     val toast = LocalToast.current
     val scope = rememberCoroutineScope()
-    val manual = "اضغط مطولاً على مكان فاضي في الشاشة الرئيسية، ثم «الأدوات» (Widgets)، وابحث عن «جدولي الجديد»."
+    val manual = "اضغط مطولاً على مكان فارغ في الشاشة الرئيسية، ثم «الأدوات» (Widgets)، وابحث عن «جدولي»."
     val count = remember { JadwaliWidget.ids(ctx).size }
     Panel("الودجت") {
-        Text(if (count > 0) "مضاف على الشاشة الرئيسية ✓ يعرض مهام اليوم والجرعة الجاية." else "مهام اليوم والجرعة الجاية على الشاشة الرئيسية، بدون ما تفتح التطبيق.",
+        Text(if (count > 0) "مضاف إلى الشاشة الرئيسية ✓ يعرض مهام اليوم والجرعة القادمة." else "مهام اليوم والجرعة القادمة على الشاشة الرئيسية، دون فتح التطبيق.",
             style = MaterialTheme.typography.bodyMedium)
-        if (remember { JadwaliWidget.canPin(ctx) }) Action(Ic.Plus, if (count > 0) "أضف ودجت ثاني" else "أضف الودجت للشاشة الرئيسية") {
+        if (remember { JadwaliWidget.canPin(ctx) }) Action(Ic.Plus, if (count > 0) "أضف ودجت آخر" else "أضف الودجت إلى الشاشة الرئيسية") {
             if (!runCatching { JadwaliWidget.pin(ctx) }.getOrDefault(false)) scope.launch { toast.showSnackbar(manual) }
         } else Text(manual, style = MaterialTheme.typography.bodySmall, color = p.muted)
     }

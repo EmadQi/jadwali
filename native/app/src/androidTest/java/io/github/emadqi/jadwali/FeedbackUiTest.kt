@@ -41,7 +41,7 @@ class FeedbackUiTest {
         rule.onNode(hasSetTextAction()).performTextInput("رسالة تجربة")
         rule.onNodeWithText("إرسال").performScrollTo().performClick()
         // الفشل يبان، والنص باقي
-        waitText("ما وصلت الرسالة")
+        waitText("لم تصل الرسالة")
         rule.onNode(hasSetTextAction() and hasText("رسالة تجربة")).assertExists()
         shot(if (dark) "feedback-dark" else "feedback")
         rule.onNodeWithText("إرسال").performScrollTo().performClick()

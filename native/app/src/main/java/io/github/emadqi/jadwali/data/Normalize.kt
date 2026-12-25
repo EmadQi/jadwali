@@ -146,7 +146,7 @@ data class Counts(
     val appointments: Int, val measures: Int, val doneDays: Int,
 ) {
     fun rows() = listOf(
-        "المهام" to tasks, "الجداول" to schedules, "التصنيفات" to categories, "الأدوية والكورسات" to meds,
+        "المهام" to tasks, "الجداول" to schedules, "التصنيفات" to categories, "الأدوية والدورات العلاجية" to meds,
         "سجل الجرعات" to medLog, "المواعيد" to appointments, "القياسات" to measures, "أيام فيها «تم»" to doneDays,
     )
     companion object {

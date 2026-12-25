@@ -9,6 +9,13 @@ import java.time.LocalDate
 
 /** القياسات والمواعيد: نفس measures.js وappointments.js في القديم */
 class MeasuresTest {
+    /** الأرقام العربية من لوحة المفاتيح تُقرأ مثل الإنجليزية */
+    @Test fun typedDigits() {
+        assertEquals("125", Measures.typed("١٢٥")); assertEquals("125", Measures.typed("۱۲۵")); assertEquals("125", Measures.typed("125 mmHg"))
+        assertEquals("36.6", Measures.typed("٣٦٫٦", true)); assertEquals("36.6", Measures.typed("36,6", true)); assertEquals("366", Measures.typed("36.6"))
+        assertEquals("", Measures.typed("abc-"))
+    }
+
     @Test fun values() {
         assertEquals("120/80", Measures.fmtValue("bp", JSONObject("""{"sys":120,"dia":80}""")))
         assertEquals("36.6", Measures.fmtValue("temp", JSONObject("""{"v":36.6}""")))

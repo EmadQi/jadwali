@@ -69,7 +69,7 @@ class NotifyTest {
         val n = nm.activeNotifications.first { it.tag == id }.notification
         assertEquals("وقت الجرعة: دواء التنبيه", n.extras.getString(NotificationCompat.EXTRA_TITLE))
         assertEquals("شاشة القفل بدون اسم الدواء", "تذكير جرعة", n.publicVersion?.extras?.getString(NotificationCompat.EXTRA_TITLE))
-        assertEquals(listOf("أخذتها", "ذكّرني بعد 10 دقايق"), n.actions.map { it.title.toString() })
+        assertEquals(listOf("أخذتها", "ذكّرني بعد 10 دقائق"), n.actions.map { it.title.toString() })
 
         // «أخذتها» من التنبيه (نفس الطلب اللي يرسله الزر)
         val item = JSONObject().put("key", "med:n1").put("kind", "dose").put("id", id).put("date", date).put("time", time)

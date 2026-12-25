@@ -131,7 +131,7 @@ private fun androidx.compose.foundation.lazy.LazyListScope.medsItems(
                     Text("أضف أدويتك وأوقاتها، وتظهر لك في الجدول مع تذكير بكل جرعة.", Modifier.fillMaxWidth(),
                         textAlign = androidx.compose.ui.text.style.TextAlign.Center, color = p.muted)
                     Button(onClick = { setOpen(HOpen.MedForm(null)) }) {
-                        Icon(Ic.Plus, null, Modifier.size(18.dp)); Spacer(Modifier.size(6.dp)); Text("أضف دواء")
+                        Icon(Ic.Plus, null, Modifier.size(18.dp)); Spacer(Modifier.size(6.dp)); Text("أضف دواءً")
                     }
                 } }
             }
@@ -140,7 +140,7 @@ private fun androidx.compose.foundation.lazy.LazyListScope.medsItems(
             item {
                 val p = LocalPalette.current
                 Panel("جرعات اليوم") {
-                    if (doses.isEmpty()) Text("ما فيه جرعات اليوم.", color = p.muted)
+                    if (doses.isEmpty()) Text("لا توجد جرعات اليوم.", color = p.muted)
                     else {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Progress(takenCount.toFloat() / doses.size, Modifier.weight(1f))
@@ -164,20 +164,20 @@ private fun androidx.compose.foundation.lazy.LazyListScope.medsItems(
             val shown = archiveOpen || (meds.isEmpty() && archive.isNotEmpty())
             Panel(null) {
                 Row(Modifier.fillMaxWidth().clickable(role = Role.Button) { setArchiveOpen(!shown) }
-                    .semantics { stateDescription = if (shown) "مفتوح" else "مسكّر" }.padding(vertical = 4.dp),
+                    .semantics { stateDescription = if (shown) "مفتوح" else "مغلق" }.padding(vertical = 4.dp),
                     verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Icon(Ic.History, null, Modifier.size(18.dp), tint = p.muted)
                     Text("الأرشيف · ${archive.size}", Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
                     Icon(Ic.Down, null, Modifier.size(18.dp).rotate(if (shown) 180f else 0f), tint = p.muted)
                 }
                 if (shown) {
-                    if (archive.isEmpty()) Text("الكورسات المنتهية تنتقل هنا تلقائياً.", color = p.muted, style = MaterialTheme.typography.bodyMedium)
+                    if (archive.isEmpty()) Text("تنتقل الدورات المنتهية إلى هنا تلقائياً.", color = p.muted, style = MaterialTheme.typography.bodyMedium)
                     archive.forEach { m ->
                         val st = Meds.doseStats(m, logs, today, now)
                         ArchiveCard(m, Meds.courseRange(m, logs, today, now),
                             listOfNotNull(Meds.subtitleOrForm(m).ifEmpty { null }, Meds.statsShort(st)).joinToString(" · ")) { setOpen(HOpen.Actions(m)) }
                     }
-                    Action(Ic.Plus, "إضافة كورس سابق") { setOpen(HOpen.Past(null)) }
+                    Action(Ic.Plus, "إضافة دورة سابقة") { setOpen(HOpen.Past(null)) }
                 }
             }
         }
@@ -252,7 +252,7 @@ private fun MedCard(m: Med, today: LocalDate, onClick: () -> Unit) {
             }
             m.endDate?.let { e ->
                 runCatching { LocalDate.parse(e) }.getOrNull()?.let {
-                    Text("كورس · ينتهي ${T.relDays(java.time.temporal.ChronoUnit.DAYS.between(today, it))}", style = MaterialTheme.typography.bodySmall, color = p.muted)
+                    Text("دورة · تنتهي ${T.relDays(java.time.temporal.ChronoUnit.DAYS.between(today, it))}", style = MaterialTheme.typography.bodySmall, color = p.muted)
                 }
             }
             Sched.expiryText(m.expiryDate, today)?.let { (expired, text) -> WarnLine(text, expired) }
@@ -311,7 +311,7 @@ fun HealthSheets(s: JSONObject, today: LocalDate, now: Int, open: HOpen?, setOpe
         }
         is HOpen.Past -> PastCourseSheet(o.med, today, onDismiss = { setOpen(null) }) { f ->
             setOpen(null)
-            save(if (o.med != null) "تم الحفظ" else "تمت الإضافة للأرشيف", null) { Meds.saveMed(it, o.med?.id, f, today) }
+            save(if (o.med != null) "تم الحفظ" else "تمت الإضافة إلى الأرشيف", null) { Meds.saveMed(it, o.med?.id, f, today) }
         }
         is HOpen.Actions -> {
             val m = o.med
@@ -326,7 +326,7 @@ fun HealthSheets(s: JSONObject, today: LocalDate, now: Int, open: HOpen?, setOpe
                     m.note?.let { InfoRow(Ic.Note, it) }
                 }
                 if (archived) {
-                    Action(Ic.Undo, "تكرار الكورس", "primary") { setOpen(HOpen.MedForm(null, Meds.repeatTemplate(m, today))) }
+                    Action(Ic.Undo, "تكرار الدورة", "primary") { setOpen(HOpen.MedForm(null, Meds.repeatTemplate(m, today))) }
                     Action(Ic.Edit, "تعديل") { setOpen(if (m.past) HOpen.Past(m) else HOpen.MedForm(m)) }
                     Action(Ic.Trash, "حذف", "danger") { setOpen(HOpen.Delete(m, true)) }
                 } else {
@@ -336,10 +336,10 @@ fun HealthSheets(s: JSONObject, today: LocalDate, now: Int, open: HOpen?, setOpe
                 }
             }
         }
-        is HOpen.Stop -> ChoiceDialog("إيقاف الدواء", "«${o.med.name}» يوقف من اليوم وينتقل للأرشيف، وسجل جرعاته يبقى. تقدر تكرره من الأرشيف بعدين.",
+        is HOpen.Stop -> ChoiceDialog("إيقاف الدواء", "يتوقف «${o.med.name}» من اليوم وينتقل إلى الأرشيف، ويبقى سجل جرعاته. يمكنك تكراره من الأرشيف لاحقاً.",
             listOf(Choice("إيقاف", true) { save("تم إيقاف ${o.med.name}", null) { Meds.stopMed(it, o.med.id, today) } }), onDismiss = { setOpen(null) })
         is HOpen.Delete -> ChoiceDialog(if (o.archived) "حذف من الأرشيف" else "حذف الدواء",
-            if (o.archived) "متأكد تبغى تحذف «${o.med.name}» من الأرشيف؟" else "متأكد تبغى تحذف «${o.med.name}»؟ سجل الجرعات السابقة يبقى محفوظاً.",
+            if (o.archived) "هل تريد حذف «${o.med.name}» من الأرشيف؟" else "هل تريد حذف «${o.med.name}»؟ يبقى سجل الجرعات السابقة محفوظاً.",
             listOf(Choice("حذف", true) { save(if (o.archived) "تم الحذف" else "تم حذف الدواء", null) { Meds.deleteMed(it, o.med.id) } }), onDismiss = { setOpen(null) })
         HOpen.Log -> MedLogSheet(s, today, now, onDismiss = { setOpen(null) }) { setOpen(HOpen.Detail(it)) }
         is HOpen.Detail -> HistoryDetailSheet(o.row, logs) { setOpen(HOpen.Log) }
@@ -359,7 +359,7 @@ fun HealthSheets(s: JSONObject, today: LocalDate, now: Int, open: HOpen?, setOpe
             ReadingSheet(o.m, onDismiss = { if (open == o) setOpen(back) },
                 onEdit = { setOpen(HOpen.MeasureForm(o.m.optString("type"), o.m, back)) }, onDelete = { setOpen(HOpen.ReadingDelete(o.m)) })
         }
-        is HOpen.ReadingDelete -> ChoiceDialog("حذف القراءة", "متأكد تبغى تحذف هذه القراءة؟",
+        is HOpen.ReadingDelete -> ChoiceDialog("حذف القراءة", "هل تريد حذف هذه القراءة؟",
             listOf(Choice("حذف", true) { save("تم حذف القراءة", null) { Measures.remove(it, "measures", o.m.opt("id")?.toString() ?: "") } }),
             onDismiss = { setOpen(HOpen.MeasureDetail(o.m.optString("type"))) })
         is HOpen.ApptForm -> ApptFormSheet(o.appt, today, onDismiss = { setOpen(null) }) { f ->
@@ -370,7 +370,7 @@ fun HealthSheets(s: JSONObject, today: LocalDate, now: Int, open: HOpen?, setOpe
         }
         is HOpen.ApptActions -> ApptActionsSheet(o.appt, onDismiss = { if (open == o) setOpen(null) },
             onEdit = { setOpen(HOpen.ApptForm(o.appt)) }, onDelete = { setOpen(HOpen.ApptDelete(o.appt)) })
-        is HOpen.ApptDelete -> ChoiceDialog("حذف الموعد", "متأكد تبغى تحذف «${o.appt.title}»؟",
+        is HOpen.ApptDelete -> ChoiceDialog("حذف الموعد", "هل تريد حذف «${o.appt.title}»؟",
             listOf(Choice("حذف", true) { save("تم حذف الموعد", null) { Measures.remove(it, "appointments", o.appt.id) } }), onDismiss = { setOpen(null) })
         is HOpen.Dose -> DoseSheet(o.dose, canLog = o.dose.date <= today.toString(), onDismiss = { if (open == o) setOpen(null) }) { st, note -> onDose(o.dose, st, note) }
     }
@@ -401,10 +401,10 @@ private fun MedLogSheet(s: JSONObject, today: LocalDate, now: Int, onDismiss: ()
         Segmented(listOf("meds" to "كل دواء", "days" to "يوم بيوم"), tab) { tab = it; logTab = it }
         if (tab == "meds") {
             if (rows.isEmpty()) {
-                Text("ما فيه أدوية بعد. أضف أدويتك أو كورساتك السابقة وتطلع هنا.", color = p.muted)
+                Text("لا توجد أدوية بعد. أضف أدويتك أو دوراتك السابقة لتظهر هنا.", color = p.muted)
                 return@Sheet
             }
-            Text("مرجع لتاريخ جرعاتك. الدواء اللي تكرر يطلع مرة وحدة بعدد كورساته، وكل كورس بتاريخه وأيامه. اضغط على أي كورس تشوف الجرعات الناقصة بتواريخها.",
+            Text("مرجع لتاريخ جرعاتك. يظهر الدواء المتكرر مرة واحدة ومعه عدد دوراته، ولكل دورة تاريخها وأيامها. اضغط على أي دورة لترى الجرعات الناقصة بتواريخها.",
                 style = MaterialTheme.typography.bodySmall, color = p.muted)
             OutlinedTextField(q, { q = it.take(40); histQuery = q }, singleLine = true,
                 placeholder = { Text("ابحث باسم الدواء") }, leadingIcon = { Icon(Ic.Search, null, Modifier.size(18.dp)) },
@@ -419,7 +419,7 @@ private fun MedLogSheet(s: JSONObject, today: LocalDate, now: Int, onDismiss: ()
                         items(list) { g -> GroupView(g, onDetail) }
                     }
                 } else if (hits.isEmpty()) {
-                    item { Text("ما لقيت دواء اسمه «${q.trim()}».", color = p.muted) }
+                    item { Text("لا يوجد دواء باسم «${q.trim()}».", color = p.muted) }
                 } else {
                     val items = Meds.groupItems(hits)
                     if (items.size > 1) item { SearchTotal(hits) }
@@ -481,7 +481,7 @@ private fun GroupCard(g: Meds.Group, onDetail: (Meds.Row) -> Unit) {
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text(latest.name, style = MaterialTheme.typography.titleSmall)
                 if (sameDose && !latest.dose.isNullOrEmpty()) Text("\u2068${latest.dose}\u2069", style = MaterialTheme.typography.bodySmall, color = p.muted)
-                Tag("تكرر ${Meds.courseCount(g.rows.size)}", g.active)
+                Tag("التكرار: ${Meds.courseCount(g.rows.size)}", g.active)
             }
             Text("مجموع الأيام ${Meds.durText(g.totalDays)}${if (years.isNotEmpty()) " · $years" else ""}", style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.Bold)
             if (g.expected > 0) Text("الجرعات ${g.taken} من ${g.expected}${if (g.expected - g.taken > 0) " · ناقص ${g.expected - g.taken}" else " · كاملة"}",
@@ -498,15 +498,15 @@ private fun CourseLine(r: Meds.Row, showDose: Boolean, onClick: () -> Unit) {
     val whenText = when {
         st == null -> ""
         st.upcoming -> "يبدأ ${dateY(st.from)}"
-        else -> "${dateY(st.from)} ← ${if (st.ongoing) "مستمر لين اليوم" else dateY(st.to)}"
+        else -> "${dateY(st.from)} ← ${if (st.ongoing) "مستمر حتى اليوم" else dateY(st.to)}"
     }
     val days = if (st != null && !st.upcoming) Meds.durText(st.days) else "—"
     Row(Modifier.fillMaxWidth().background(if (r.active) p.accent.copy(alpha = .08f) else p.surface2.copy(alpha = .6f), RoundedCornerShape(10.dp))
         .clickable(role = Role.Button, onClick = onClick)
-        .semantics(mergeDescendants = true) { contentDescription = "الكورس ${r.courseNo} من ${r.courseOf}: $whenText، $days" }
+        .semantics(mergeDescendants = true) { contentDescription = "الدورة ${r.courseNo} من ${r.courseOf}: $whenText، $days" }
         .padding(horizontal = 10.dp, vertical = 7.dp), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
-            Text("الكورس ${r.courseNo}${if (r.deleted) " · محذوف" else ""}${if (showDose && !r.dose.isNullOrEmpty()) " · \u2068${r.dose}\u2069" else ""}",
+            Text("الدورة ${r.courseNo}${if (r.deleted) " · محذوفة" else ""}${if (showDose && !r.dose.isNullOrEmpty()) " · \u2068${r.dose}\u2069" else ""}",
                 style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Bold,
                 color = if ((st?.missing ?: 0) > 0) p.text else p.text)
             Text(whenText, style = MaterialTheme.typography.bodySmall, color = p.muted)
@@ -521,8 +521,8 @@ private fun HistoryRow(r: Meds.Row, onDetail: (Meds.Row) -> Unit) {
     val st = r.stats
     val c = hex(r.color)
     val tag = when {
-        r.deleted -> "محذوف"; r.med?.past == true -> "كورس سابق"; r.med?.stopped == true -> "موقوف"
-        st?.upcoming == true -> "يبدأ قريب"; st?.ongoing == true -> "مستمر"; else -> "انتهى"
+        r.deleted -> "محذوف"; r.med?.past == true -> "دورة سابقة"; r.med?.stopped == true -> "موقوف"
+        st?.upcoming == true -> "يبدأ قريباً"; st?.ongoing == true -> "مستمر"; else -> "انتهى"
     }
     Row(Modifier.fillMaxWidth().cardStyle(p, c, false).clickable(role = Role.Button) { onDetail(r) }.padding(12.dp),
         horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -533,7 +533,7 @@ private fun HistoryRow(r: Meds.Row, onDetail: (Meds.Row) -> Unit) {
                 if (!r.dose.isNullOrEmpty()) Text("\u2068${r.dose}\u2069", style = MaterialTheme.typography.bodySmall, color = p.muted)
                 Tag(tag, st?.ongoing == true)
             }
-            if (r.courseNo > 0) Text("الكورس ${r.courseNo} من ${r.courseOf}", style = MaterialTheme.typography.bodySmall, color = p.muted)
+            if (r.courseNo > 0) Text("الدورة ${r.courseNo} من ${r.courseOf}", style = MaterialTheme.typography.bodySmall, color = p.muted)
             Meds.rangeText(st).takeIf { it.isNotEmpty() }?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
             DoseLine(st, full = false)
         }
@@ -547,14 +547,14 @@ private fun DoseLine(st: Meds.Stats?, full: Boolean) {
     if (st == null || st.upcoming) return
     val small = MaterialTheme.typography.bodySmall
     if (st.expected == null) {
-        if (st.taken == null) Text("ما فيه عدد جرعات مسجّل", style = small, color = p.muted)
+        if (st.taken == null) Text("لا يوجد عدد جرعات مسجّل", style = small, color = p.muted)
         else Text("أخذت ${Meds.doseCount(st.taken)}${if (st.skipped > 0) " · تخطيت ${Meds.doseCount(st.skipped)}" else ""}", style = small)
         return
     }
-    if (st.expected == 0) { Text("ما فيه جرعات مستحقة بعد", style = small, color = p.muted); return }
+    if (st.expected == 0) { Text("لا توجد جرعات مستحقة بعد", style = small, color = p.muted); return }
     val parts = buildList {
         if (st.skipped > 0) add("تخطيت ${st.skipped}")
-        if (st.unrecorded > 0) add("${if (st.past) "فاتتك" else "ما تسجّلت"} ${st.unrecorded}")
+        if (st.unrecorded > 0) add("${if (st.past) "فاتتك" else "لم تُسجّل"} ${st.unrecorded}")
     }
     val extra = if (st.missing > 0 && (full || !st.past)) " (${parts.joinToString("، ")})" else ""
     Text("الجرعات ${st.taken} من ${st.expected}${if (st.missing > 0) " · ناقص ${st.missing}" else " · كاملة"}$extra",
@@ -578,14 +578,14 @@ private fun HistoryDetailSheet(r: Meds.Row, logs: List<JSONObject>, onDismiss: (
                     if (m != null) InfoRow(Ic.Pill, listOf(Meds.formLabel(m.form), m.subtitle()).filter { it.isNotEmpty() }.joinToString(" · ").ifEmpty { "—" })
                     else if (!r.dose.isNullOrEmpty()) InfoRow(Ic.Pill, r.dose)
                     if (m != null && !m.past && m.times.isNotEmpty()) InfoRow(Ic.Clock, "${m.times.joinToString("، ") { T.fmt(it) }} · ${daysText(m.days)}")
-                    if (r.courseNo > 0) InfoRow(Ic.History, "الكورس ${r.courseNo} من ${r.courseOf}")
+                    if (r.courseNo > 0) InfoRow(Ic.History, "الدورة ${r.courseNo} من ${r.courseOf}")
                     if (st != null) InfoRow(Ic.History, Meds.rangeText(st))
                     DoseLine(st, full = true)
                     m?.note?.let { InfoRow(Ic.Note, it) }
                 }
             }
             if (r.deleted) item {
-                Text("الدواء انحذف من القائمة، والسجل باقي. عدد الجرعات المفروضة ما يتحسب لأن مواعيده انحذفت معه.",
+                Text("حُذف الدواء من القائمة وبقي السجل. لا يُحسب عدد الجرعات المقررة لأن مواعيده حُذفت معه.",
                     style = MaterialTheme.typography.bodySmall, color = p.muted)
             }
             if (gaps.isNotEmpty()) {
@@ -593,7 +593,7 @@ private fun HistoryDetailSheet(r: Meds.Row, logs: List<JSONObject>, onDismiss: (
                 items(gaps) { g ->
                     LogItem(if (g.status == "skipped") Ic.Skip else Ic.Warn, if (g.status == "skipped") p.muted else p.danger,
                         "${T.fmtDateLong(LocalDate.parse(g.date))} ${g.date.take(4)}",
-                        "موعدها ${T.fmt(g.time)} · ${if (g.status == "skipped") "تخطيت" else "ما تسجّلت"}", g.note)
+                        "موعدها ${T.fmt(g.time)} · ${if (g.status == "skipped") "تخطيت" else "لم تُسجّل"}", g.note)
                 }
             }
             if (notes.isNotEmpty()) {
@@ -631,13 +631,13 @@ private fun DayLog(s: JSONObject, today: LocalDate, now: Int) {
                     horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
                     Text("$pct%", style = MaterialTheme.typography.headlineSmall, color = p.accent)
                     Column {
-                        Text("الالتزام آخر 7 أيام", style = MaterialTheme.typography.titleSmall)
+                        Text("الالتزام في آخر 7 أيام", style = MaterialTheme.typography.titleSmall)
                         Text("أخذت ${a.taken} من ${a.due} جرعة", style = MaterialTheme.typography.bodySmall, color = p.muted)
                     }
                 }
             }
         }
-        if (logs.isEmpty()) item { Text("ما فيه تسجيلات بعد. سجّل جرعاتك من صفحة الصحة أو من الجدول.", color = p.muted) }
+        if (logs.isEmpty()) item { Text("لا توجد تسجيلات بعد. سجّل جرعاتك من «صحتي» أو من الجدول.", color = p.muted) }
         for ((date, items) in groups) {
             val d = runCatching { LocalDate.parse(date) }.getOrNull() ?: continue
             item(key = "h$date") {

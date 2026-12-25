@@ -64,7 +64,7 @@ fun rememberBackup(): BackupActions {
     var exportPass by remember { mutableStateOf<String?>(null) }
 
     fun gotData(data: JSONObject) {
-        if (!Backup.isBackup(data)) { dlg = Dlg.Message("الملف مو صحيح", "الملف هذا مو نسخة احتياطية من جدولي."); return }
+        if (!Backup.isBackup(data)) { dlg = Dlg.Message("الملف غير صحيح", "هذا الملف ليس نسخة احتياطية من جدولي."); return }
         Backup.withoutDemoFlag(data)
         dlg = Dlg.ConfirmImport(data, Counts.of(Model.normalize(data)), Counts.of(store.state.value ?: Model.defaults()))
     }
@@ -72,17 +72,17 @@ fun rememberBackup(): BackupActions {
     val pickFile = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri: Uri? ->
         if (uri == null) return@rememberLauncherForActivityResult
         scope.launch {
-            dlg = Dlg.Busy("أقرأ الملف…")
+            dlg = Dlg.Busy("جارٍ قراءة الملف…")
             val read = withContext(Dispatchers.IO) { runCatching { readText(ctx, uri) } }
             if (read.exceptionOrNull() is Backup.TooBig) {
-                dlg = Dlg.Message("الملف كبير جداً", "أكبر من 50 ميقا، ونسخ جدولي أصغر من كذا بكثير. تأكد إنك اخترت الملف الصحيح.")
+                dlg = Dlg.Message("الملف كبير جداً", "حجمه أكبر من 50 ميغابايت، ونسخ جدولي أصغر من ذلك بكثير. تأكد من أنك اخترت الملف الصحيح.")
                 return@launch
             }
             val text = read.getOrNull()
             when (val r = if (text == null) Backup.Parsed.Invalid else Backup.parse(text)) {
                 is Backup.Parsed.Plain -> gotData(r.data)
                 is Backup.Parsed.Locked -> dlg = Dlg.ImportPassword(r.box)
-                Backup.Parsed.Invalid -> dlg = Dlg.Message("ما قدرت أفتح الملف", "الملف هذا مو نسخة احتياطية من جدولي، أو إنه ناقص.")
+                Backup.Parsed.Invalid -> dlg = Dlg.Message("تعذّر فتح الملف", "هذا الملف ليس نسخة احتياطية من جدولي، أو أنه ناقص.")
             }
         }
     }
@@ -92,7 +92,7 @@ fun rememberBackup(): BackupActions {
         exportPass = null
         if (uri == null) return@rememberLauncherForActivityResult
         scope.launch {
-            dlg = Dlg.Busy("أحفظ النسخة…")
+            dlg = Dlg.Busy("جارٍ حفظ النسخة…")
             val ok = withContext(Dispatchers.Default) {
                 runCatching {
                     // وقت التجربة نحفظ بيانات المستخدم الأصلية، مو التجريبية
@@ -105,7 +105,7 @@ fun rememberBackup(): BackupActions {
                 }.getOrDefault(false)
             }
             dlg = null
-            toast.showSnackbar(if (ok) "تم حفظ النسخة" else "ما قدرت أحفظ النسخة الاحتياطية")
+            toast.showSnackbar(if (ok) "تم حفظ النسخة" else "تعذّر حفظ النسخة الاحتياطية")
         }
     }
 
@@ -123,15 +123,15 @@ fun rememberBackup(): BackupActions {
             }
         })
         is Dlg.ImportPassword -> PasswordDialog(
-            title = "الملف مقفول", message = "هذي النسخة مقفولة بكلمة سر. اكتبها عشان نفتحها.", confirm = false, error = d.error,
+            title = "الملف مقفل", message = "هذه النسخة مقفلة بكلمة سر. اكتبها لفتحها.", confirm = false, error = d.error,
             onCancel = { dlg = null },
             onOk = { pass ->
                 scope.launch {
-                    dlg = Dlg.Busy("أفتح الملف…")
+                    dlg = Dlg.Busy("جارٍ فتح الملف…")
                     val text = withContext(Dispatchers.Default) { Backup.decrypt(d.box, pass) }
-                    if (text == null) { dlg = d.copy(error = "كلمة السر غلط"); return@launch }
+                    if (text == null) { dlg = d.copy(error = "كلمة السر غير صحيحة"); return@launch }
                     val data = runCatching { JSONObject(text) }.getOrNull()
-                    if (data == null) dlg = Dlg.Message("ما قدرت أفتح الملف", "الملف انفتح بس محتواه ناقص.") else gotData(data)
+                    if (data == null) dlg = Dlg.Message("تعذّر فتح الملف", "فُتح الملف، لكن محتواه ناقص.") else gotData(data)
                 }
             })
         is Dlg.ConfirmImport -> AlertDialog(
@@ -139,17 +139,17 @@ fun rememberBackup(): BackupActions {
             title = { Text("استيراد النسخة") },
             text = {
                 Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Text("بتستبدل كل البيانات اللي في التطبيق الجديد. «جدولي» الحالي ما يتأثر.")
-                    CountsTable(listOf("في الملف" to d.file.rows(), "الحين" to d.now.rows()))
+                    Text("ستُستبدل كل البيانات الموجودة في التطبيق.")
+                    CountsTable(listOf("في الملف" to d.file.rows(), "الآن" to d.now.rows()))
                 }
             },
             confirmButton = {
                 Button(onClick = {
                     scope.launch {
-                        dlg = Dlg.Busy("أنقل بياناتك…")
+                        dlg = Dlg.Busy("جارٍ نقل بياناتك…")
                         dlg = when (val r = store.replaceAll(d.data)) {
                             is Store.Result.Ok -> Dlg.ImportDone(d.file, r.counts)
-                            is Store.Result.Failed -> Dlg.Message("ما انحفظ الاستيراد", r.reason)
+                            is Store.Result.Failed -> Dlg.Message("لم يُحفظ الاستيراد", r.reason)
                         }
                     }
                 }) { Text("استيراد") }
@@ -160,35 +160,35 @@ fun rememberBackup(): BackupActions {
             val same = d.file == d.saved
             AlertDialog(
                 onDismissRequest = { dlg = null },
-                title = { Text(if (same) "تم النقل" else "انتبه: فيه فرق") },
+                title = { Text(if (same) "تم النقل" else "انتبه: يوجد فرق") },
                 text = {
                     Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                        Text(if (same) "قريت البيانات من ذاكرة الجوال بعد الحفظ، وكل شي وصل مثل ما هو في الملف."
-                             else "بعض الأعداد بعد الحفظ تختلف عن الملف. لا تمسح التطبيق القديم، وأرسل لي صورة من هذي الشاشة.")
-                        CountsTable(listOf("في الملف" to d.file.rows(), "انحفظ" to d.saved.rows()))
+                        Text(if (same) "قُرئت البيانات من ذاكرة الجوال بعد الحفظ، وكل شيء وصل كما هو في الملف."
+                             else "بعض الأعداد بعد الحفظ تختلف عن الملف. احتفظ بالملف، وأخبرنا من «راسل المبرمج» في الإعدادات.")
+                        CountsTable(listOf("في الملف" to d.file.rows(), "المحفوظ" to d.saved.rows()))
                     }
                 },
-                confirmButton = { Button(onClick = { dlg = null }) { Text("تمام") } },
+                confirmButton = { Button(onClick = { dlg = null }) { Text("حسناً") } },
             )
         }
         Dlg.ExportChoice -> AlertDialog(
             onDismissRequest = { dlg = null },
             title = { Text("حفظ نسخة") },
-            text = { Text("تبغى تقفل الملف بكلمة سر؟ لو انقفل، محد يقدر يقرأ بياناتك الصحية من الملف بدونها.\nلو نسيت كلمة السر ما نقدر نرجّع الملف.") },
+            text = { Text("هل تريد قفل الملف بكلمة سر؟ إن قفلته فلن يستطيع أحد قراءة بياناتك الصحية من الملف دونها.\nوإن نسيت كلمة السر فلا يمكن استرجاع الملف.") },
             confirmButton = { Button(onClick = { dlg = Dlg.ExportPassword }) { Text("بكلمة سر") } },
-            dismissButton = { TextButton(onClick = { export(null) }) { Text("بدون كلمة سر") } },
+            dismissButton = { TextButton(onClick = { export(null) }) { Text("دون كلمة سر") } },
         )
         Dlg.ExportPassword -> PasswordDialog(
-            title = "كلمة سر النسخة", message = "اكتب كلمة سر واحفظها عندك. بتحتاجها وقت الاسترجاع.", confirm = true, error = null,
+            title = "كلمة سر النسخة", message = "اكتب كلمة سر واحتفظ بها. ستحتاج إليها عند الاسترجاع.", confirm = true, error = null,
             onCancel = { dlg = null }, onOk = { export(it) })
         is Dlg.Message -> AlertDialog(
             onDismissRequest = { dlg = null },
             title = { Text(d.title) }, text = { Text(d.text) },
-            confirmButton = { Button(onClick = { dlg = null }) { Text("تمام") } },
+            confirmButton = { Button(onClick = { dlg = null }) { Text("حسناً") } },
         )
     }
     return remember { BackupActions(startImport = {
-        if (Demo.isOn(store.state.value)) dlg = Dlg.Message("امسح البيانات التجريبية أول", "بياناتك الأصلية محفوظة على جنب. امسح التجريبية من الإعدادات، وبعدها استورد النسخة.")
+        if (Demo.isOn(store.state.value)) dlg = Dlg.Message("امسح البيانات التجريبية أولاً", "بياناتك الأصلية محفوظة. امسح التجريبية من الإعدادات، ثم استورد النسخة.")
         else pickFile.launch(arrayOf("*/*"))
     }, startExport = { dlg = Dlg.ExportChoice }) }
 }

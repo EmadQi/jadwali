@@ -140,7 +140,7 @@ fun TimelineDay(s: JSONObject, date: LocalDate, today: LocalDate, now: Int, ctx:
         if (items.isEmpty()) item {
             Column(Modifier.fillMaxWidth().padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Text(if (isToday) "ما فيه شي اليوم." else "ما فيه شي يوم ${T.DAY_NAMES[T.dayOf(date)]}.", color = p.muted)
+                Text(if (isToday) "لا يوجد شيء اليوم." else "لا يوجد شيء يوم ${T.DAY_NAMES[T.dayOf(date)]}.", color = p.muted)
                 Button(onClick = onAdd) { Icon(Ic.Plus, null, Modifier.size(18.dp)); Spacer(Modifier.size(6.dp)); Text("أضف مهمة") }
             }
         }
@@ -188,12 +188,12 @@ fun TodayView(s: JSONObject, today: LocalDate, now: Int, ctx: CardCtx) {
                     Text("$pct%", style = MaterialTheme.typography.titleMedium)
                 }
                 Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    Text(if (checkable.isEmpty()) "يومك فاضي" else "أنجزت $done من ${checkable.size}", style = MaterialTheme.typography.titleMedium)
+                    Text(if (checkable.isEmpty()) "يومك فارغ" else "أنجزت $done من ${checkable.size}", style = MaterialTheme.typography.titleMedium)
                     Text(when {
                         checkable.isEmpty() -> "أضف مهمة من زر +"
-                        done == checkable.size -> "خلصت كل شي، بالعافية"
+                        done == checkable.size -> "أنجزت كل شيء، أحسنت"
                         next != null -> "التالي ${T.inText(T.toMin(next.start)!! - now)}"
-                        else -> "ما بقي شي بوقت محدد"
+                        else -> "لم يبقَ شيء بوقت محدد"
                     }, style = MaterialTheme.typography.bodyMedium, color = p.muted)
                     if (nextPrayer != null) Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
                         Icon(Ic.Mosque, null, Modifier.size(15.dp), tint = p.accent)
@@ -210,12 +210,12 @@ fun TodayView(s: JSONObject, today: LocalDate, now: Int, ctx: CardCtx) {
         block("فاتتك", missed)
         block("الآن", nowItems)
         block("التالي", listOfNotNull(next))
-        block("الباقي", rest)
+        block("المتبقي", rest)
         if (finished.isNotEmpty()) {
             item(key = "done-head") {
                 Row(Modifier.fillMaxWidth().clickable(role = Role.Button) { showDone = !showDone }.padding(vertical = 6.dp),
                     verticalAlignment = Alignment.CenterVertically) {
-                    Text("خلصت (${finished.size})", Modifier.weight(1f), style = MaterialTheme.typography.titleMedium, color = p.muted)
+                    Text("المنجز (${finished.size})", Modifier.weight(1f), style = MaterialTheme.typography.titleMedium, color = p.muted)
                     Icon(Ic.Down, if (showDone) "إخفاء" else "عرض", Modifier.size(18.dp), tint = p.muted)
                 }
             }

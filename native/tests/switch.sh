@@ -50,8 +50,8 @@ see() {  # اسم الصورة ثم نصوص لازم تظهر
     ok=1; for t in "$@"; do grep -qF "$t" "$OUT/$n.xml" || ok=""; done; [ -n "$ok" ] && break; done
   shot $n; [ -n "$ok" ] && echo "✓ الشاشة $n فيها: $*" || bad "الشاشة $n ما فيها: $*"
 }
-see switch "انتقلت بياناتك" "تمام"
-b=$(grep -o 'text="تمام"[^>]*bounds="[^"]*"' "$OUT/switch.xml" | grep -o 'bounds="[^"]*"' | grep -o '[0-9]\+' | tr '\n' ' '); set -- $b
+see switch "انتقلت بياناتك" "حسناً"
+b=$(grep -o 'text="حسناً"[^>]*bounds="[^"]*"' "$OUT/switch.xml" | grep -o 'bounds="[^"]*"' | grep -o '[0-9]\+' | tr '\n' ' '); set -- $b
 [ $# -eq 4 ] && adb shell input tap $(( ($1+$3)/2 )) $(( ($2+$4)/2 )); sleep 2
 adb shell am force-stop $PKG
 see switch-home "جدولي" "خط زمني" "إضافة مهمة"

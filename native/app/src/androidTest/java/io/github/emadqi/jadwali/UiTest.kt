@@ -67,7 +67,7 @@ class UiTest {
         rule.onNodeWithContentDescription("إضافة مهمة").performClick()
         waitFor(hasText("مهمة جديدة"))
         rule.onNode(hasSetTextAction() and hasText("العنوان")).performTextInput("مهمة المحاكي")
-        rule.onNodeWithText("بدون وقت محدد").performClick()
+        rule.onNodeWithText("دون وقت محدد").performClick()
         rule.waitUntil("«بدون وقت محدد» ما اشتغل", 10_000) { rule.onAllNodesWithText("النهاية (اختياري)").fetchSemanticsNodes().isEmpty() }
         rule.onNodeWithText("إضافة المهمة").performScrollTo().performClick()
         waitFor(hasText("تمت إضافة المهمة"))
@@ -162,8 +162,8 @@ class UiTest {
         waitFor(hasContentDescription("تسجيل الضغط"))
         rule.onNodeWithContentDescription("تسجيل الضغط").performClick()
         waitFor(hasText("تسجيل الضغط"))
-        rule.onNode(hasSetTextAction() and hasText("الانقباضي (العالي)")).performTextInput("125")
-        rule.onNode(hasSetTextAction() and hasText("الانبساطي (الواطي)")).performTextInput("82")
+        rule.onNode(hasSetTextAction() and hasText("الانقباضي (الأعلى)")).performTextInput("125")
+        rule.onNode(hasSetTextAction() and hasText("الانبساطي (الأدنى)")).performTextInput("82")
         rule.onNodeWithText("حفظ القراءة").performScrollTo().performSemanticsAction(SemanticsActions.OnClick)  // الكيبورد ممكن يغطي الزر
         waitFor(hasText("تم تسجيل الضغط: 125/82"))
         val m = runBlocking { Store.get(ctx).read() }!!.arr("measures").objects().single()
@@ -172,11 +172,11 @@ class UiTest {
 
         // التفاصيل تنفتح بالرسم والقراءة
         rule.onNodeWithContentDescription("تفاصيل الضغط").performClick()
-        waitFor(hasText("ذكّرني أقيس"))
+        waitFor(hasText("ذكّرني بالقياس"))
         rule.onNodeWithText("الرسم البياني يظهر بعد قراءتين على الأقل.").assertExists()
         // الرجوع يقفل النافذة (هي نافذة فوق الشاشة، فالرجوع يروح لها مو للـ activity)
         InstrumentationRegistry.getInstrumentation().sendKeyDownUpSync(android.view.KeyEvent.KEYCODE_BACK)
-        rule.waitUntil(5000) { rule.onAllNodes(hasText("ذكّرني أقيس")).fetchSemanticsNodes().isEmpty() }
+        rule.waitUntil(5000) { rule.onAllNodes(hasText("ذكّرني بالقياس")).fetchSemanticsNodes().isEmpty() }
         waitFor(hasText("المواعيد"))
 
         rule.onNodeWithText("المواعيد").performClick()
@@ -299,7 +299,7 @@ class UiTest {
         rule.onNodeWithText("مسح").performClick()
         waitFor(hasText("مسح البيانات التجريبية"))
         rule.onAllNodesWithText("مسح").let { all -> all[all.fetchSemanticsNodes().size - 1].performClick() }
-        waitFor(hasText("تم المسح ورجعت بياناتك"))
+        waitFor(hasText("تم المسح وعادت بياناتك"))
     }
 
     @Test fun demoClearedAfterRestart() {

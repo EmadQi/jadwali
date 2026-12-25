@@ -69,7 +69,7 @@ class HealthTest {
     @Test fun watchCard() {
         val s = runBlocking { Store.get(ctx).read() }!!
         rule.setContent { JadwaliTheme(false, Design.RAML) { androidx.compose.foundation.layout.Column { WatchCard(s, LocalDate.now()) } } }
-        rule.waitUntil(10_000) { rule.onAllNodes(hasText("زامن الحين")).fetchSemanticsNodes().isNotEmpty() }
+        rule.waitUntil(10_000) { rule.onAllNodes(hasText("زامن الآن")).fetchSemanticsNodes().isNotEmpty() }
         rule.onNodeWithText("آخر مزامنة", substring = true).assertExists()
         shot("watch-card")
     }

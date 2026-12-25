@@ -32,7 +32,7 @@ object Meds {
         .replace(Regex("[أإآ]"), "ا").replace("ة", "ه").replace("ى", "ي")
 
     fun durText(n: Int) = when { n == 1 -> "يوم واحد"; n == 2 -> "يومان"; n <= 10 -> "$n أيام"; else -> "$n يوماً" }
-    fun courseCount(n: Int) = when { n == 1 -> "كورس واحد"; n == 2 -> "كورسين"; n <= 10 -> "$n كورسات"; else -> "$n كورس" }
+    fun courseCount(n: Int) = when { n == 1 -> "دورة واحدة"; n == 2 -> "دورتان"; n <= 10 -> "$n دورات"; else -> "$n دورة" }
     fun doseCount(n: Int) = when { n == 1 -> "جرعة واحدة"; n == 2 -> "جرعتين"; n in 3..10 -> "$n جرعات"; else -> "$n جرعة" }
 
     private fun d(s: String) = LocalDate.parse(s)
@@ -117,7 +117,7 @@ object Meds {
         val from = T.fmtDateY(d(st.from))
         if (st.ongoing) {
             val end = if (st.plannedEnd.isNotEmpty()) " (ينتهي ${T.fmtDateY(d(st.plannedEnd))})" else ""
-            return "من $from · مستمر$end · ${durText(st.days)} لين اليوم"
+            return "من $from · مستمر$end · ${durText(st.days)} حتى اليوم"
         }
         return "من $from إلى ${T.fmtDateY(d(st.to))} · ${durText(st.days)}"
     }

@@ -33,14 +33,14 @@ object Demo {
         val cur = store.load()
         if (isOn(cur)) return Store.Result.Failed("البيانات التجريبية محمّلة من قبل.")
         val safe = runCatching { Store.writeFileSafely(file(c), cur.toString()) }.isSuccess && sameJson(saved(c), Model.normalize(JSONObject(cur.toString())))
-        if (!safe) return Store.Result.Failed("ما قدرت أحفظ بياناتك قبل التجربة، فما حمّلت التجريبية. ما تغيّر شي.")
+        if (!safe) return Store.Result.Failed("تعذّر حفظ بياناتك قبل التجربة، فلم تُحمّل البيانات التجريبية. لم يتغيّر شيء.")
         val settings = JSONObject(cur.getJSONObject("settings").toString()).put("demo", true)
         return store.replaceAll(build(settings), keepCurrent = false)
     }
 
     /** يرجّع بيانات المستخدم. لو ملفها ما انقرا ما يمسح شي */
     suspend fun clear(c: Context, store: Store): Store.Result {
-        val back = saved(c) ?: return Store.Result.Failed("ما قدرت أقرأ بياناتك المحفوظة، فما مسحت شي.")
+        val back = saved(c) ?: return Store.Result.Failed("تعذّرت قراءة بياناتك المحفوظة، فلم يُمسح شيء.")
         val r = store.replaceAll(back, keepCurrent = false)
         if (r is Store.Result.Ok) file(c).delete()
         return r
@@ -113,15 +113,15 @@ object Demo {
         }
         m(1, "جلوكوفاج", "500 ملغ", "tablet", listOf("08:00", "20:00"), week, "after", ago(total), null, "#DB2777", "مع الفطور والعشاء", true, "${ago(-20)}", "batch" to "B2391")
         m(2, "فيتامين د", "50,000 وحدة", "capsule", listOf("13:00"), listOf(5), "with", ago(400), null, "#CA8A04", "كل جمعة", true, "${ago(-300)}")
-        m(3, "أوميبرازول", "20 ملغ", "capsule", listOf("07:30"), week, "before", ago(5), ago(-9), "#2563EB", "كورس أسبوعين", true, "${ago(3)}")
+        m(3, "أوميبرازول", "20 ملغ", "capsule", listOf("07:30"), week, "before", ago(5), ago(-9), "#2563EB", "دورة أسبوعين", true, "${ago(3)}")
         // الأرشيف
         m(4, "أوجمنتين", "1 جرام", "tablet", listOf("08:00", "20:00"), week, "after", ago(95), ago(89), "#EA580C", "التهاب جيوب", true)
-        m(5, "بروفين", "400 ملغ", "tablet", listOf("09:00", "21:00"), week, "after", ago(40), ago(36), "#16A34A", "أوقفته بعد ما خف الألم", true, "", "stopped" to true)
+        m(5, "بروفين", "400 ملغ", "tablet", listOf("09:00", "21:00"), week, "after", ago(40), ago(36), "#16A34A", "أوقفته بعد أن خف الألم", true, "", "stopped" to true)
         m(6, "زيثرومكس", "500 ملغ", "tablet", listOf(), week, "any", ago(420), ago(416), "#64748B", "التهاب حلق", false, null, "past" to true)
         // نفس الدواء على ثلاث فترات (كورس سابق + كورس انتهى + مستمر)
-        m(8, "أوميغا 3", "1000 ملغ", "capsule", listOf(), week, "any", ago(560), ago(471), "#0891B2", "الكورس الأول", false, null, "past" to true, "perDay" to 1, "missed" to 6)
-        m(9, "أوميغا 3", "1000 ملغ", "capsule", listOf("14:00"), week, "with", ago(300), ago(211), "#0891B2", "الكورس الثاني", true)
-        m(10, "أوميغا 3", "1000 ملغ", "capsule", listOf("14:00"), week, "with", ago(45), ago(-44), "#0891B2", "الكورس الثالث", true)
+        m(8, "أوميغا 3", "1000 ملغ", "capsule", listOf(), week, "any", ago(560), ago(471), "#0891B2", "الدورة الأولى", false, null, "past" to true, "perDay" to 1, "missed" to 6)
+        m(9, "أوميغا 3", "1000 ملغ", "capsule", listOf("14:00"), week, "with", ago(300), ago(211), "#0891B2", "الدورة الثانية", true)
+        m(10, "أوميغا 3", "1000 ملغ", "capsule", listOf("14:00"), week, "with", ago(45), ago(-44), "#0891B2", "الدورة الثالثة", true)
         // كلاريتين كل ربيع لأربع سنوات: الثلاثة الأولى كورسات سابقة، والأخير بجرعاته
         val y = if (today > LocalDate.of(today.year, 4, 20)) today.year else today.year - 1
         fun spring(n: Int, back: Int, m1: Int, d1: Int, m2: Int, d2: Int, missed: Int, note: String) =
@@ -149,7 +149,7 @@ object Demo {
                     if (v > .93) continue // نسيها
                     val skipped = v > .88
                     medLog.put(o("id" to "demo-l-${medLog.length()}", "medId" to x.getString("id"), "medName" to x.getString("name"), "dose" to x.getString("dose"),
-                        "date" to "$d", "time" to time, "status" to if (skipped) "skipped" else "taken", "at" to ISO.format(a), "note" to if (skipped) "كنت مسافر" else ""))
+                        "date" to "$d", "time" to time, "status" to if (skipped) "skipped" else "taken", "at" to ISO.format(a), "note" to if (skipped) "كنت مسافراً" else ""))
                 }
                 d = d.plusDays(1)
             }

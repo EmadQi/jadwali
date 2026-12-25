@@ -60,7 +60,7 @@ object WidgetData {
     fun doseLabel(next: JSONObject, today: LocalDate, medName: Boolean): String {
         val date = LocalDate.parse(next.getString("date"))
         val t = LocalTime.parse(next.getString("time"))
-        val day = when (date) { today -> ""; today.plusDays(1) -> "بكرة "; else -> "${T.DAY_NAMES[T.dayOf(date)]} " }
+        val day = when (date) { today -> ""; today.plusDays(1) -> "غداً "; else -> "${T.DAY_NAMES[T.dayOf(date)]} " }
         val name = if (medName) listOf(next.optString("name"), next.optString("dose")).filter { it.isNotBlank() }.joinToString(" ") else "جرعة"
         val h = if (t.hour % 12 == 0) 12 else t.hour % 12
         return "$name · $day$h:${t.minute.toString().padStart(2, '0')} ${if (t.hour < 12) "ص" else "م"}"
@@ -122,7 +122,7 @@ object JadwaliWidget {
         }
 
         v.setViewVisibility(R.id.w_empty, if (rows.isEmpty()) View.VISIBLE else View.GONE)
-        v.setTextViewText(R.id.w_empty, if (data != null) "ما فيه مهام اليوم" else "افتح جدولي مرة عشان تطلع مهامك هنا")
+        v.setTextViewText(R.id.w_empty, if (data != null) "لا توجد مهام اليوم" else "افتح جدولي مرة واحدة لتظهر مهامك هنا")
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             val items = RemoteViews.RemoteCollectionItems.Builder().setHasStableIds(false).setViewTypeCount(1)
             rows.forEachIndexed { i, r -> items.addItem(i.toLong(), row(c, r, nowMin)) }
@@ -165,7 +165,7 @@ object JadwaliWidget {
         v.setInt(R.id.wr_bar, "setBackgroundColor", color)
         // اللي خلص أو انعلّم «تم» يطلع باهت، والحالية بلون التطبيق
         v.setTextViewText(R.id.wr_title, if (done) "✓ ${r.optString("title")}" else r.optString("title"))
-        v.setTextViewText(R.id.wr_time, if (now) "الحين · ${r.optString("label")}" else r.optString("label"))
+        v.setTextViewText(R.id.wr_time, if (now) "الآن · ${r.optString("label")}" else r.optString("label"))
         color(c, v, R.id.wr_title, if (faded) R.color.widget_muted else R.color.widget_text)
         color(c, v, R.id.wr_time, if (now) R.color.widget_accent else R.color.widget_muted)
         v.setOnClickFillInIntent(R.id.wr_root, Intent())

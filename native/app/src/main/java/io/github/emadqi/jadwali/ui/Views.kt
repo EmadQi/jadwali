@@ -164,7 +164,7 @@ internal fun SmallCheck(item: Item, done: Boolean, c: androidx.compose.ui.graphi
             .clickable(role = Role.Checkbox, onClick = onClick)
             .semantics {
                 contentDescription = if (done) "إلغاء إنجاز ${item.label}" else "تم: ${item.label}"
-                stateDescription = if (done) "تم" else "ما تم"
+                stateDescription = if (done) "تم" else "لم يتم"
             },
         contentAlignment = Alignment.Center,
     ) { Icon(Ic.Check, null, Modifier.size(20.dp), tint = if (done) androidx.compose.ui.graphics.Color.White else c.copy(alpha = .35f)) }
@@ -174,7 +174,7 @@ internal fun SmallCheck(item: Item, done: Boolean, c: androidx.compose.ui.graphi
 private fun EmptyDay(date: LocalDate, isToday: Boolean, onAdd: () -> Unit) {
     val p = LocalPalette.current
     Column(Modifier.fillMaxWidth().padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Text(if (isToday) "ما فيه شي اليوم." else "ما فيه شي يوم ${T.DAY_NAMES[T.dayOf(date)]}.", color = p.muted)
+        Text(if (isToday) "لا يوجد شيء اليوم." else "لا يوجد شيء يوم ${T.DAY_NAMES[T.dayOf(date)]}.", color = p.muted)
         androidx.compose.material3.Button(onClick = onAdd) { Icon(Ic.Plus, null, Modifier.size(18.dp)); Spacer(Modifier.size(6.dp)); Text("أضف مهمة") }
     }
 }
@@ -285,7 +285,7 @@ fun WeekGrid(s: JSONObject, today: LocalDate, ctxFor: (LocalDate) -> CardCtx) {
                     Spacer(Modifier.weight(1f))
                     if (checkable.isNotEmpty()) Text("$done/${checkable.size}", style = MaterialTheme.typography.bodySmall, color = p.muted)
                 }
-                if (items.isEmpty()) Text("فاضي", style = MaterialTheme.typography.bodySmall, color = p.muted)
+                if (items.isEmpty()) Text("فارغ", style = MaterialTheme.typography.bodySmall, color = p.muted)
                 for (it in items) {
                     val c = hex(it.color)
                     val isDone = ctx.isDone(it)

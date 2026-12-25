@@ -70,7 +70,7 @@ tap() {  # يضغط أول عنصر text أو content-desc يطابق النمط
   done
   echo "ما لقيت: $1"; return 1
 }
-release_scan() {  # من الواجهة: صحتي > إضافة دواء > صوّر العلبة > من الصور. النموذج ممكن ما ينزل في المحاكي، بس «صار خطأ» = المكتبة مكسورة
+release_scan() {  # من الواجهة: صحتي > إضافة دواء > صوّر العلبة > من الصور. النموذج ممكن ما ينزل في المحاكي، بس «حدث خطأ» = المكتبة مكسورة
   local x="" i try
   adb push native/tests/box.png /sdcard/Pictures/box.png > /dev/null
   adb shell content call --uri content://media --method scan_volume --arg external_primary > /dev/null 2>&1
@@ -81,7 +81,7 @@ release_scan() {  # من الواجهة: صحتي > إضافة دواء > صوّ
       # أندرويد 17: الصورة تتحدد بس، ولازم «Done» بعدها
       if ui | grep -q 'text="Done"'; then tap "Done"; fi
       for i in $(seq 1 20); do
-        x=$(ui); echo "$x" | grep -qE "يتجهّز|صار خطأ|راجع المعلومات|ما قدرت أقرأ" && break; sleep 1
+        x=$(ui); echo "$x" | grep -qE "يتجهّز|حدث خطأ|راجع المعلومات|لم يظهر نص" && break; sleep 1
       done
       echo "$x" | grep -q "يتجهّز" || break
       sleep 20
@@ -89,7 +89,7 @@ release_scan() {  # من الواجهة: صحتي > إضافة دواء > صوّ
   fi
   adb exec-out screencap -p > "$OUT/release-scan.png"; ui > "$OUT/release-scan.xml"
   adb logcat -d -s JadwaliScan:W | tail -25
-  if echo "$x" | grep -q "صار خطأ"; then bad "قراءة العلبة في النسخة المصغّرة: صار خطأ"
+  if echo "$x" | grep -q "حدث خطأ"; then bad "قراءة العلبة في النسخة المصغّرة: حدث خطأ"
   elif echo "$x" | grep -qi "PANADOL"; then echo "✓ قرأ العلبة في النسخة المصغّرة"
   elif echo "$x" | grep -q "يتجهّز"; then echo "✓ المكتبة تشتغل في النسخة المصغّرة، والنموذج ما نزل في المحاكي"
   else bad "تصوير العلبة في النسخة المصغّرة: ما وصل لنتيجة"; grep -oE '(text|content-desc)="[^"]+"' "$OUT/release-scan.xml" | head -40; fi
@@ -169,9 +169,7 @@ screen appts-dark "صحتي" "موعد المحاكي"
 adb shell cmd uimode night no
 
 step "المدخلات الخاطئة من الواجهة: رسالة واضحة، ولا شيء خاطئ ينحفظ، والصحيح يبقى بعد القتل (docs/CHECK.md)"
-for t in medForm measureForm apptForm settingsForms; do adb shell am force-stop "$PKG"; run $t InputTest; done
-adb shell am force-stop "$PKG"
-known arabicDigits InputTest "القياسات: الأرقام العربية (١٢٥) ما تنحفظ، وتطلع «اكتب قيمة»" "الأرقام العربية ما انحفظت"
+for t in medForm measureForm arabicDigits apptForm settingsForms; do adb shell am force-stop "$PKG"; run $t InputTest; done
 adb shell am force-stop "$PKG"
 run taskForm InputTest
 adb shell am force-stop "$PKG"

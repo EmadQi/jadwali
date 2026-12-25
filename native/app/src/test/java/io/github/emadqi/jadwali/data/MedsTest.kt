@@ -18,7 +18,7 @@ class MedsTest {
     private val today = LocalDate.parse("2026-12-18")
     private val now = 13 * 60 + 30
     private val state = JSONObject(res("meds-state.json"))
-    private val exp = JSONObject(res("meds-expected.json"))
+    private val exp = JSONObject(OldWording.meds(res("meds-expected.json")))
     private val logs = state.arr("medLog").objects()
 
     private fun check(where: String, e: JSONObject, st: Meds.Stats) {
@@ -100,7 +100,7 @@ class MedsTest {
 
     @Test fun textsAndSearch() {
         assertEquals("يومان", Meds.durText(2)); assertEquals("30 يوماً", Meds.durText(30))
-        assertEquals("كورسين", Meds.courseCount(2)); assertEquals("جرعة واحدة", Meds.doseCount(1))
+        assertEquals("دورتان", Meds.courseCount(2)); assertEquals("جرعة واحدة", Meds.doseCount(1))
         assertEquals("اوميغا 3", Meds.norm("أوميغا 3"))
         assertEquals("18 ديسمبر 2026", T.fmtDateY(today)); assertEquals("الجمعة، 18 ديسمبر", T.fmtDateLong(today))
     }

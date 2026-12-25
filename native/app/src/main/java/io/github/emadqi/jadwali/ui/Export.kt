@@ -167,7 +167,7 @@ fun ExportSheet(
             val ok = withContext(Dispatchers.IO) {
                 runCatching { c.contentResolver.openOutputStream(uri, "wt")!!.use { it.write(f.bytes) } }.isSuccess
             }
-            toast.showSnackbar(if (ok) "تم حفظ الملف" else "ما قدرت أحفظ الملف")
+            toast.showSnackbar(if (ok) "تم حفظ الملف" else "تعذّر حفظ الملف")
         }
     }
 
@@ -192,7 +192,7 @@ fun ExportSheet(
                 failed -> Text("تعذّر تجهيز الملف", Modifier.padding(24.dp), color = p.danger)
                 else -> Row(Modifier.padding(24.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     CircularProgressIndicator(Modifier.size(22.dp), strokeWidth = 2.5.dp)
-                    Text("جاري التجهيز…", color = p.muted)
+                    Text("جارٍ التجهيز…", color = p.muted)
                 }
             }
             // المحتوى المخفي اللي يتصوّر (يتركّب من جديد مع كل تغيير في النطاق أو الصيغة)
@@ -206,7 +206,7 @@ fun ExportSheet(
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             Box(Modifier.weight(1f).alpha(if (result == null) .5f else 1f)) {
                 Action(Ic.Share, "مشاركة", "primary") {
-                    result?.let { f -> runCatching { shareExport(c, f, title) }.onFailure { scope.launch { toast.showSnackbar("ما قدرت أشارك الملف") } } }
+                    result?.let { f -> runCatching { shareExport(c, f, title) }.onFailure { scope.launch { toast.showSnackbar("تعذّرت مشاركة الملف") } } }
                 }
             }
             Box(Modifier.weight(1f).alpha(if (result == null) .5f else 1f)) {
@@ -329,7 +329,7 @@ private fun ExportDay(
     val p = LocalPalette.current
     val isToday = date == today
     val items = Sched.itemsForDay(s, date)
-    if (items.isEmpty()) { Text("ما فيه شي يوم ${T.DAY_NAMES[T.dayOf(date)]}.", color = p.muted); return }
+    if (items.isEmpty()) { Text("لا يوجد شيء يوم ${T.DAY_NAMES[T.dayOf(date)]}.", color = p.muted); return }
     val status = Sched.statusMap(items.filter { !ctx.isDone(it) }, isToday, now)
     val pr = if (prayers) Sched.prayers(s, date, Hijri.isRamadan(date)).map { Item.PrayerItem(it) } else emptyList()
     when (view) {
@@ -378,7 +378,7 @@ private fun ExportGrid(s: JSONObject, today: LocalDate, ctxFor: (LocalDate) -> C
                     Spacer(Modifier.width(4.dp))
                     Text("${date.dayOfMonth}", style = MaterialTheme.typography.bodySmall, color = p.muted)
                 }
-                if (items.isEmpty()) Text("فاضي", style = MaterialTheme.typography.bodySmall, color = p.muted)
+                if (items.isEmpty()) Text("فارغ", style = MaterialTheme.typography.bodySmall, color = p.muted)
                 for (it in items) {
                     val c = hex(it.color)
                     val done = ctx.isDone(it)

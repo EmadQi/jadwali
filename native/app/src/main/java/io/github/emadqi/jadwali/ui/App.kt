@@ -220,7 +220,7 @@ private fun Main(s: JSONObject, store: Store) {
         Sched.logDose(it, d.med, d.date, d.time, "taken", "", ISO_MS.format(Instant.now()))
     }
     fun logDose(d: io.github.emadqi.jadwali.data.Dose, status: String?, note: String) =
-        save(when (status) { "taken" -> "تم تسجيل ${d.med.name}"; "skipped" -> "سجّلت التخطي"; else -> "انلغى التسجيل" },
+        save(when (status) { "taken" -> "تم تسجيل ${d.med.name}"; "skipped" -> "تم تسجيل التخطي"; else -> "أُلغي التسجيل" },
             after = { if (status == "taken") haptic(view) }) {
             Sched.logDose(it, d.med, d.date, d.time, status, note, ISO_MS.format(Instant.now()))
         }
@@ -246,7 +246,7 @@ private fun Main(s: JSONObject, store: Store) {
                     save(if (was) null else "تم: ${i.task.title}") { Sched.toggleDone(it, date.toString(), i.task.id) }
                 }
                 is Item.DoseItem -> {
-                    if (date > today) scope.launch { toast.showSnackbar("تقدر تسجّل هذي الجرعة في يومها.") }
+                    if (date > today) scope.launch { toast.showSnackbar("يمكنك تسجيل هذه الجرعة في يومها.") }
                     else if (i.dose.status == "taken") open = Open.Dose(i, date)
                     else takeDose(i.dose)
                 }
@@ -355,7 +355,7 @@ private fun Main(s: JSONObject, store: Store) {
         }
         is Open.Copy -> CopySheet(o.task, onDismiss = { open = null }) { days ->
             open = null
-            save("تم النسخ إلى ${days.size} ${if (days.size == 1) "يوم" else "أيام"}") { Sched.copyTask(it, o.task.id, days) }
+            save("تم النسخ إلى ${T.toDays(days.size)}") { Sched.copyTask(it, o.task.id, days) }
         }
         is Open.Delete -> DeleteTaskDialog(o.task, o.day, onDismiss = { open = null }) { from ->
             open = null

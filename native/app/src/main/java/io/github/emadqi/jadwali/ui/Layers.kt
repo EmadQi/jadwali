@@ -37,7 +37,7 @@ import io.github.emadqi.jadwali.data.objects
 import org.json.JSONObject
 
 private val SUGGEST = listOf("الدراسة", "النادي", "الاختبارات", "رمضان")
-private fun countText(n: Int) = when { n == 0 -> "فاضي"; n == 1 -> "مهمة"; n == 2 -> "مهمتان"; n <= 10 -> "$n مهام"; else -> "$n مهمة" }
+private fun countText(n: Int) = when { n == 0 -> "فارغ"; n == 1 -> "مهمة"; n == 2 -> "مهمتان"; n <= 10 -> "$n مهام"; else -> "$n مهمة" }
 
 /** تعديلات الجداول اللي ترجع للشاشة الرئيسية عشان تنحفظ */
 sealed interface LayerEdit {
@@ -58,7 +58,7 @@ fun LayersSheet(s: JSONObject, onDismiss: () -> Unit, onEdit: (LayerEdit) -> Uni
     var adding by remember { mutableStateOf(false) }
     Sheet("جداولي", onDismiss) {
         Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text("شغّل الجداول اللي تبغى تشوفها مع بعض. الأدوية والمواعيد تظهر دائماً.", color = p.muted, style = MaterialTheme.typography.bodyMedium)
+            Text("شغّل الجداول التي تريد رؤيتها معاً. الأدوية والمواعيد تظهر دائماً.", color = p.muted, style = MaterialTheme.typography.bodyMedium)
             for (x in schedules) {
                 val id = x.str("id") ?: continue
                 val on = x.opt("visible") != false
@@ -72,7 +72,7 @@ fun LayersSheet(s: JSONObject, onDismiss: () -> Unit, onEdit: (LayerEdit) -> Uni
                             if (x.optBoolean("replace")) Text("بديل", Modifier.background(p.surface2, RoundedCornerShape(6.dp)).padding(horizontal = 6.dp),
                                 style = MaterialTheme.typography.bodySmall)
                         }
-                        Text(countText(n) + if (hidden) " · مخفي لأن فيه جدول بديل شغّال" else "", style = MaterialTheme.typography.bodySmall, color = p.muted)
+                        Text(countText(n) + if (hidden) " · مخفي لأن جدولاً بديلاً يعمل" else "", style = MaterialTheme.typography.bodySmall, color = p.muted)
                     }
                     Switch(checked = on, onCheckedChange = { onEdit(LayerEdit.Visible(id, it)) })
                 }
@@ -104,10 +104,10 @@ private fun ScheduleForm(s: JSONObject, existing: JSONObject?, onDismiss: () -> 
                 if (existing == null) FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     for (x in SUGGEST) Chip(x, false) { name = x; if (x == "رمضان") replace = true }
                 }
-                SwitchRow("بديل عن باقي الجداول", "لما تشغّله يخفي الجداول الثانية، مثل جدول رمضان أو الإجازة", replace) { replace = it }
+                SwitchRow("بديل عن بقية الجداول", "حين تشغّله يخفي الجداول الأخرى، مثل جدول رمضان أو الإجازة", replace) { replace = it }
                 if (existing == null) {
                     FieldLabel("يبدأ")
-                    Chip("فاضي", copy == null) { copy = null }
+                    Chip("فارغ", copy == null) { copy = null }
                     for (x in schedules) Chip("نسخة من «${x.str("name")}»", copy == x.str("id")) { copy = x.str("id") }
                 }
                 error?.let { Text(it, color = p.danger) }
@@ -127,7 +127,7 @@ private fun ScheduleForm(s: JSONObject, existing: JSONObject?, onDismiss: () -> 
     )
     if (confirmDelete && existing != null) {
         val n = (s.optJSONArray("tasks")?.objects() ?: emptyList()).count { it.opt("scheduleId")?.toString() == existing.str("id") }
-        ChoiceDialog("حذف الجدول", "ينحذف «${existing.str("name")}» و${countText(n)} فيه. ما تقدر تتراجع.",
+        ChoiceDialog("حذف الجدول", "سيُحذف «${existing.str("name")}»، وفيه: ${countText(n)}. لا يمكن التراجع.",
             listOf(Choice("حذف", true) { onDone(LayerEdit.Delete(existing.str("id")!!)) }), onDismiss = { confirmDelete = false })
     }
 }

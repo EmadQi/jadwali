@@ -22,7 +22,7 @@ object Measures {
 
     val TYPES = listOf(
         Type("bp", "الضغط", "mmHg", "#DC2626",
-            listOf(Field("sys", "الانقباضي (العالي)", 50.0, 260.0), Field("dia", "الانبساطي (الواطي)", 30.0, 160.0)),
+            listOf(Field("sys", "الانقباضي (الأعلى)", 50.0, 260.0), Field("dia", "الانبساطي (الأدنى)", 30.0, 160.0)),
             listOf(Series("sys", "الانقباضي", "#DC2626"), Series("dia", "الانبساطي", "#2563EB"))),
         Type("glucose", "السكر", "mg/dL", "#7C3AED", listOf(Field("v", "القراءة", 20.0, 600.0)),
             contexts = listOf("صائم", "قبل الأكل", "بعد الأكل بساعتين", "قبل النوم", "عشوائي")),
@@ -36,6 +36,11 @@ object Measures {
 
     /** الرقم مثل جافاسكربت: 70 بدون فاصلة، و36.6 مثل ما هو */
     fun num(x: Double): String = if (x == Math.floor(x) && !x.isInfinite() && kotlin.math.abs(x) < 1e15) x.toLong().toString() else x.toString()
+
+    /** ما يكتبه المستخدم في خانة رقم: الأرقام العربية (١٢٥) تتحوّل إلى 125، والفاصلة العشرية (٫ أو ,) إلى نقطة، وما عداها يُحذف */
+    fun typed(v: String, decimal: Boolean = false): String = buildString {
+        for (c in v) if (c.isDigit()) append(Character.digit(c, 10)) else if (decimal && c in ".٫,") append('.')
+    }
 
     fun value(m: JSONObject, k: String): Double? = (m.optJSONObject("value")?.opt(k) as? Number)?.toDouble()
 

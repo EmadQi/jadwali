@@ -107,7 +107,7 @@ fun TaskActionsSheet(
         }
         Action(if (done) Ic.Undo else Ic.Check, if (done) "إلغاء «تم»" else "تم ✓", if (done) "" else "primary") { onDismiss(); onToggle() }
         Action(Ic.Edit, "تعديل") { onDismiss(); onEdit() }
-        Action(Ic.Copy, "نسخ لأيام أخرى") { onDismiss(); onCopy() }
+        Action(Ic.Copy, "نسخ إلى أيام أخرى") { onDismiss(); onCopy() }
         Action(Ic.Trash, "حذف", "danger") { onDismiss(); onDelete() }
     }
 }
@@ -122,15 +122,15 @@ fun DoseSheet(dose: Dose, canLog: Boolean, onDismiss: () -> Unit, onLog: (status
             InfoLine(Ic.Clock, T.fmt(dose.time))
             dose.med.subtitle().takeIf { it.isNotEmpty() }?.let { InfoLine(Ic.Pill, it) }
             when (dose.status) {
-                "taken" -> InfoLine(Ic.Check, "سجّلت إنك أخذتها")
-                "skipped" -> InfoLine(Ic.Skip, "سجّلت إنك تخطيتها")
+                "taken" -> InfoLine(Ic.Check, "سجّلت أنك أخذتها")
+                "skipped" -> InfoLine(Ic.Skip, "سجّلت أنك تخطيتها")
             }
         }
         if (!canLog) {
-            Text("تقدر تسجّل هذي الجرعة في يومها.", color = p.muted)
+            Text("يمكنك تسجيل هذه الجرعة في يومها.", color = p.muted)
         } else {
             OutlinedTextField(note, { note = it.take(300) }, Modifier.fillMaxWidth(), label = { Text("ملاحظة (اختياري)") },
-                placeholder = { Text("مثال: حسيت بدوخة بعدها") }, minLines = 2)
+                placeholder = { Text("مثال: شعرت بدوار بعدها") }, minLines = 2)
             Action(Ic.Check, "أخذتها", "primary") { onDismiss(); onLog("taken", note.trim()) }
             Action(Ic.Skip, "تخطيت") { onDismiss(); onLog("skipped", note.trim()) }
             if (dose.log != null) Action(Ic.Undo, "إلغاء التسجيل", "danger") { onDismiss(); onLog(null, "") }
@@ -163,7 +163,7 @@ fun DayPicker(selected: List<Int>, disabled: List<Int> = emptyList(), onChange: 
 fun CopySheet(task: Task, onDismiss: () -> Unit, onCopy: (List<Int>) -> Unit) {
     var days by remember { mutableStateOf(listOf<Int>()) }
     Sheet("نسخ إلى أيام أخرى", onDismiss) {
-        Text("«${task.title}»: ينسخ نسخة مستقلة لكل يوم تختاره.")
+        Text("«${task.title}»: تُنشأ نسخة مستقلة لكل يوم تختاره.")
         DayPicker(days, disabled = task.days) { days = it }
         Spacer(Modifier.height(4.dp))
         Button(onClick = { onDismiss(); onCopy(days) }, enabled = days.isNotEmpty(), modifier = Modifier.fillMaxWidth().height(50.dp)) {

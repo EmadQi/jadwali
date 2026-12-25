@@ -80,7 +80,7 @@ fun SettingsScreen(s: JSONObject, onSetting: (String, Any?) -> Unit, onPrayer: (
             Segmented(listOf("sm" to "صغير", "md" to "متوسط", "lg" to "كبير"), st.str("healthSize") ?: "lg") { onSetting("healthSize", it) }
         }
         Panel("أوقات الصلاة") {
-            SwitchRow("أظهر أوقات الصلاة في الجدول", "حساب أم القرى على الجوال، بدون إنترنت", prayer.optBoolean("on", true)) { onPrayer("on", it) }
+            SwitchRow("أظهر أوقات الصلاة في الجدول", "بحساب أم القرى على الجوال، دون إنترنت", prayer.optBoolean("on", true)) { onPrayer("on", it) }
             if (prayer.optBoolean("on", true)) {
                 val loc = Prayer.locationOf(prayer)
                 Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(p.surface2).clickable(role = Role.Button) { pickCity = true }
@@ -91,7 +91,7 @@ fun SettingsScreen(s: JSONObject, onSetting: (String, Any?) -> Unit, onPrayer: (
             }
         }
         Panel("الجداول") {
-            Text("${Sched.schedules(s).size} جداول. شغّل اللي تبغاه يظهر مع بعض، أو جدول بديل مثل رمضان.", style = MaterialTheme.typography.bodyMedium)
+            Text("عدد الجداول: ${Sched.schedules(s).size}. شغّل ما تريد أن يظهر معاً، أو جدولاً بديلاً مثل رمضان.", style = MaterialTheme.typography.bodyMedium)
             Action(Ic.Layers, "جداولي") { onLayers() }
         }
         RemindersPanels(s, onSetting)
@@ -99,24 +99,24 @@ fun SettingsScreen(s: JSONObject, onSetting: (String, Any?) -> Unit, onPrayer: (
             CountsTable(listOf("العدد" to Counts.of(s).rows()))
             Action(Ic.Download, "استيراد نسخة احتياطية") { backup.startImport() }
             Action(Ic.Copy, "حفظ نسخة احتياطية") { backup.startExport() }
-            Text("الاستيراد يستبدل كل البيانات اللي هنا، ونفس الملف ينفتح في التطبيق الحالي.", style = MaterialTheme.typography.bodySmall, color = p.muted)
+            Text("الاستيراد يستبدل كل البيانات الموجودة هنا.", style = MaterialTheme.typography.bodySmall, color = p.muted)
         }
         Panel("البيانات التجريبية") {
             val on = Demo.isOn(s)
-            Text(if (on) "التطبيق الحين فيه بيانات تجريبية. بياناتك محفوظة وترجع لما تمسحها." else "جدول وأدوية وقياسات لسنتين عشان تجرّب كل شي. بياناتك تنحفظ وترجع لما تمسحها.",
+            Text(if (on) "في التطبيق الآن بيانات تجريبية. بياناتك محفوظة وتعود حين تمسحها." else "جدول وأدوية وقياسات لسنتين لتجرّب كل شيء. بياناتك تُحفظ وتعود حين تمسحها.",
                 style = MaterialTheme.typography.bodyMedium)
             if (on) Action(Ic.Trash, "مسح البيانات التجريبية", "danger") { demo() } else Action(Ic.Download, "تحميل بيانات تجريبية") { demo() }
         }
         Panel("رأيك في جدولي") {
-            Text("عندك اقتراح أو مشكلة؟ يهمني أسمع منك.", style = MaterialTheme.typography.bodyMedium)
+            Text("هل لديك اقتراح أو مشكلة؟ يهمني أن أسمع منك.", style = MaterialTheme.typography.bodyMedium)
             Action(Ic.Note, "راسل المبرمج") { feedback = true }
         }
         Panel("عن التطبيق") {
             val c = androidx.compose.ui.platform.LocalContext.current
             val main = io.github.emadqi.jadwali.data.Switch.isMain(c)
             Text("${if (main) "جدولي" else "جدولي الجديد"} ${BuildConfigInfo.version(c)}", style = MaterialTheme.typography.bodyMedium)
-            Text("بياناتك ما تطلع من الجوال. التطبيق يتصل بالإنترنت لما ترسل رسالة من «راسل المبرمج» بس." + if (main) "" else
-                " نسخة تجريبية تتثبت جنب التطبيق الحالي، والتنبيهات مقفلة هنا إلا لو شغّلتها من «التنبيهات» فوق.", style = MaterialTheme.typography.bodySmall, color = p.muted)
+            Text("بياناتك لا تخرج من الجوال. يتصل التطبيق بالإنترنت فقط حين ترسل رسالة من «راسل المبرمج»." + if (main) "" else
+                " نسخة تجريبية تُثبّت بجانب التطبيق الحالي، والتنبيهات متوقفة هنا إلا إن شغّلتها من «التنبيهات» في الأعلى.", style = MaterialTheme.typography.bodySmall, color = p.muted)
         }
         Spacer(Modifier.height(24.dp))
     }

@@ -136,10 +136,10 @@ fun SaveErrorBar(text: String, onRetry: () -> Unit, onBackup: () -> Unit, modifi
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Text(text, color = p.onDanger, style = MaterialTheme.typography.titleMedium)
-        Text("لا تقفل التطبيق قبل ما تحاول مرة ثانية أو تحفظ نسخة.", color = p.onDanger, style = MaterialTheme.typography.bodySmall)
+        Text("لا تغلق التطبيق قبل أن تحاول مرة أخرى أو تحفظ نسخة.", color = p.onDanger, style = MaterialTheme.typography.bodySmall)
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Button(onClick = onRetry, colors = ButtonDefaults.buttonColors(containerColor = p.onDanger, contentColor = p.danger)) {
-                Text("حاول مرة ثانية")
+                Text("حاول مرة أخرى")
             }
             OutlinedButton(onClick = onBackup, colors = ButtonDefaults.outlinedButtonColors(contentColor = p.onDanger)) {
                 Text("حفظ نسخة")
@@ -152,7 +152,7 @@ fun SaveErrorBar(text: String, onRetry: () -> Unit, onBackup: () -> Unit, modifi
 @Composable
 fun SwitchDialog(text: String, onOk: () -> Unit) = AlertDialog(
     onDismissRequest = {}, title = { Text("أهلاً بك في جدولي") }, text = { Text(text) },
-    confirmButton = { Button(onClick = onOk) { Text("تمام") } },
+    confirmButton = { Button(onClick = onOk) { Text("حسناً") } },
 )
 
 /** عناصر فيها تاريخ أو وقت تالف: ما ننبّه عليها، ولازم المستخدم يعرف */
@@ -161,9 +161,9 @@ fun IssuesBar(items: List<String>) {
     val p = LocalPalette.current
     Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp).background(mix(p.bg, p.danger, .12f), RoundedCornerShape(12.dp)).padding(12.dp),
         verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Text("فيه تاريخ أو وقت غير صحيح، وتنبيهاته ممكن ما تجي", color = p.danger, style = MaterialTheme.typography.titleMedium)
+        Text("يوجد تاريخ أو وقت غير صحيح، وقد لا تصل تنبيهاته", color = p.danger, style = MaterialTheme.typography.titleMedium)
         Text(items.take(3).joinToString("\n") + if (items.size > 3) "\nو${items.size - 3} غيرها" else "", style = MaterialTheme.typography.bodyMedium)
-        Text("افتحها وصحّح التاريخ أو الوقت. باقي التنبيهات شغّالة.", color = p.muted, style = MaterialTheme.typography.bodySmall)
+        Text("افتحها وصحّح التاريخ أو الوقت. بقية التنبيهات تعمل.", color = p.muted, style = MaterialTheme.typography.bodySmall)
     }
 }
 
@@ -193,12 +193,12 @@ fun PasswordDialog(
             Button(onClick = {
                 when {
                     // النسخ القديمة ممكن كلمتها 4 خانات، فتنفتح. الجديدة 8 أو أكثر
-                    confirm && p1.length < 8 -> err = "كلمة السر لازم تكون 8 خانات أو أكثر"
+                    confirm && p1.length < 8 -> err = "يجب أن تكون كلمة السر 8 خانات أو أكثر"
                     p1.isEmpty() -> err = "اكتب كلمة السر"
-                    confirm && p1 != p2 -> err = "كلمتين السر مو متطابقة"
+                    confirm && p1 != p2 -> err = "كلمتا السر غير متطابقتين"
                     else -> onOk(p1)
                 }
-            }) { Text("تمام") }
+            }) { Text("حسناً") }
         },
         dismissButton = { TextButton(onClick = onCancel) { Text("إلغاء") } },
     )

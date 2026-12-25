@@ -80,11 +80,11 @@ fun TaskFormSheet(s: JSONObject, task: Task?, day: Int, onDismiss: () -> Unit, o
 
             FieldLabel("الأيام")
             DayPicker(days) { days = it }
-            if (task != null && task.days.size > 1) Text("هذه المهمة في ${task.days.size} أيام، والتعديل يشمل كل أيامها.",
+            if (task != null && task.days.size > 1) Text("تتكرر هذه المهمة في ${T.toDays(task.days.size)}، والتعديل يشمل كل أيامها.",
                 style = MaterialTheme.typography.bodySmall, color = p.muted)
 
             FieldLabel("الوقت")
-            SwitchRow("بدون وقت محدد", "تظهر «خلال اليوم»", noTime) { noTime = it }
+            SwitchRow("دون وقت محدد", "تظهر «خلال اليوم»", noTime) { noTime = it }
             if (!noTime) {
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     TimeBox("البداية", start, Modifier.weight(1f)) { picking = "start" }
@@ -102,7 +102,7 @@ fun TaskFormSheet(s: JSONObject, task: Task?, day: Int, onDismiss: () -> Unit, o
 
             FieldLabel("التصنيف")
             FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Chip("بدون", categoryId == null && addedCat == null) { categoryId = null; addedCat = null }
+                Chip("دون تصنيف", categoryId == null && addedCat == null) { categoryId = null; addedCat = null }
                 for (c in cats) Chip(c.str("name") ?: "", addedCat == null && categoryId == c.str("id"), hex(c.str("color"))) {
                     categoryId = c.str("id"); addedCat = null
                     if (!colorTouched) color = c.str("color") ?: color
@@ -138,8 +138,8 @@ fun TaskFormSheet(s: JSONObject, task: Task?, day: Int, onDismiss: () -> Unit, o
                 error = when {
                     title.isBlank() -> "اكتب عنوان المهمة."
                     days.isEmpty() -> "اختر يوماً واحداً على الأقل."
-                    !noTime && start.isEmpty() -> "حدّد وقت البداية، أو اختر «بدون وقت محدد»."
-                    !noTime && end.isNotEmpty() && end == start -> "وقت النهاية لازم يختلف عن وقت البداية."
+                    !noTime && start.isEmpty() -> "حدّد وقت البداية، أو اختر «دون وقت محدد»."
+                    !noTime && end.isNotEmpty() && end == start -> "يجب أن يختلف وقت النهاية عن وقت البداية."
                     else -> null
                 }
                 if (error != null) return@Button
@@ -168,7 +168,7 @@ internal fun TimeBox(label: String, value: String, modifier: Modifier, onClear: 
     Column(modifier, verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Text(label, style = MaterialTheme.typography.bodySmall, color = p.muted)
         Row(Modifier.fillMaxWidth().background(p.surface, RoundedCornerShape(12.dp)).border(1.dp, p.line, RoundedCornerShape(12.dp))
-            .clickable(role = Role.Button, onClick = onClick).semantics { contentDescription = "$label ${if (value.isEmpty()) "ما تحدد" else T.fmt(value)}" }
+            .clickable(role = Role.Button, onClick = onClick).semantics { contentDescription = "$label ${if (value.isEmpty()) "لم يُحدّد" else T.fmt(value)}" }
             .padding(horizontal = 12.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
             Icon(Ic.Clock, null, Modifier.size(16.dp), tint = p.muted)
             Spacer(Modifier.size(6.dp))
@@ -185,7 +185,7 @@ internal fun TimeDialog(initial: String, onDismiss: () -> Unit, onPick: (String)
     val state = rememberTimePickerState(initialHour = m / 60, initialMinute = m % 60, is24Hour = false)
     AlertDialog(
         onDismissRequest = onDismiss,
-        confirmButton = { Button(onClick = { onPick(T.hhmm(state.hour, state.minute)) }) { Text("تمام") } },
+        confirmButton = { Button(onClick = { onPick(T.hhmm(state.hour, state.minute)) }) { Text("حسناً") } },
         dismissButton = { TextButton(onClick = onDismiss) { Text("إلغاء") } },
         text = { TimePicker(state) },
     )
@@ -194,8 +194,8 @@ internal fun TimeDialog(initial: String, onDismiss: () -> Unit, onPick: (String)
 /** تأكيد الحذف: من هذا اليوم بس أو من كل الأيام */
 @Composable
 fun DeleteTaskDialog(task: Task, day: Int, onDismiss: () -> Unit, onDelete: (fromDay: Int?) -> Unit) {
-    if (task.days.size > 1) ChoiceDialog("حذف المهمة", "«${task.title}» موجودة في ${task.days.size} أيام. تحذفها من وين؟",
+    if (task.days.size > 1) ChoiceDialog("حذف المهمة", "«${task.title}» موجودة في ${T.toDays(task.days.size)}. من أين تريد حذفها؟",
         listOf(Choice("من ${T.DAY_NAMES[day]} فقط", true) { onDelete(day) }, Choice("من كل الأيام", true) { onDelete(null) }), onDismiss)
-    else ChoiceDialog("حذف المهمة", "متأكد تبغى تحذف «${task.title}»؟ ما تقدر تتراجع بعد الحذف.",
+    else ChoiceDialog("حذف المهمة", "هل تريد حذف «${task.title}»؟ لا يمكن التراجع بعد الحذف.",
         listOf(Choice("حذف", true) { onDelete(null) }), onDismiss)
 }

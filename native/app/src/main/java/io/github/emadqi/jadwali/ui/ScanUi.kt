@@ -79,13 +79,13 @@ fun ScanSheet(meds: List<Med>, today: LocalDate, onDismiss: () -> Unit, onExpiry
         if (dose.isEmpty()) dose = result.strengths.firstOrNull() ?: ""
         result.expiry?.let { expiry = it }
         if (batch.isEmpty()) batch = result.batch ?: ""
-        message = if (Scan.useful(raw)) "" else "ما قدرت أقرأ شي واضح من الصورة. قرّب الكاميرا، وخل الإضاءة قوية، وصوّر الوجه اللي فيه الاسم."
+        message = if (Scan.useful(raw)) "" else "لم يظهر نص واضح في الصورة. قرّب الكاميرا في إضاءة قوية، وصوّر الوجه الذي فيه الاسم."
     }
     fun analyze(uri: Uri, camera: Boolean) = scope.launch {
         busy = true; message = ""
         try { feed(Scanner.read(ctx, uri)) } catch (e: CancellationException) { throw e } catch (e: Exception) {
             android.util.Log.w("JadwaliScan", "read", e)
-            message = if (e is Scanner.NotReady) "القارئ يتجهّز أول مرة (ينزل من خدمات قوقل). جرّب بعد دقيقة." else "صار خطأ في قراءة الصورة. جرّب مرة ثانية."
+            message = if (e is Scanner.NotReady) "القارئ يتجهّز لأول مرة (تنزّله خدمات قوقل). حاول بعد دقيقة." else "حدث خطأ في قراءة الصورة. حاول مرة أخرى."
         } finally { busy = false; if (camera) photoFile(ctx).delete() }
     }
     LaunchedEffect(Unit) { first?.let(::feed) }
@@ -96,20 +96,20 @@ fun ScanSheet(meds: List<Med>, today: LocalDate, onDismiss: () -> Unit, onExpiry
 
     Sheet("تصوير علبة الدواء", onDismiss, tall = true) {
         Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            if (shots == 0) for (tip in listOf("صوّر الوجه اللي فيه اسم الدواء بخط كبير.", "صوّر الرمز المربع على جنب العلبة لقراءة تاريخ الانتهاء ورقم التشغيلة.", "تقدر تصوّر أكثر من صورة، والنتائج تنجمع."))
+            if (shots == 0) for (tip in listOf("صوّر الوجه الذي فيه اسم الدواء بخط كبير.", "صوّر الرمز المربع على جانب العلبة لقراءة تاريخ الانتهاء ورقم التشغيلة.", "يمكنك التقاط أكثر من صورة، وتُجمع النتائج."))
                 Text("• $tip", style = MaterialTheme.typography.bodyMedium)
-            Action(Ic.Camera, if (shots > 0) "صورة ثانية" else "الكاميرا", "primary") {
-                if (!busy) runCatching { camera.launch(uri) }.onFailure { message = "ما لقيت تطبيق كاميرا في الجوال. اختر صورة من الصور." }
+            Action(Ic.Camera, if (shots > 0) "صورة أخرى" else "الكاميرا", "primary") {
+                if (!busy) runCatching { camera.launch(uri) }.onFailure { message = "لا يوجد تطبيق كاميرا في الجوال. اختر صورة من الصور." }
             }
-            Action(Ic.Image, "من الصور") { if (!busy) runCatching { gallery.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }.onFailure { message = "ما قدرت أفتح الصور." } }
+            Action(Ic.Image, "من الصور") { if (!busy) runCatching { gallery.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }.onFailure { message = "تعذّر فتح الصور." } }
             if (busy) Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp); Text("جاري قراءة الصورة…")
+                CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp); Text("جارٍ قراءة الصورة…")
             }
             if (message.isNotEmpty()) Text(message, color = p.danger, style = MaterialTheme.typography.bodyMedium)
 
             val same = result.gtin?.let { g -> meds.find { it.o.optString("gtin") == g } }
-            if (same != null && expiry.isNotEmpty()) Panel("هذا الدواء عندك: ${same.name}") {
-                Text("تبغى تحدّث تاريخ الصلاحية فقط؟", style = MaterialTheme.typography.bodyMedium)
+            if (same != null && expiry.isNotEmpty()) Panel("هذا الدواء مسجّل لديك: ${same.name}") {
+                Text("هل تريد تحديث تاريخ الصلاحية فقط؟", style = MaterialTheme.typography.bodyMedium)
                 Action(Ic.Check, "تحديث الصلاحية فقط") { onExpiryOnly(same, expiry, batch) }
             }
             if (shots > 0) {
@@ -123,7 +123,7 @@ fun ScanSheet(meds: List<Med>, today: LocalDate, onDismiss: () -> Unit, onExpiry
                     OutlinedTextField(batch, { batch = it.take(20) }, Modifier.weight(1f), label = { Text("رقم التشغيلة") }, singleLine = true)
                 }
                 Sched.expiryText(expiry, today)?.let { (expired, text) -> WarnLine(text, expired) }
-                Text("راجع المعلومات قبل الحفظ، القراءة الآلية ممكن تخطئ. بعدها تكمّل الأوقات في نموذج الدواء.", style = MaterialTheme.typography.bodySmall, color = p.muted)
+                Text("راجع المعلومات قبل الحفظ، فالقراءة الآلية قد تخطئ. ثم أكمل الأوقات في نموذج الدواء.", style = MaterialTheme.typography.bodySmall, color = p.muted)
                 Button(onClick = { onApply(ScanPick(name.trim(), dose.trim(), result.form, expiry, batch.trim(), result.gtin ?: "")) },
                     enabled = !busy && name.isNotBlank(), modifier = Modifier.fillMaxWidth().height(52.dp)) {
                     Icon(Ic.Check, null, Modifier.size(18.dp)); Spacer(Modifier.size(6.dp)); Text("استخدم هذه المعلومات")

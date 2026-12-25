@@ -52,7 +52,7 @@ object Rules {
             val body = listOf(a.time?.let(T::fmt) ?: "", a.place ?: "", a.note ?: "").filter { it.isNotEmpty() }.joinToString(" · ")
             val day = LocalDate.parse(date)
             if (truthy(o.opt("remindDay"))) rules += JSONObject()
-                .put("key", "appt:${a.id}:day").put("kind", "appt").put("title", "بكرة: ${a.title}")
+                .put("key", "appt:${a.id}:day").put("kind", "appt").put("title", "غداً: ${a.title}")
                 .put("body", body.ifEmpty { T.fmtDateLong(day) }).put("at", "${day.minusDays(1)}T20:00")
             val tm = T.toMin(a.time?.takeIf(::validTime))
             if (truthy(o.opt("remindHour")) && tm != null) {
@@ -75,7 +75,7 @@ object Rules {
             val min = start - r
             // لو التنبيه قبل نص الليل، يصير في اليوم اللي قبله
             val days = if (min < 0) t.days.map { (it + 6) % 7 } else t.days
-            val whenText = mapOf(0 to "الحين", 15 to "بعد ربع ساعة", 30 to "بعد نص ساعة", 60 to "بعد ساعة")[r] ?: "بعد $r دقايق"
+            val whenText = mapOf(0 to "الآن", 15 to "بعد ربع ساعة", 30 to "بعد نصف ساعة", 60 to "بعد ساعة")[r] ?: "بعد $r دقائق"
             rules += JSONObject()
                 .put("key", "task:${t.id}").put("kind", "task").put("title", "$whenText: ${t.title}")
                 .put("body", listOf(T.fmtRange(t.start, t.end), t.note ?: "").filter { it.isNotEmpty() }.joinToString(" · "))

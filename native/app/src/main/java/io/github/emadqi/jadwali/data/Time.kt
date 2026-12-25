@@ -67,16 +67,19 @@ object T {
     fun fmtDateLong(d: LocalDate) = "${DAY_NAMES[dayOf(d)]}، ${fmtDate(d)}"
 
     fun relDays(n: Long): String = when (n) {
-        0L -> "اليوم"; 1L -> "بكرة"; 2L -> "بعد يومين"; -1L -> "أمس"; -2L -> "قبل يومين"
+        0L -> "اليوم"; 1L -> "غداً"; 2L -> "بعد يومين"; -1L -> "أمس"; -2L -> "قبل يومين"
         else -> {
             val a = kotlin.math.abs(n); val unit = if (a <= 10) "أيام" else "يوماً"
             if (n > 0) "بعد $a $unit" else "قبل $a $unit"
         }
     }
 
+    /** عدد الأيام بعد «إلى» أو «في»: يومين، 3 أيام */
+    fun toDays(n: Int) = when { n == 1 -> "يوم واحد"; n == 2 -> "يومين"; n <= 10 -> "$n أيام"; else -> "$n يوماً" }
+
     /** «بعد ساعة و10 دقائق» */
     fun inText(mins: Int): String {
-        if (mins < 1) return "الحين"
+        if (mins < 1) return "الآن"
         val hh = mins / 60; val mm = mins % 60
         val hs = when { hh == 0 -> ""; hh == 1 -> "ساعة"; hh == 2 -> "ساعتين"; hh <= 10 -> "$hh ساعات"; else -> "$hh ساعة" }
         val ms = when { mm == 0 -> ""; mm == 1 -> "دقيقة"; mm == 2 -> "دقيقتين"; mm <= 10 -> "$mm دقائق"; else -> "$mm دقيقة" }

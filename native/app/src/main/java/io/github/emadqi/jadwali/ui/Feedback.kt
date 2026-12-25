@@ -43,7 +43,7 @@ fun FeedbackSheet(send: suspend (String, String, String) -> Boolean = Feedback::
 
     Sheet("راسل المبرمج", onDismiss, tall = true) {
         if (sent) {
-            Text("وصلت رسالتك، شكرًا لك.", style = MaterialTheme.typography.bodyLarge)
+            Text("وصلت رسالتك، شكراً لك.", style = MaterialTheme.typography.bodyLarge)
             Button(onClick = onDismiss, modifier = Modifier.fillMaxWidth().height(52.dp)) { Text("إغلاق") }
             return@Sheet
         }
@@ -53,8 +53,8 @@ fun FeedbackSheet(send: suspend (String, String, String) -> Boolean = Feedback::
             }
             OutlinedTextField(text, { text = it.take(Feedback.MAX); failed = false }, Modifier.fillMaxWidth(), enabled = !busy,
                 label = { Text("رسالتك") }, minLines = 4, maxLines = 10)
-            Text("ينرسل نوع الرسالة ونصها ورقم نسخة التطبيق بس. ما ينرسل شي من أدويتك أو جدولك.", style = MaterialTheme.typography.bodySmall, color = p.muted)
-            if (failed) Text("ما وصلت الرسالة. تأكد من اتصال الإنترنت وجرّب مرة ثانية، ورسالتك باقية هنا.", style = MaterialTheme.typography.bodyMedium, color = p.danger)
+            Text("يُرسل نوع الرسالة ونصها ورقم نسخة التطبيق فقط. لا يُرسل شيء من أدويتك أو جدولك.", style = MaterialTheme.typography.bodySmall, color = p.muted)
+            if (failed) Text("لم تصل الرسالة. تأكد من اتصال الإنترنت وحاول مرة أخرى. رسالتك باقية هنا.", style = MaterialTheme.typography.bodyMedium, color = p.danger)
             Button(
                 onClick = {
                     busy = true; failed = false

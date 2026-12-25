@@ -38,7 +38,7 @@ class WidgetTest {
 
     @Test fun doseHidesName() {
         val d = JSONObject("""{"name":"بنادول","dose":"500 ملغ","date":"2026-12-23","time":"21:05"}""")
-        assertEquals("بنادول 500 ملغ · بكرة 9:05 م", WidgetData.doseLabel(d, today, true))
-        assertEquals("جرعة · بكرة 9:05 م", WidgetData.doseLabel(d, today, false))
+        assertEquals("بنادول 500 ملغ · غداً 9:05 م", WidgetData.doseLabel(d, today, true))
+        assertEquals("جرعة · غداً 9:05 م", WidgetData.doseLabel(d, today, false))
     }
 }

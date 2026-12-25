@@ -25,7 +25,7 @@ class RulesTest {
     @Test fun sameAsOldApp() {
         // الترتيب ما يفرق للمحرّك (ومفاتيح JSONObject في اختبار JVM ما تحفظ الترتيب)
         val got = Rules.build(JSONObject(res("rules-state.json")), today).sortedBy { it.getString("key") }
-        val exp = JSONArray(res("rules-expected.json")).objects().sortedBy { it.getString("key") }
+        val exp = JSONArray(OldWording.rules(res("rules-expected.json"))).objects().sortedBy { it.getString("key") }
         assertEquals(exp.map { it.getString("key") }, got.map { it.getString("key") })
         for ((e, g) in exp.zip(got)) assertEquals(e.getString("key"), canon(e), canon(g))
     }

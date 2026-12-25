@@ -77,7 +77,7 @@ class WidgetTest {
                 val end = System.currentTimeMillis() + 15_000
                 while (!ok(now())) { assertTrue("$what: ${now()}", System.currentTimeMillis() < end); Thread.sleep(200) }
             }
-            until("المهام") { x -> x.any { it == "مهمة الودجت" } && x.any { it.startsWith("الحين · ") } }
+            until("المهام") { x -> x.any { it == "مهمة الودجت" } && x.any { it.startsWith("الآن · ") } }
             until("الجرعة") { x -> x.any { it.contains("دواء الودجت") } }
             Thread.sleep(500)
             rule.runOnUiThread {

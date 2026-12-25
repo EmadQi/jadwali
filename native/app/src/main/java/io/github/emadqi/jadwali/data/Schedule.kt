@@ -62,7 +62,7 @@ class Med(val o: JSONObject) {
     fun subtitle(): String = listOfNotNull(dose?.let { "\u2068$it\u2069" }, foodLabel(food)).joinToString(" · ")
 
     companion object {
-        val FOOD = listOf("before" to "قبل الأكل", "after" to "بعد الأكل", "with" to "مع الأكل", "any" to "لا يهم")
+        val FOOD = listOf("before" to "قبل الأكل", "after" to "بعد الأكل", "with" to "مع الأكل", "any" to "لا فرق")
         fun foodLabel(id: String?) = if (id == null || id == "any") null else FOOD.find { it.first == id }?.second
     }
 }

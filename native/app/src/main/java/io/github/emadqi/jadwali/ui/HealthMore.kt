@@ -118,7 +118,7 @@ private fun MeasureTile(s: JSONObject, t: Measures.Type, today: LocalDate, modif
                 Text(t.unit, style = MaterialTheme.typography.bodySmall, color = p.muted)
             } else Text("—", style = MaterialTheme.typography.headlineSmall, color = p.muted)
             Text(when {
-                at == null -> "ما فيه قراءة"
+                at == null -> "لا توجد قراءة"
                 at.toLocalDate() == today -> "اليوم ${T.fmt(T.hhmm(at.hour, at.minute))}"
                 else -> T.fmtDate(at.toLocalDate())
             }, style = MaterialTheme.typography.bodySmall, color = p.muted)
@@ -166,7 +166,7 @@ fun MeasureDetailSheet(s: JSONObject, type: String, onDismiss: () -> Unit, onAdd
             item { Panel(null) { Chart(t, rows) } }
             item {
                 Panel(null) {
-                    SwitchRow("ذكّرني أقيس", "تحتاج «التنبيهات» مشغّلة من الإعدادات", cfg.optBoolean("on")) { onReminder(JSONObject(cfg.toString()).put("on", it)) }
+                    SwitchRow("ذكّرني بالقياس", "يلزم تشغيل «التنبيهات» من الإعدادات", cfg.optBoolean("on")) { onReminder(JSONObject(cfg.toString()).put("on", it)) }
                     if (cfg.optBoolean("on")) {
                         FieldLabel("كل")
                         FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -180,7 +180,7 @@ fun MeasureDetailSheet(s: JSONObject, type: String, onDismiss: () -> Unit, onAdd
                             TimeBox("إلى", cfg.optString("to"), Modifier.weight(1f)) { picking = "to" }
                         }
                         val times = Measures.reminderTimes(cfg)
-                        Text("${times.size} ${if (times.size <= 2) "تنبيه" else "تنبيهات"} يومياً: ${times.joinToString("، ") { T.fmt(T.hhmm(it / 60, it % 60)) }}",
+                        Text("التنبيهات اليومية (${times.size}): ${times.joinToString("، ") { T.fmt(T.hhmm(it / 60, it % 60)) }}",
                             style = MaterialTheme.typography.bodySmall, color = p.muted)
                         picking?.let { k ->
                             TimeDialog(cfg.optString(k), onDismiss = { picking = null }) { v -> picking = null; onReminder(JSONObject(cfg.toString()).put(k, v)) }
@@ -194,7 +194,7 @@ fun MeasureDetailSheet(s: JSONObject, type: String, onDismiss: () -> Unit, onAdd
                     Text("${rows.size}", style = MaterialTheme.typography.bodySmall, color = p.muted)
                 }
             }
-            if (rows.isEmpty()) item { Text("ما فيه قراءات بعد.", color = p.muted) }
+            if (rows.isEmpty()) item { Text("لا توجد قراءات بعد.", color = p.muted) }
             items(rows.asReversed()) { r ->
                 val meta = listOfNotNull(r.optString("context").ifEmpty { null }, r.optString("note").ifEmpty { null },
                     if (r.optString("source") == "watch") "من الساعة" else null).joinToString(" · ")
@@ -297,7 +297,7 @@ fun MeasureFormSheet(type: String, existing: JSONObject?, onDismiss: () -> Unit,
         Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 t.fields.forEach { f ->
-                    OutlinedTextField(vals.value[f.k] ?: "", { v -> vals.value = vals.value + (f.k to v.filter { it.isDigit() || (f.decimal && it == '.') }.take(6)) },
+                    OutlinedTextField(vals.value[f.k] ?: "", { v -> vals.value = vals.value + (f.k to Measures.typed(v, f.decimal).take(6)) },
                         Modifier.weight(1f), label = { Text(f.label) }, suffix = { Text(t.unit) }, singleLine = true, placeholder = { Text("—") },
                         keyboardOptions = KeyboardOptions(keyboardType = if (f.decimal) KeyboardType.Decimal else KeyboardType.Number))
                 }
@@ -320,9 +320,9 @@ fun MeasureFormSheet(type: String, existing: JSONObject?, onDismiss: () -> Unit,
                 for (f in t.fields) {
                     val v = nums[f.k]
                     if (v == null) { error = "اكتب قيمة ${f.label}."; break }
-                    if (v < f.min || v > f.max) { error = "قيمة ${f.label} لازم تكون بين ${Measures.num(f.min)} و ${Measures.num(f.max)}."; break }
+                    if (v < f.min || v > f.max) { error = "يجب أن تكون قيمة ${f.label} بين ${Measures.num(f.min)} و${Measures.num(f.max)}."; break }
                 }
-                if (error == null && type == "bp" && nums["dia"]!! >= nums["sys"]!!) error = "الانبساطي لازم يكون أقل من الانقباضي."
+                if (error == null && type == "bp" && nums["dia"]!! >= nums["sys"]!!) error = "يجب أن يكون الانبساطي أقل من الانقباضي."
                 if (error != null) return@Button
                 val value = JSONObject()
                 // العدد الصحيح ينحفظ بدون فاصلة (مثل JSON في القديم)
@@ -353,8 +353,8 @@ internal fun LazyListScope.apptsItems(s: JSONObject, today: LocalDate, now: Int,
             Panel(null) {
                 Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Icon(Ic.Calendar, null, Modifier.size(34.dp), tint = p.muted)
-                    Text("أضف مواعيدك القادمة (المستشفى، التحاليل، المراجعات) وتذكّرك قبلها.", textAlign = androidx.compose.ui.text.style.TextAlign.Center, color = p.muted)
-                    Button(onClick = { setOpen(HOpen.ApptForm(null)) }) { Icon(Ic.Plus, null, Modifier.size(18.dp)); Spacer(Modifier.size(6.dp)); Text("أضف موعد") }
+                    Text("أضف مواعيدك القادمة (المستشفى، التحاليل، المراجعات) ليصلك تذكير قبلها.", textAlign = androidx.compose.ui.text.style.TextAlign.Center, color = p.muted)
+                    Button(onClick = { setOpen(HOpen.ApptForm(null)) }) { Icon(Ic.Plus, null, Modifier.size(18.dp)); Spacer(Modifier.size(6.dp)); Text("أضف موعداً") }
                 }
             }
         }
@@ -362,7 +362,7 @@ internal fun LazyListScope.apptsItems(s: JSONObject, today: LocalDate, now: Int,
     }
     item {
         Panel("القادمة · ${upcoming.size}") {
-            if (upcoming.isEmpty()) Text("ما فيه مواعيد قادمة.", color = LocalPalette.current.muted)
+            if (upcoming.isEmpty()) Text("لا توجد مواعيد قادمة.", color = LocalPalette.current.muted)
             upcoming.forEach { a -> ApptCard(a, today, false) { setOpen(HOpen.ApptActions(a)) } }
         }
     }
@@ -370,7 +370,7 @@ internal fun LazyListScope.apptsItems(s: JSONObject, today: LocalDate, now: Int,
         val p = LocalPalette.current
         Panel(null) {
             Row(Modifier.fillMaxWidth().clickable(role = Role.Button) { setPastOpen(!pastOpen) }
-                .semantics { stateDescription = if (pastOpen) "مفتوح" else "مسكّر" }.padding(vertical = 4.dp),
+                .semantics { stateDescription = if (pastOpen) "مفتوح" else "مغلق" }.padding(vertical = 4.dp),
                 verticalAlignment = Alignment.CenterVertically) {
                 Text("السابقة · ${past.size}", Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
                 Icon(Ic.Down, null, Modifier.size(18.dp).rotate(if (pastOpen) 180f else 0f), tint = p.muted)
@@ -434,9 +434,9 @@ fun ApptFormSheet(appt: Appt?, today: LocalDate, onDismiss: () -> Unit, onSave: 
             OutlinedTextField(place, { place = it.take(80) }, Modifier.fillMaxWidth(), label = { Text("المكان (اختياري)") },
                 placeholder = { Text("مثال: مستشفى الملك فهد – عيادة 12") }, singleLine = true)
             FieldLabel("التذكير")
-            SwitchRow("قبلها بيوم", "تنبيه الساعة 8 مساءً في اليوم السابق", remindDay) { remindDay = it }
-            SwitchRow("قبلها بساعة", "لو حدّدت وقت الموعد", remindHour) { remindHour = it }
-            Text("تحتاج «التنبيهات» مشغّلة من الإعدادات.", style = MaterialTheme.typography.bodySmall, color = p.muted)
+            SwitchRow("قبل الموعد بيوم", "تنبيه الساعة 8 مساءً في اليوم السابق", remindDay) { remindDay = it }
+            SwitchRow("قبل الموعد بساعة", "إن حدّدت وقت الموعد", remindHour) { remindHour = it }
+            Text("يلزم تشغيل «التنبيهات» من الإعدادات.", style = MaterialTheme.typography.bodySmall, color = p.muted)
             FieldLabel("اللون")
             Swatches(TASK_COLORS, color) { color = it }
             OutlinedTextField(note, { note = it.take(300) }, Modifier.fillMaxWidth(), label = { Text("ملاحظة") },

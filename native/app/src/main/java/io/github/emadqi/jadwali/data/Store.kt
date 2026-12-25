@@ -89,7 +89,7 @@ class Store(private val ctx: Context, private val db: JadwaliDb) {
         val current = _state.value
         if (keepCurrent && current != null && !sameJson(current, Model.defaults())) {
             try { writeFileSafely(File(ctx.filesDir, BEFORE_IMPORT), current.toString()) }
-            catch (e: Exception) { return@withLock Result.Failed("ما قدرت أحفظ نسخة من بياناتك الحالية قبل الاستيراد، فوقفت. ما تغيّر شي.") }
+            catch (e: Exception) { return@withLock Result.Failed("تعذّر حفظ نسخة من بياناتك الحالية قبل الاستيراد، فتوقف الاستيراد. لم يتغيّر شيء.") }
         }
         val r = write(next, full = true)
         if (r is Result.Ok) _state.value = next
@@ -131,7 +131,7 @@ class Store(private val ctx: Context, private val db: JadwaliDb) {
             Result.Ok(Counts.of(next))
         } catch (e: Exception) {
             android.util.Log.e("Jadwali", "save failed", e)
-            val msg = if (e is android.database.sqlite.SQLiteFullException) "ذاكرة الجوال ممتلئة، فما انحفظ آخر تعديل." else "ما قدرت أحفظ آخر تعديل في الجوال."
+            val msg = if (e is android.database.sqlite.SQLiteFullException) "ذاكرة الجوال ممتلئة، فلم يُحفظ آخر تعديل." else "تعذّر حفظ آخر تعديل في الجوال."
             _saveError.value = msg
             Result.Failed(msg)
         }
