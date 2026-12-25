@@ -168,7 +168,7 @@ adb shell cmd uimode night yes
 screen appts-dark "صحتي" "موعد المحاكي"
 adb shell cmd uimode night no
 
-step "المدخلات الخاطئة من الواجهة: رسالة واضحة، ولا شيء خاطئ ينحفظ، والصحيح يبقى بعد القتل (docs/CHECK.md)"
+step "المدخلات الخاطئة من الواجهة: رسالة واضحة، ولا شيء خاطئ ينحفظ، والصحيح يبقى بعد القتل"
 for t in medForm measureForm arabicDigits apptForm settingsForms; do adb shell am force-stop "$PKG"; run $t InputTest; done
 adb shell am force-stop "$PKG"
 run taskForm InputTest

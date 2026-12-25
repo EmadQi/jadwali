@@ -27,7 +27,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 
 /**
- * المدخلات الخاطئة من الواجهة كما يكتبها الناس (docs/CHECK.md): خانة فارغة، ومسافات، ورقم خارج الحد، ونص طويل.
+ * المدخلات الخاطئة من الواجهة كما يكتبها الناس: خانة فارغة، ومسافات، ورقم خارج الحد، ونص طويل.
  * كل مرة: الرسالة تظهر، ولا يصل شيء إلى القاعدة. وبعدها قيمة صحيحة تنحفظ، وsavedSurvivesRestart يتأكد منها بعد القتل.
  */
 @OptIn(ExperimentalTestApi::class)
@@ -132,7 +132,12 @@ class InputTest {
         press(hasText("إنشاء الجدول"), scroll = false); waitFor(hasText("اكتب اسم الجدول."))
         assertEquals("انضاف جدول بلا اسم", before, count("schedules"))
         press(hasText("إلغاء"), scroll = false); gone("إنشاء الجدول")
-        InstrumentationRegistry.getInstrumentation().sendKeyDownUpSync(android.view.KeyEvent.KEYCODE_BACK)
+        // النافذة التي أُغلقت للتو قد تأخذ ضغطة الرجوع الأولى (أندرويد 17)، فنعيدها كما يفعل المستخدم
+        for (i in 1..3) {
+            rule.waitForIdle(); Thread.sleep(800)
+            if (rule.onAllNodes(hasText("جدول جديد")).fetchSemanticsNodes().isEmpty()) break
+            InstrumentationRegistry.getInstrumentation().sendKeyDownUpSync(android.view.KeyEvent.KEYCODE_BACK)
+        }
         gone("جدول جديد")
 
         press(hasText("حفظ نسخة احتياطية")); press(hasText("بكلمة سر"), scroll = false)
